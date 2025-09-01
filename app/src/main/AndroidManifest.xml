@@ -56,4 +56,10 @@
         </receiver>
     </application>
 
+    <!-- see https://developer.android.com/training/package-visibility
+         fix for LocationEdit.cs' OnShowClicked() -->
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+    </queries>
+
 </manifest>
