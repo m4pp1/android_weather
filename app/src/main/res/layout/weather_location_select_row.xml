@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.mappy.widgets.common.CheckableLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mappy.weather.common.CheckableLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -12,4 +12,4 @@
         android:layout_marginRight="2dp"
         android:gravity="center_vertical"
         android:hint="ABC" />
-</com.mappy.widgets.common.CheckableLinearLayout>
+</com.mappy.weather.common.CheckableLinearLayout>

@@ -1,0 +1,53 @@
+package com.mappy.weather.common;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.mappy.weather.R;
+
+public class Preferences
+{
+    public static SharedPreferences Get(Context context)
+    {
+        String key = context.getString(R.string.prefs_name);
+        return context.getSharedPreferences(key, Context.MODE_PRIVATE);
+    }
+
+    static public boolean GetBool(Context context, String key, boolean defaultValue)
+    {
+        return Get(context).getBoolean(key, defaultValue);
+    }
+
+    static public void SetBool(Context context, String key, boolean newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putBoolean(key, newValue);
+        editor.apply();
+    }
+
+    static public String GetString(Context context, String key, String defaultValue)
+    {
+        return Get(context).getString(key, defaultValue);
+    }
+
+    static public void SetString(Context context, String key, String newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putString(key, newValue);
+        editor.apply();
+    }
+
+    static public int GetInt(Context context, String key, int defaultValue)
+    {
+        return Get(context).getInt(key, defaultValue);
+    }
+
+    static public void SetInt(Context context, String key, int newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putInt(key, newValue);
+        editor.apply();
+    }
+
+    public static int DefaultNumDays = 2;
+}

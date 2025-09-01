@@ -13,7 +13,7 @@ android {
     compileSdkVersion compile_build_sdk_version
     buildToolsVersion '30.0.3' // as low as i can go with Android Studio 2021.3.1 Patch 1
     defaultConfig {
-        applicationId "com.mappy.calendar"
+        applicationId "com.mappy.weather"
         minSdkVersion min_sdk_version
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion compile_build_sdk_version
@@ -28,7 +28,7 @@ android {
         }
     }
     sourceSets { main { java.srcDirs = ['src/main/java', 'src/main/java/common'] } }
-    namespace 'com.mappy.widgets'
+    namespace 'com.mappy.weather'
 }
 
 dependencies {

@@ -9,13 +9,6 @@
     <color name="colorBorder">#808080</color>
     <color name="colorMyText">#ffffff</color>
 
-    <color name="colorDow0">#c0800000</color>
-    <color name="colorDow1">#c0804000</color>
-    <color name="colorDow2">#c0808000</color>
-    <color name="colorDow3">#c0008000</color>
-    <color name="colorDow4">#c0000080</color>
-    <color name="colorDow5">#c04a0080</color>
-    <color name="colorDow6">#c0590078</color>
     <!--
     <color name="colorBottom">#80c0c0c0</color>
     -->

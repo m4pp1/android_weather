@@ -1,0 +1,283 @@
+package com.mappy.weather.weather.widget;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.appwidget.AppWidgetProviderInfo;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.StrictMode;
+import android.widget.RemoteViews;
+
+import androidx.work.WorkInfo;
+
+import com.mappy.weather.R;
+import com.mappy.weather.common.FLogger;
+import com.mappy.weather.weather.activity.Configure;
+import com.mappy.weather.weather.forecast.Cache;
+import com.mappy.weather.weather.forecast.Record;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+
+public class WeatherWidget
+    extends AppWidgetProvider
+{
+    private static final String TAG = "Weather.Widget";
+
+    public static int Layout = R.layout.weather_main;
+
+    static class Leecher
+    {
+        Context mContext;
+        AppWidgetManager mAppWidgetManager;
+        int mID;
+        Cache mCache;
+
+        RemoteViews mMainView;
+        static int MaxDays = 8; // TODO: these are not 'days', they are records
+        RemoteViews[] mDayViews = new RemoteViews[MaxDays];
+
+        public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
+        {
+            FLogger.Log(TAG, "Leecher ctor");
+
+            mContext = context;
+            mAppWidgetManager = appWidgetManager;
+            mID = id;
+            mCache = cache;
+
+            String packageName = context.getPackageName();
+            mMainView = new RemoteViews(packageName, R.layout.widget);
+            mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+
+            int parentId = R.id.widget_layout;
+            for(int i = 0; i < MaxDays; ++i)
+            {
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.weather_report);
+                mMainView.addView(parentId, dayView);
+                mDayViews[i] = dayView;
+            }
+
+            // SetClickIntent()
+            Intent intent = new Intent(context, Configure.class);
+            intent.putExtra("widgetId", id);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+
+            // apparently extreme evil
+            StrictMode.ThreadPolicy policy = new StrictMode
+                    .ThreadPolicy.Builder().permitAll().build();
+            StrictMode.setThreadPolicy(policy);
+
+            // synchronously last good data
+            Record[] records = mCache.GetCachedRecords();
+            FLogger.Log(TAG, "Got forecast");
+
+            // fetch icons
+            HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
+            FLogger.Log(TAG, "Got icons");
+
+            // update ui
+            Calendar calendarNow = Calendar.getInstance();
+            calendarNow.set(Calendar.MINUTE, 0);
+            calendarNow.set(Calendar.SECOND, 0);
+            calendarNow.set(Calendar.MILLISECOND, 0);
+
+            boolean gotData = (records != null && conditions != null);
+            if (!gotData)
+            {
+                FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
+            }
+
+            SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+            for(int dayIndex = 0; dayIndex < MaxDays; ++dayIndex)
+            {
+                RemoteViews view = mDayViews[dayIndex];
+
+                Date dateNow = new Date();
+                dateNow.setTime(calendarNow.getTimeInMillis());
+                String shortTime = shortDateFormat.format(dateNow);
+                view.setTextViewText(R.id.rep_time, shortTime);
+
+                Record record = gotData ? GetRecordForDate(dateNow, records) : null;
+                int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
+                if (record != null)
+                {
+                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
+                    view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
+
+                    boolean day = record.IsDay();
+
+                    WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
+                    WeatherIcons.Condition condition = conditions.get(key);
+                    if (condition != null)
+                        icon = condition.mResource;
+                }
+                else
+                {
+                    view.setTextViewText(R.id.rep_rain, "0%");
+                    view.setTextViewText(R.id.rep_temp, "0C");
+                }
+
+                view.setImageViewResource(R.id.rep_icon_svg, icon);
+
+                calendarNow.add(Calendar.HOUR_OF_DAY, 1);
+            }
+
+            FLogger.Log(TAG, "Trigger Android update");
+            mAppWidgetManager.updateAppWidget(mID, mMainView);
+
+            /*
+             * disabling: this is causing endless loops when
+             * - time/date is wrong
+             * - no data connection
+             * the Cache ctor already causes a refresh when there is no timer set
+             * so i'm going to see how reliable that alone is.
+             * it's possible there are still cases we need to catch,
+             * if so, we need to find a less aggressive approach
+             *
+            // when all work is done, check if we need to force a refresh
+            // (which will call us again when its done)
+            if (cache.NeedsForecast())
+                cache.RefreshWorker();
+             */
+        }
+
+        Record GetRecordForDate(Date date, Record[] records)
+        {
+            for(Record record : records)
+                if (record.mDate.equals(date))
+                    return record;
+
+            return null;
+        }
+    };
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
+    {
+        // There may be multiple widgets active, so update all of them
+        for (int appWidgetId : appWidgetIds)
+        {
+            AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
+            if (info.initialLayout == Layout)
+            {
+                FLogger.Log(TAG, "WeatherWidget.onUpdate " + Integer.toString(appWidgetId));
+                updateAppWidget(context, appWidgetManager, appWidgetId);
+            }
+        }
+    }
+
+    // single static callback
+    static class CacheChangedHandler implements Cache.Callback
+    {
+        @Override
+        public void ForecastComplete(Context context, int handle, Record[] records)
+        {
+            if (records != null) // no point updating if there is no data
+            {
+                // trigger an update on the widget,
+                // which will cause it to recreate its repaint the widget (and add the cache in the process)
+                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+                updateAppWidget(context, appWidgetManager, handle);
+            }
+        }
+
+        @Override
+        public void StatusChanged(Context context, int handle, WorkInfo.State newState)
+        {
+        }
+    }
+    static CacheChangedHandler mHandler = new CacheChangedHandler();
+
+    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
+    {
+        FLogger.Init(context); // TODO: move me to some common activity
+        FLogger.Log(TAG, "weather updateAppWidget");
+
+        // ensure a cache is created for this appWidgetId
+        Cache cache = Cache.Get(context, appWidgetId, true);
+
+        // hook us up as a callback
+        cache.Register(mHandler);
+
+        // start the widget update process
+        new Leecher(context, appWidgetManager, appWidgetId, cache);
+    }
+
+    @Override
+    public void onEnabled(Context context)
+    {
+        FLogger.Log(TAG, "onEnabled");
+    }
+
+    @Override
+    public void onDisabled(Context context)
+    {
+        FLogger.Log(TAG, "onDisabled");
+    }
+
+    @Override
+    public void onDeleted(Context context, int[] appWidgetIds)
+    {
+        FLogger.Log(TAG, "onDeleted");
+
+        for(int appWidgetId : appWidgetIds)
+            Cache.Invalidate(context, appWidgetId);
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent)
+    {
+        FLogger.Init(context); // TODO: move me to some common activity
+
+        super.onReceive(context, intent);
+
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, WeatherWidget.class));
+        String action = intent.getAction();
+        boolean update = false;
+
+        switch(action)
+        {
+            case Intent.ACTION_DATE_CHANGED:
+            case Intent.ACTION_TIME_CHANGED:
+            case Intent.ACTION_TIMEZONE_CHANGED:
+            case Intent.ACTION_BOOT_COMPLETED: // Alarm.set() call is in widget update
+                update = true;
+                break;
+        }
+
+        if (update)
+        {
+            for(int widgetId : widgetIds)
+            {
+                FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
+                updateAppWidget(context, appWidgetManager, widgetId);
+            }
+        }
+    }
+
+    // called from LocationSelect when the Location for a widget has been selected
+    public static void RecreateCacheForWidgetId(Context context, int appWidgetId)
+    {
+        FLogger.Log(TAG, "RecreateCacheForWidgetId " + appWidgetId);
+
+        // remove old Cache for widget, since it likely points at the wrong data anyway
+        // this will also call Cache.close() which effectively kills the Observer
+        Cache.Invalidate(context, appWidgetId);
+
+        // use a debug mechanism to cause the next Worker setup to be 'REPLACE',
+        // which will cause it to be run immediately (fetching data)
+        Cache.DebugQueueWidgetReplace(appWidgetId);
+
+        // trigger an update on the widget,
+        // which will cause it to recreate its repaint the widget (and add the cache in the process)
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        updateAppWidget(context, appWidgetManager, appWidgetId);
+    }
+}
