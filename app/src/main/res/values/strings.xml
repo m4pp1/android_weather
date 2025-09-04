@@ -59,4 +59,10 @@
     <string name="loc_show_button">Show on Maps</string>
     <string name="loc_paste_button">Paste PlusCode</string>
     <string name="loc_save_button">Save</string>
+
+    <string name="plus_lookup_heading">Plus code</string>
+    <string name="plus_add_country_prefix_button">Add: </string>
+    <string name="plus_lookup_button">Resolve</string>
+    <string name="plus_results_heading">Results</string>
+
 </resources>

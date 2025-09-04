@@ -2,25 +2,41 @@ package com.mappy.weather.weather.activity;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.telephony.TelephonyManager;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.IdRes;
+import androidx.annotation.LayoutRes;
+
 import com.mappy.weather.R;
 import com.mappy.weather.common.Download;
+import com.mappy.weather.common.FLogger;
 import com.mappy.weather.common.PermissionsRequiringActivity;
 import com.mappy.weather.weather.location.LocationData;
 import com.mappy.weather.weather.location.LocationRequest;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -219,7 +235,6 @@ public class LocationEdit
     {
         try
         {
-            // Get text from clipboard
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             ClipData clipData = clipboard.getPrimaryClip();
             if (clipData == null)
@@ -227,62 +242,271 @@ public class LocationEdit
 
             ClipData.Item item = clipData.getItemAt(0);
             String plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
+            plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
 
-            // https://support.google.com/maps/thread/6081030/is-there-a-way-to-convert-a-plus-code-in-google-maps-to-lattitude-and-longitude?hl=en
-            // - plus codes are cool!
-            // - you can decode long codes with: https://github.com/google/open-location-code
-            // - but not the short codes, which google maps gives from the app and the website
-            // - short codes are { a 4+2 character string, space delimiter, a location string }
-            // - the plus codes website can decode those, but otherwise you need a geocoder
-            // - google have their own api, but you can't use it without supplying billing info
-            //   and i'm not putting an api key with my billing info on github :P
-            // - so, this free one seems great:
-            //   - Please don't rinse my API key, get your own (free at low usage!) :)
-            //   - acquired from: https://www.geoapify.com/tools/geocoding-online/
-            //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
-            //   - signup link is further down the page
-            String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
-            String urlEncodePlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
-            String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodePlusCode + "&format=json&apiKey=" + apiKey;
-            String jsonString = Download.Download(url, null);
-
-            String error = null;
-            if (jsonString == null)
-                error = "null string";
-            else
-            {
-                JSONObject root = new JSONObject(jsonString);
-                JSONArray results = root.getJSONArray("results");
-                if (results.length() == 0)
-                    error = "No results";
-                else
-                {
-                    for(int i = 0; i < results.length(); ++i)
-                    {
-                        JSONObject result = results.getJSONObject(i);
-                        String name = null;
-                        if (result.has("name"))
-                            name = result.getString("name");
-                        else if (result.has("formatted"))
-                            name = result.getString("formatted");
-                        if (name != null)
-                            mNameEdit.setText(name);
-
-                        String lat = result.getString("lat");
-                        String lon = result.getString("lon");
-                        mLatEdit.setText(lat);
-                        mLonEdit.setText(lon);
-                    }
-                }
-            }
-
-            if (error != null)
-                Toast.makeText(this, error + " from clipboard data: " + plusCode, Toast.LENGTH_LONG).show(); // TODO: LOC
+            PlusCodeDialogClass dialog = new PlusCodeDialogClass(this, plusCode);
+            dialog.show();
         }
         catch(Exception e)
         {
             Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
         }
+    }
+
+    class PlusCodeDialogClass extends Dialog implements View.OnClickListener
+    {
+        public PlusCodeDialogClass(LocationEdit activity, String initialPlusCode)
+        {
+            super(activity);
+            mActivity = activity;
+            mInitialPlusCode = initialPlusCode;
+        }
+
+        @Override
+        protected void onCreate(Bundle savedInstancedState)
+        {
+            super.onCreate(savedInstancedState);
+            requestWindowFeature(Window.FEATURE_NO_TITLE);
+            setContentView(R.layout.weather_pluscode_resolve);
+
+            TelephonyManager tm = (TelephonyManager)getSystemService(TELEPHONY_SERVICE);
+            mCountryCode = tm.getNetworkCountryIso();
+
+            mNameEdit = findViewById(R.id.plus_edit);
+            mNameEdit.setText(mInitialPlusCode);
+
+            mAddCountryButton = findViewById(R.id.plus_add_country);
+            mAddCountryButton.setText(mAddCountryButton.getText() + mCountryCode);
+            mAddCountryButton.setOnClickListener(this);
+            mResolveButton = findViewById(R.id.plus_resolve);
+            mResolveButton.setOnClickListener(this);
+
+            mResultsListView = findViewById(R.id.plus_results);
+            mListViewAdapter = new Adapter(
+                    mActivity,
+                    R.layout.weather_location_select_row,
+                    R.id.loc_row_text,
+                    mResults);
+            // as found elsewhere, .getSelectedItemPosition() doesn't work
+            // even if you call .setSelection() from the callback below
+            // so hook OnItemClick and set a member var
+            mResultsListView.setOnItemClickListener(
+                    new AdapterView.OnItemClickListener()
+                    {
+                        @Override
+                        public void onItemClick(AdapterView<?> parent, View view, int position, long id)
+                        {
+                            mResultSelection = position;
+                            updateOkEnabled();
+                        }
+                    });
+            mResultsListView.setAdapter(mListViewAdapter);
+
+            mOkButton = findViewById(R.id.plus_ok);
+            mOkButton.setOnClickListener(this);
+            mCancelButton = findViewById(R.id.plus_cancel);
+            mCancelButton.setOnClickListener(this);
+
+            updateOkEnabled();
+        }
+
+        @Override
+        public void onClick(View v)
+        {
+            if (v == mAddCountryButton)
+            {
+                mNameEdit.setText(mNameEdit.getText() + ", " + mCountryCode);
+            }
+            else if (v == mResolveButton)
+            {
+                String plusCode = mNameEdit.getText().toString();
+
+                new Thread(new Runnable() {
+                    @Override
+                    public void run()
+                    {
+                        createResults(plusCode);
+
+                        mActivity.runOnUiThread(new Runnable()
+                            {
+                                @Override
+                                public void run()
+                                {
+                                    showResults();
+                                }
+                            });
+                    }
+                }).start();
+            }
+            else if (v == mOkButton)
+            {
+                int index = mResultSelection;
+                assert(validSelection());
+
+                Result result = mResults.get(index);
+                mActivity.PlusCodeResolved(result.mName, result.mLat, result.mLon);
+                dismiss();
+            }
+            else if (v == mCancelButton)
+            {
+                dismiss();
+            }
+        }
+
+        boolean validSelection()
+        {
+            int index = mResultSelection;
+            return (mResultsListView.getCount() != 0 && index >= 0 && index < mResults.size());
+        }
+
+        void updateOkEnabled()
+        {
+            mOkButton.setEnabled(validSelection());
+        }
+
+        void createResults(String plusCode)
+        {
+            mResults.clear();
+
+            try
+            {
+                // https://support.google.com/maps/thread/6081030/is-there-a-way-to-convert-a-plus-code-in-google-maps-to-lattitude-and-longitude?hl=en
+                // - plus codes are cool!
+                // - you can decode long codes with: https://github.com/google/open-location-code
+                // - but not the short codes, which google maps gives from the app and the website
+                // - short codes are { a 4+2 character string, space delimiter, a location string }
+                // - the plus codes website can decode those, but otherwise you need a geocoder
+                // - google have their own api, but you can't use it without supplying billing info
+                //   and i'm not putting an api key with my billing info on github :P
+                // - so, this free one seems great:
+                //   - Please don't rinse my API key, get your own (free at low usage!) :)
+                //   - acquired from: https://www.geoapify.com/tools/geocoding-online/
+                //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
+                //   - signup link is further down the page
+                String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
+                String urlEncodePlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
+                String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodePlusCode + "&format=json&apiKey=" + apiKey;
+                String jsonString = Download.Download(url, null); // note: we don't get a failure reason
+
+                String error = null;
+                if (jsonString == null)
+                    error = "null string";
+                else
+                {
+                    JSONObject root = new JSONObject(jsonString);
+                    JSONArray results = root.getJSONArray("results");
+                    if (results.length() == 0)
+                        error = "No results";
+                    else
+                    {
+                        for(int i = 0; i < results.length(); ++i)
+                        {
+                            JSONObject object = results.getJSONObject(i);
+                            Result result = createResult(object);
+                            if (result != null)
+                                mResults.add(result);
+                        }
+                    }
+                }
+
+                if (error != null)
+                    FLogger.Log(TAG, error + " createResults(" + plusCode + ") failed");
+            }
+            catch(UnsupportedEncodingException | JSONException error)
+            {
+                FLogger.Log(TAG, error + " createResults(" + plusCode + ") failed");
+            }
+        }
+
+        Result createResult(JSONObject object)
+        {
+            try
+            {
+                String name = null;
+                if (object.has("name"))
+                    name = object.getString("name");
+                else if (object.has("formatted"))
+                    name = object.getString("formatted");
+
+                if (name != null && object.has("lat") && object.has("lon"))
+                {
+                    Result result = new Result();
+
+                    result.mName = name;
+                    result.mLat = object.getString("lat");
+                    result.mLon = object.getString("lon");
+
+                    return result;
+                }
+            }
+            catch(Exception e)
+            {
+                Toast.makeText(mActivity, "createResult() failed" + e, Toast.LENGTH_LONG).show(); // TODO: LOC
+            }
+
+            return null;
+        }
+
+        class Result
+        {
+            String mLat, mLon;
+            String mName;
+        };
+
+        class Adapter extends ArrayAdapter<Result>
+        {
+            public Adapter(
+                    Context applicationContext,
+                    @LayoutRes int resource,
+                    @IdRes int textViewResourceId,
+                    ArrayList<Result> results)
+            {
+                super(applicationContext, resource, textViewResourceId, results);
+
+                mInflater = LayoutInflater.from(applicationContext);
+            }
+
+            @Override
+            public View getView(int position, View view, ViewGroup parent)
+            {
+                view = mInflater.inflate(R.layout.weather_location_select_row, null);
+
+                Result result = getItem(position);
+
+                TextView textView = view.findViewById(R.id.loc_row_text);
+                textView.setText(result.mName);
+
+                return view;
+            }
+
+            LayoutInflater mInflater;
+        }
+
+        void showResults()
+        {
+            mResultsListView.setAdapter(mListViewAdapter);
+            mListViewAdapter.notifyDataSetChanged();
+        }
+
+        LocationEdit mActivity;
+        String mInitialPlusCode;
+        String mCountryCode;
+
+        ArrayList<Result> mResults = new ArrayList<>();//ArrayList<String> mResults = new ArrayList<>();
+        Adapter mListViewAdapter;
+        int mResultSelection = -1;
+
+        TextView mNameEdit;
+        Button mAddCountryButton, mResolveButton;
+        ListView mResultsListView;
+        Button mOkButton, mCancelButton;
+    }
+
+    private void PlusCodeResolved(String name, String lat, String lon)
+    {
+        mNameEdit.setText(name);
+        mLatEdit.setText(lat);
+        mLonEdit.setText(lon);
     }
 
     String mGUID;
