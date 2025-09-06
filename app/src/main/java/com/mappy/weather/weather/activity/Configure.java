@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -97,6 +99,28 @@ public class Configure
     {
         super.onDestroy();
         mCache.Unregister(this);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu)
+    {
+        getMenuInflater().inflate(R.menu.weather_config, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        switch(item.getItemId())
+        {
+        case R.id.action_settings:
+            Intent intent = new Intent(this, PreferencesActivity.class);
+            intent.putExtra("widgetId", mWidgetId);
+            startActivity(intent);
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 
     private void CompletedOnMainThread()
@@ -200,11 +224,6 @@ public class Configure
                 Preferences.SetBool(this, "debug", isChecked);
             });
         ShowDebugs(debugsCheckBox.isChecked());
-
-        EditText numDaysEdit = findViewById(R.id.weather_cfg_days);
-        int numDays = Preferences.GetInt(this, "numDays", Preferences.DefaultNumDays);
-        numDaysEdit.setText(String.valueOf(numDays));
-        numDaysEdit.setOnEditorActionListener(new MyOnEditorActionListener(this, TAG));
 
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
@@ -415,40 +434,4 @@ public class Configure
 
         LayoutInflater mInflater;
     };
-
-    class MyOnEditorActionListener implements TextView.OnEditorActionListener
-    {
-        public MyOnEditorActionListener(Context context, String tag)
-        {
-            mContext = context;
-            mTag = tag;
-        }
-
-        @Override
-        public boolean onEditorAction(TextView v, int actionId, KeyEvent event)
-        {
-            if (actionId == EditorInfo.IME_ACTION_DONE)
-            {
-                // only do anything when they click Done
-                String text = v.getText().toString();
-                try
-                {
-                    int numDays = Integer.parseInt(text);
-                    FLogger.Log(mTag, "numDays = " + numDays);
-                    // config write
-                    Preferences.SetInt(mContext, "numDays", numDays);
-                    // manual re-fetch
-                    ForceFetch();
-                }
-                catch (NumberFormatException e)
-                {
-                    FLogger.Log(mTag, "Failed parsing numDays integer [" + text + "]");
-                }
-            }
-            return false;
-        }
-
-        Context mContext;
-        String mTag;
-    }
 }

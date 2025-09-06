@@ -37,6 +37,9 @@
         <activity android:name=".weather.activity.LocationEdit">
         </activity>
 
+        <activity android:name=".weather.activity.PreferencesActivity">
+        </activity>
+
         <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
