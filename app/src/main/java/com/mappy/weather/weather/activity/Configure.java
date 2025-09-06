@@ -19,6 +19,8 @@ import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.FragmentActivity;
 import androidx.work.WorkInfo;
 
@@ -38,7 +40,7 @@ import java.util.Calendar;
 import java.util.Date;
 
 public class Configure
-    extends FragmentActivity
+    extends AppCompatActivity
     implements Cache.Callback
 {
     private static final String TAG = "Weather.Configure";
@@ -55,6 +57,9 @@ public class Configure
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
 
         setContentView(R.layout.weather_config);
+
+        Toolbar toolbar = findViewById(R.id.weather_cfg_toolbar);
+        setSupportActionBar(toolbar);
     }
 
     void RefreshCache(boolean recreate)

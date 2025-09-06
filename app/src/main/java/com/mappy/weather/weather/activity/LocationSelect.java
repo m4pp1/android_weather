@@ -16,6 +16,8 @@ import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.FragmentActivity;
 
 import com.mappy.weather.R;
@@ -25,7 +27,7 @@ import com.mappy.weather.weather.widget.WeatherWidget;
 import java.util.ArrayList;
 
 public class LocationSelect
-    extends FragmentActivity
+    extends AppCompatActivity
 {
     private static final String TAG = "Weather.LocationSelect";
 
@@ -36,6 +38,10 @@ public class LocationSelect
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
 
         setContentView(R.layout.weather_location_select);
+
+        Toolbar toolbar = findViewById(R.id.loc_select_toolbar);
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mListView = findViewById(R.id.loc_list);
         mListView.setOnItemClickListener(new AdapterView.OnItemClickListener()
@@ -79,6 +85,13 @@ public class LocationSelect
         super.onResume();
 
         UpdateListView();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 
     void UpdateListView()

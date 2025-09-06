@@ -21,6 +21,7 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.widget.Toolbar;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
@@ -63,18 +64,20 @@ public class LocationEdit
         mLatEdit = findViewById(R.id.loc_lat_edit);
         mLonEdit = findViewById(R.id.loc_lon_edit);
 
-        TextView header = findViewById(R.id.loc_heading_add_edit);
+        Toolbar toolbar = findViewById(R.id.loc_edit_toolbar);
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mGUID = getIntent().getStringExtra(ExtraGuid);
         if (mGUID == null)
         {
-            header.setText(R.string.loc_heading_add);
+            toolbar.setTitle(R.string.loc_heading_add);
             mLatEdit.setText("0");
             mLonEdit.setText("0");
         }
         else
         {
-            header.setText(R.string.loc_heading_edit);
+            toolbar.setTitle(R.string.loc_heading_edit);
 
             String name = getIntent().getStringExtra(ExtraName);
             float lat = getIntent().getFloatExtra(ExtraLat, 0);
@@ -96,6 +99,13 @@ public class LocationEdit
 
         Button saveButton = findViewById(R.id.loc_save_button);
         saveButton.setOnClickListener(v -> { OnSaveClicked(); });
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 
     void OnSaveClicked()

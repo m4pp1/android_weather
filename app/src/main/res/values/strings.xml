@@ -11,6 +11,7 @@
     -->
 
     <!-- weather config -->
+    <string name="weather_cfg_heading">Edit widget</string>
     <string name="weather_cfg_widget_id">Widget ID:</string>
     <string name="weather_cfg_worker_label">Worker:</string>
     <string name="weather_cfg_status_label">-</string>

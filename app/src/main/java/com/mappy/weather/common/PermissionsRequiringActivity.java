@@ -5,6 +5,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PermissionsRequiringActivity
-    extends FragmentActivity
+    extends AppCompatActivity
 {
     private static final String TAG = "Common.Permissions";
     private static final int RC_ALL = 0;

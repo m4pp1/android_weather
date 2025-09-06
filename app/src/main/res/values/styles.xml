@@ -3,19 +3,25 @@
     <attr name="backgroundRadius" format="dimension" />
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="actionBarSize">48dp</item>
+
         <!-- defaults, we need colorPrimary to stop the editor freaking out
              https://stackoverflow.com/questions/63511989/error-style-attribute-attr-colorprimary-not-found
         -->
+        <!--
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        -->
 
         <!-- customization, for increased contrast -->
+        <!--
         <item name="android:colorBackground">@color/colorMyBackground</item>
         <item name="android:colorForeground">@color/colorMyText</item>
         <item name="android:textColor">@color/colorMyText</item>
         <item name="android:textColorSecondary">@color/colorMyText</item>
+        -->
 
         <item name="backgroundRadius">@dimen/my_background_radius_dimen</item>
     </style>
