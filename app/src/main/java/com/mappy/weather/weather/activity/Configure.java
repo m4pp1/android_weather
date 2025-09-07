@@ -383,7 +383,7 @@ public class Configure
 
                 rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
                 rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
-                tempActualTextView.setText(Double.toString(record.mTempActual));
+                tempActualTextView.setText(Double.toString(record.mTempActual) + "°");
                 windSpeedTextView.setText(Double.toString(record.mWindSpeed));
                 if (condition == null)
                 {
