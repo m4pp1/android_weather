@@ -55,9 +55,9 @@
     <string name="loc_name_label">Name</string>
     <string name="loc_lat_label">Latitude</string>
     <string name="loc_lon_label">Longitude</string>
-    <string name="loc_find_button">Find current</string>
-    <string name="loc_show_button">Show on Maps</string>
-    <string name="loc_paste_button">Paste PlusCode</string>
+    <string name="loc_find_button">Current</string>
+    <string name="loc_paste_button">PlusCode</string>
+    <string name="loc_show_button">Show</string>
     <string name="loc_save_button">Save</string>
 
     <!-- pluscode overlay -->

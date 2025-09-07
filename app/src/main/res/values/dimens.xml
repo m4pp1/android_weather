@@ -17,8 +17,7 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
     <dimen name="widget_border">16dp</dimen>
     <dimen name="widget_padding">4dp</dimen>
 
-    <dimen name="blob_thickness">2dp</dimen>
-    <dimen name="blob_outer_padding">2dp</dimen>
+    <dimen name="blob_outer_padding">8dp</dimen>
     <dimen name="blob_inner_padding">4dp</dimen>
     <dimen name="blob_gap">0dp</dimen>
 

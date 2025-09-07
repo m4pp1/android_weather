@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.mappy.weather.common.CheckableLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="60dp"
+    android:layout_margin="@dimen/blob_outer_padding"
+    android:gravity="center"
     android:orientation="vertical">
 
     <TextView
         android:id="@+id/loc_row_text"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="32dp"
         android:layout_marginLeft="2dp"
         android:layout_marginRight="2dp"
         android:gravity="center_vertical"

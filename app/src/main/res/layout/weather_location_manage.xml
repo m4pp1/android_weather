@@ -9,7 +9,7 @@
         android:id="@+id/loc_manage_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
+        android:background="?attr/colorBackgroundFloating"
         android:minHeight="?attr/actionBarSize"
         android:theme="?attr/actionBarTheme"
         app:title="@string/loc_manage_heading" />
@@ -17,6 +17,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="@dimen/blob_outer_padding"
         android:layout_weight="1"
         android:orientation="horizontal">
 
@@ -26,6 +27,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:choiceMode="singleChoice"
+            android:divider="@null"
             android:fadeScrollbars="false">
 
         </ListView>

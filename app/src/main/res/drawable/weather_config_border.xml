@@ -10,5 +10,5 @@
         android:top="@dimen/blob_inner_padding"
         android:bottom="@dimen/blob_inner_padding"/>
 
-    <stroke android:color="@color/colorBorder" android:width="@dimen/blob_thickness"/>
+    <solid android:color="?android:attr/colorBackgroundFloating"/>
 </shape>
