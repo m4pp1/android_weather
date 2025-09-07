@@ -2,28 +2,28 @@ package com.mappy.weather.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.location.Location;
 import android.os.Bundle;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentActivity;
 import androidx.work.WorkInfo;
 
 import com.mappy.weather.R;
@@ -33,6 +33,7 @@ import com.mappy.weather.common.LogViewActivity;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.weather.forecast.Cache;
 import com.mappy.weather.weather.forecast.Record;
+import com.mappy.weather.weather.location.LocationData;
 import com.mappy.weather.weather.widget.WeatherIcons;
 import com.mappy.weather.weather.widget.WeatherWidget;
 
@@ -180,8 +181,8 @@ public class Configure
 
             // list
             ListView listView = findViewById(R.id.weather_cfg_list);
-            mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
-            listView.setAdapter(mAdapter);
+            mWeatherAdapter = new WeatherAdapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
+            listView.setAdapter(mWeatherAdapter);
             if (row != -1)
             {
                 listView.setSelection(row);
@@ -193,11 +194,45 @@ public class Configure
         TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
 
-        //
-        Button locationButton = findViewById(R.id.weather_cfg_loc);
+        // location spinner
+        mLocations = LocationData.GetMutableLocations(this);
+        mLocationAdapter = new LocationAdapter(this, android.R.layout.simple_spinner_item, android.R.id.text1, mLocations);
+        Spinner locationSpinner = findViewById(R.id.weather_cfg_loc);
+        locationSpinner.setAdapter(mLocationAdapter);
         if (mCache != null)
         {
-            locationButton.setText(mCache.GetLocationName());
+            // set selection (before we hook onItemSelected)
+            locationSpinner.setOnItemSelectedListener(null);
+            for(int i = 0; i < mLocations.size(); ++i)
+                if (mLocations.get(i).mName == mCache.GetLocationName())
+                    locationSpinner.setSelection(i, false);
+        }
+        locationSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener()
+            {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int pos, long id)
+                {
+                    LocationData location = mLocations.get(pos);
+
+                    FLogger.Log(TAG, "loc select: " + location.mName);
+                    LocationData.Set(getApplicationContext(), mWidgetId, location);
+
+                    // effectively call onResume(), but with 'true' to force cache update
+                    RefreshCache(true);
+                    CompletedOnMainThread();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent)
+                {
+                    FLogger.Log(TAG, "loc select: none");
+                }
+            });
+
+        // manage locations
+        ImageButton locationButton = findViewById(R.id.weather_cfg_edit);
+        if (mCache != null)
+        {
             locationButton.setOnClickListener(v ->
             {
                 Intent intent = new Intent(this, LocationSelect.class);
@@ -205,13 +240,11 @@ public class Configure
                 startActivity(intent);
             });
         }
-        else
-            locationButton.setText("no cache");
 
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
-        if (mAdapter != null)
-            mAdapter.setColumnHeaders(linearLayout);
+        if (mWeatherAdapter != null)
+            mWeatherAdapter.setColumnHeaders(linearLayout);
 
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
@@ -244,8 +277,11 @@ public class Configure
     //
 
     int mWidgetId;
+    ArrayList<LocationData> mLocations;
+    LocationAdapter mLocationAdapter;
+
     ArrayList<Record> mRecords;
-    Adapter mAdapter;
+    WeatherAdapter mWeatherAdapter;
     Cache mCache;
 
     void UpdateWorkManagerState()
@@ -333,9 +369,44 @@ public class Configure
         return dateNow;
     }
 
-    class Adapter extends ArrayAdapter<Record>
+    class LocationAdapter extends ArrayAdapter<LocationData>
     {
-        public Adapter(
+        public LocationAdapter(
+                Context applicationContext,
+                @LayoutRes int resource,
+                @IdRes int textViewResourceId,
+                ArrayList<LocationData> locations)
+        {
+            super(applicationContext, resource, textViewResourceId, locations);
+
+            mInflater = LayoutInflater.from(applicationContext);
+        }
+
+        @Override
+        public View getView(int position, View view, ViewGroup parent)
+        {
+            view = mInflater.inflate(android.R.layout.simple_spinner_item, null);
+
+            LocationData location = getItem(position);
+
+            TextView titleView = view.findViewById(android.R.id.text1);
+            titleView.setText(location.mName);
+
+            return view;
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent)
+        {
+            return getView(position, convertView, parent);
+        }
+
+        LayoutInflater mInflater;
+    }
+
+    class WeatherAdapter extends ArrayAdapter<Record>
+    {
+        public WeatherAdapter(
             Context applicationContext,
             @LayoutRes int resource,
             @IdRes int textViewResourceId,

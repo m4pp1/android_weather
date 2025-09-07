@@ -25,20 +25,21 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/textView5"
-                android:layout_width="100dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="8dp"
-                android:gravity="center_vertical"
-                android:text="@string/weather_cfg_location_label" />
-
-            <Button
+            <Spinner
                 android:id="@+id/weather_cfg_loc"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:contentDescription="Select location" />
+
+            <ImageButton
+                android:id="@+id/weather_cfg_edit"
+                android:layout_width="96dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/weather_cfg_location_button" />
+                android:contentDescription="Manage locations"
+                app:srcCompat="@android:drawable/ic_menu_edit" />
+
         </LinearLayout>
     </LinearLayout>
 

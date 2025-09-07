@@ -610,9 +610,14 @@ public class Cache implements LifecycleOwner, AutoCloseable
     // main public interface
     //
 
-    public String GetLocationName()
+    public String GetLocationDescription()
     {
         return mLocation.GetDescription();
+    }
+
+    public String GetLocationName()
+    {
+        return mLocation.mName;
     }
 
     // Widget refresh: return whatever we have cached, and optionally requeue
