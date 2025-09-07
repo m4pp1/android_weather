@@ -11,5 +11,14 @@
         android:layout_marginLeft="2dp"
         android:layout_marginRight="2dp"
         android:gravity="center_vertical"
-        android:hint="ABC" />
+        android:hint="ABC"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/loc_row_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="TextView"
+        android:textColor="?android:attr/textColorSecondary" />
 </com.mappy.weather.common.CheckableLinearLayout>

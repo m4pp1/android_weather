@@ -30,7 +30,12 @@ public class LocationData implements Serializable
 
     public String GetDescription()
     {
-        return mName + " (" + mLat + "," + mLon + ")";
+        return mName + " (" + GetLatLon() + ")";
+    }
+
+    public String GetLatLon()
+    {
+        return mLat + "," + mLon;
     }
 
     static public LocationData Get(Context context, int widgetId)
@@ -78,7 +83,7 @@ public class LocationData implements Serializable
     private final static String LocationsKey = "Locations";
     private final static String MapKey = "WidgetToLocation";
 
-    private final static LocationData MountainView = new LocationData("MountainView", 37.42f, -122.08f, "INVALID");
+    private final static LocationData MountainView = new LocationData("Mountain View", 37.42f, -122.08f, "INVALID");
 
     static void Load(Context context)
     {

@@ -188,10 +188,12 @@ public class LocationSelect
             view = mInflater.inflate(R.layout.weather_location_select_row, null);
 
             LocationData location = getItem(position);
-            String description = location.GetDescription();
 
-            TextView textView = view.findViewById(R.id.loc_row_text);
-            textView.setText(description);
+            TextView titleView = view.findViewById(R.id.loc_row_text);
+            titleView.setText(location.mName);
+
+            TextView subtitleView = view.findViewById(R.id.loc_row_subtitle);
+            subtitleView.setText(location.GetLatLon());
 
             return view;
         }
