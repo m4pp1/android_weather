@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -28,9 +29,10 @@
             <Spinner
                 android:id="@+id/weather_cfg_loc"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:contentDescription="Select location" />
+                android:contentDescription="Select location"
+                tools:listitem="@layout/weather_config_location_row" />
 
             <ImageButton
                 android:id="@+id/weather_cfg_manage"

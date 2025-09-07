@@ -195,7 +195,7 @@ public class Configure
 
         // location spinner
         mLocations = LocationData.GetMutableLocations(this);
-        mLocationAdapter = new LocationAdapter(this, android.R.layout.simple_spinner_item, android.R.id.text1, mLocations);
+        mLocationAdapter = new LocationAdapter(this, R.layout.weather_config_location_row, R.id.weather_cfg_location_row_text, mLocations);
         Spinner locationSpinner = findViewById(R.id.weather_cfg_loc);
         locationSpinner.setAdapter(mLocationAdapter);
         if (mCache != null)
@@ -378,17 +378,19 @@ public class Configure
         {
             super(applicationContext, resource, textViewResourceId, locations);
 
+            mResource = resource;
+            mTextViewResourceId = textViewResourceId;
             mInflater = LayoutInflater.from(applicationContext);
         }
 
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            view = mInflater.inflate(android.R.layout.simple_spinner_item, null);
+            view = mInflater.inflate(mResource, null);
 
             LocationData location = getItem(position);
 
-            TextView titleView = view.findViewById(android.R.id.text1);
+            TextView titleView = view.findViewById(mTextViewResourceId);
             titleView.setText(location.mName);
 
             return view;
@@ -401,6 +403,8 @@ public class Configure
         }
 
         LayoutInflater mInflater;
+        @LayoutRes int mResource;
+        @IdRes int mTextViewResourceId;
     }
 
     class WeatherAdapter extends ArrayAdapter<Record>
