@@ -2,7 +2,6 @@ package com.mappy.weather.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
-import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -230,12 +229,12 @@ public class Configure
             });
 
         // manage locations
-        ImageButton locationButton = findViewById(R.id.weather_cfg_edit);
+        ImageButton locationButton = findViewById(R.id.weather_cfg_manage);
         if (mCache != null)
         {
             locationButton.setOnClickListener(v ->
             {
-                Intent intent = new Intent(this, LocationSelect.class);
+                Intent intent = new Intent(this, LocationManage.class);
                 intent.putExtra("widgetId", mWidgetId);
                 startActivity(intent);
             });

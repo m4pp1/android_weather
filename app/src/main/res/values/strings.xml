@@ -37,12 +37,11 @@
     <string name="search_next">Next</string>
     <string name="search_prev">Prev</string>
 
-    <!-- weather location select -->
-    <string name="loc_heading_choose">Choose location</string>
+    <!-- weather location manage -->
+    <string name="loc_manage_heading">Manage locations</string>
     <string name="loc_add_button">Add</string>
     <string name="loc_edit_button">Edit</string>
     <string name="loc_delete_button">Delete</string>
-    <string name="loc_select_button">Select</string>
 
     <string name="loc_select_confirm_delete_prompt">Really delete location?</string>
 

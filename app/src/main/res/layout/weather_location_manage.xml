@@ -6,13 +6,13 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.Toolbar
-        android:id="@+id/loc_select_toolbar"
+        android:id="@+id/loc_manage_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
         android:minHeight="?attr/actionBarSize"
         android:theme="?attr/actionBarTheme"
-        app:title="@string/loc_heading_choose" />
+        app:title="@string/loc_manage_heading" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -55,11 +55,5 @@
         </LinearLayout>
 
     </LinearLayout>
-
-    <Button
-        android:id="@+id/loc_select_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/loc_select_button" />
 
 </LinearLayout>

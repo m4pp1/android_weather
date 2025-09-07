@@ -318,7 +318,7 @@ public class LocationEdit
             mResultsListView = findViewById(R.id.plus_results);
             mListViewAdapter = new Adapter(
                     mActivity,
-                    R.layout.weather_location_select_row,
+                    R.layout.weather_location_manage_row,
                     R.id.loc_row_text,
                     mResults);
             // as found elsewhere, .getSelectedItemPosition() doesn't work
@@ -503,7 +503,7 @@ public class LocationEdit
             @Override
             public View getView(int position, View view, ViewGroup parent)
             {
-                view = mInflater.inflate(R.layout.weather_location_select_row, null);
+                view = mInflater.inflate(R.layout.weather_location_manage_row, null);
 
                 Result result = getItem(position);
 

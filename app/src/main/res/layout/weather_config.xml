@@ -33,11 +33,11 @@
                 android:contentDescription="Select location" />
 
             <ImageButton
-                android:id="@+id/weather_cfg_edit"
+                android:id="@+id/weather_cfg_manage"
                 android:layout_width="96dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:contentDescription="Manage locations"
+                android:contentDescription="@string/loc_manage_heading"
                 app:srcCompat="@android:drawable/ic_menu_edit" />
 
         </LinearLayout>

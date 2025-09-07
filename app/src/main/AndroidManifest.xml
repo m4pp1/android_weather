@@ -31,7 +31,7 @@
         <activity android:name=".weather.activity.Configure">
         </activity>
 
-        <activity android:name=".weather.activity.LocationSelect">
+        <activity android:name=".weather.activity.LocationManage">
         </activity>
 
         <activity android:name=".weather.activity.LocationEdit">

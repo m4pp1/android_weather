@@ -18,7 +18,6 @@ import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentActivity;
 
 import com.mappy.weather.R;
 import com.mappy.weather.weather.location.LocationData;
@@ -26,10 +25,10 @@ import com.mappy.weather.weather.widget.WeatherWidget;
 
 import java.util.ArrayList;
 
-public class LocationSelect
+public class LocationManage
     extends AppCompatActivity
 {
-    private static final String TAG = "Weather.LocationSelect";
+    private static final String TAG = "Weather.LocationManage";
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -37,9 +36,9 @@ public class LocationSelect
         super.onCreate(savedInstanceState);
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
 
-        setContentView(R.layout.weather_location_select);
+        setContentView(R.layout.weather_location_manage);
 
-        Toolbar toolbar = findViewById(R.id.loc_select_toolbar);
+        Toolbar toolbar = findViewById(R.id.loc_manage_toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
@@ -54,7 +53,7 @@ public class LocationSelect
         });
 
         mLocations = LocationData.GetMutableLocations(this);
-        mAdapter = new Adapter(this, R.layout.weather_location_select_row, R.id.loc_row_text, mLocations);
+        mAdapter = new Adapter(this, R.layout.weather_location_manage_row, R.id.loc_row_text, mLocations);
         mListView.setAdapter(mAdapter);
 
         LocationData chosenLocation = LocationData.Get(this, mWidgetId);
@@ -74,9 +73,6 @@ public class LocationSelect
 
         Button deleteButton = findViewById(R.id.loc_delete_button);
         deleteButton.setOnClickListener(v -> { OnDeleteClicked(); });
-
-        Button selectButton = findViewById(R.id.loc_select_button);
-        selectButton.setOnClickListener(v -> { OnSelectClicked(); } );
     }
 
     @Override
@@ -144,6 +140,7 @@ public class LocationSelect
         }
     }
 
+    /*
     void OnSelectClicked()
     {
         if (mSelection != -1)
@@ -161,6 +158,7 @@ public class LocationSelect
         else
             Toast.makeText(this, "No selection", Toast.LENGTH_SHORT).show(); // TODO: LOC
     }
+    */
 
     int mWidgetId;
     ArrayList<LocationData> mLocations;
@@ -185,7 +183,7 @@ public class LocationSelect
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            view = mInflater.inflate(R.layout.weather_location_select_row, null);
+            view = mInflater.inflate(R.layout.weather_location_manage_row, null);
 
             LocationData location = getItem(position);
 
