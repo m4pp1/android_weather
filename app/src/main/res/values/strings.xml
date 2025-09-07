@@ -71,4 +71,7 @@
     <string name="prefs_header">Preferences</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
 
+    <!-- generic -->
+    <string name="action_save">Save</string>
+
 </resources>

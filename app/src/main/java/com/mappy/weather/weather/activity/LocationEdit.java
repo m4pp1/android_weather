@@ -11,6 +11,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.telephony.TelephonyManager;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -96,9 +98,6 @@ public class LocationEdit
 
         Button showButton = findViewById(R.id.loc_show_button);
         showButton.setOnClickListener(v-> { OnShowClicked(); });
-
-        Button saveButton = findViewById(R.id.loc_save_button);
-        saveButton.setOnClickListener(v -> { OnSaveClicked(); });
     }
 
     @Override
@@ -108,7 +107,28 @@ public class LocationEdit
         return true;
     }
 
-    void OnSaveClicked()
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu)
+    {
+        getMenuInflater().inflate(R.menu.weather_location_edit, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        switch(item.getItemId())
+        {
+            case R.id.action_prefs_save:
+                if (OnSaveClicked())
+                    onBackPressed();
+                return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    boolean OnSaveClicked()
     {
         String newName = mNameEdit.getText().toString();
         if (newName.length() > 0)
@@ -142,6 +162,8 @@ public class LocationEdit
 
                 // pop back to previous activity
                 finish();
+
+                return true;
             }
             catch(NumberFormatException e)
             {
@@ -150,6 +172,8 @@ public class LocationEdit
         }
         else
             Toast.makeText(this, "No name specified", Toast.LENGTH_SHORT).show(); // TODO: LOC
+
+        return false;
     }
 
     void OnFindClicked()
