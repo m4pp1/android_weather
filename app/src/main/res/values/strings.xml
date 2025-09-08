@@ -25,6 +25,8 @@
     <string name="weather_cfg_debugs">Show debug info</string>
     <string name="weather_cfg_menu_settings">Settings</string>
     <string name="weather_approx_suffix">(approx)</string>
+    <string name="weather_cfg_appdrawer_open">Open drawer</string>
+    <string name="weather_cfg_appdrawer_close">Close drawer</string>
 
     <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>

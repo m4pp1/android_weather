@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -21,10 +22,15 @@ import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.work.WorkInfo;
 
+import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
 import com.mappy.weather.common.Alarm;
 import com.mappy.weather.common.FLogger;
@@ -62,6 +68,30 @@ public class Configure
 
         Toolbar toolbar = findViewById(R.id.weather_cfg_toolbar);
         setSupportActionBar(toolbar);
+
+        mDrawer = findViewById(R.id.weather_cfg_drawer);
+
+        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_cfg_appdrawer_open, R.string.weather_cfg_appdrawer_close);
+        mDrawer.addDrawerListener(toggle);
+        toggle.syncState();
+    }
+
+    DrawerLayout mDrawer;
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        if (mDrawer.isDrawerOpen(GravityCompat.START))
+        {
+            // does this happen?
+            mDrawer.closeDrawer(GravityCompat.START);
+        }
+        else
+        {
+            mDrawer.openDrawer(GravityCompat.START);
+        }
+
+        return true;
     }
 
     void RefreshCache(boolean recreate)
@@ -101,6 +131,7 @@ public class Configure
         mCache.Unregister(this);
     }
 
+    // overflow menu
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
     {
@@ -108,6 +139,7 @@ public class Configure
         return true;
     }
 
+    // overflow menu
     @Override
     public boolean onOptionsItemSelected(MenuItem item)
     {
@@ -192,6 +224,55 @@ public class Configure
         // widget id
         TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
+
+        // location selection, via drawer
+        NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
+        Menu menu = navigationView.getMenu();
+
+        menu.clear();
+        SubMenu subMenu = menu.addSubMenu("Locations");
+        int index = 0;
+        for(LocationData location : LocationData.GetMutableLocations(this))
+        {
+            MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
+            item.setIcon(android.R.drawable.ic_menu_mylocation);
+        }
+        {
+            MenuItem item = subMenu.add(0, -1, Menu.NONE, "Manage locations"); // TODO: LOC
+            item.setIcon(android.R.drawable.ic_menu_edit);
+        }
+
+        navigationView.setNavigationItemSelectedListener( menuItem ->
+            {
+                int pos = menuItem.getItemId();
+                if (pos != -1)
+                {
+                    LocationData location = mLocations.get(pos);
+
+                    FLogger.Log(TAG, "loc select: " + location.mName);
+                    LocationData.Set(getApplicationContext(), mWidgetId, location);
+
+                    // effectively call onResume(), but with 'true' to force cache update
+                    RefreshCache(true);
+                    CompletedOnMainThread();
+                }
+                else
+                {
+                    Intent intent = new Intent(this, LocationManage.class);
+                    intent.putExtra("widgetId", mWidgetId);
+                    startActivity(intent);
+                }
+
+                mDrawer.closeDrawer(GravityCompat.START);
+
+                return true;
+            });
+
+        // set toolbar title
+        if (mCache != null)
+            getSupportActionBar().setTitle(mCache.GetLocationName());
+        else
+            getSupportActionBar().setTitle("INVALID");
 
         // location spinner
         mLocations = LocationData.GetMutableLocations(this);

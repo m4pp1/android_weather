@@ -69,7 +69,7 @@ public class LocationManage
         ArrayList<LocationData> existingLocations = LocationData.GetMutableLocations(this);
         mLocationsCopy.addAll(existingLocations);
 
-        mAddLocationDummy = new LocationData("Add new location", 0, 0, null);
+        mAddLocationDummy = new LocationData("Add new location", 0, 0, null); // TODO: LOC
         mLocationsCopy.add(mAddLocationDummy);
 
         mAdapter = new Adapter(this, R.layout.weather_location_manage_row, mLocationsCopy);
