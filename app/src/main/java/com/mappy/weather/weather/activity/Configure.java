@@ -226,6 +226,7 @@ public class Configure
         widgetIdTextView.setText(Integer.toString(mWidgetId));
 
         // location selection, via drawer
+        mLocations = LocationData.GetMutableLocations(this);
         NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
         Menu menu = navigationView.getMenu();
 
@@ -274,53 +275,6 @@ public class Configure
         else
             getSupportActionBar().setTitle("INVALID");
 
-        // location spinner
-        mLocations = LocationData.GetMutableLocations(this);
-        mLocationAdapter = new LocationAdapter(this, R.layout.weather_config_location_row, R.id.weather_cfg_location_row_text, mLocations);
-        Spinner locationSpinner = findViewById(R.id.weather_cfg_loc);
-        locationSpinner.setAdapter(mLocationAdapter);
-        if (mCache != null)
-        {
-            // set selection (before we hook onItemSelected)
-            locationSpinner.setOnItemSelectedListener(null);
-            for(int i = 0; i < mLocations.size(); ++i)
-                if (mLocations.get(i).mName == mCache.GetLocationName())
-                    locationSpinner.setSelection(i, false);
-        }
-        locationSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener()
-            {
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int pos, long id)
-                {
-                    LocationData location = mLocations.get(pos);
-
-                    FLogger.Log(TAG, "loc select: " + location.mName);
-                    LocationData.Set(getApplicationContext(), mWidgetId, location);
-
-                    // effectively call onResume(), but with 'true' to force cache update
-                    RefreshCache(true);
-                    CompletedOnMainThread();
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> parent)
-                {
-                    FLogger.Log(TAG, "loc select: none");
-                }
-            });
-
-        // manage locations
-        ImageButton locationButton = findViewById(R.id.weather_cfg_manage);
-        if (mCache != null)
-        {
-            locationButton.setOnClickListener(v ->
-            {
-                Intent intent = new Intent(this, LocationManage.class);
-                intent.putExtra("widgetId", mWidgetId);
-                startActivity(intent);
-            });
-        }
-
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
         if (mWeatherAdapter != null)
@@ -358,7 +312,6 @@ public class Configure
 
     int mWidgetId;
     ArrayList<LocationData> mLocations;
-    LocationAdapter mLocationAdapter;
 
     ArrayList<Record> mRecords;
     WeatherAdapter mWeatherAdapter;
