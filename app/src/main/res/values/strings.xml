@@ -41,7 +41,6 @@
     <string name="loc_manage_heading">Manage locations</string>
     <string name="loc_add_button">Add</string>
     <string name="loc_edit_button">Edit</string>
-    <string name="loc_delete_button">Delete</string>
 
     <string name="loc_select_confirm_delete_prompt">Really delete location?</string>
 
@@ -52,13 +51,14 @@
     <!-- weather location edit -->
     <string name="loc_heading_add">Add new location</string>
     <string name="loc_heading_edit">Edit existing location</string>
-    <string name="loc_name_label">Name</string>
+    <string name="loc_name_hint">Location name</string>
     <string name="loc_lat_label">Latitude</string>
     <string name="loc_lon_label">Longitude</string>
     <string name="loc_find_button">Current</string>
     <string name="loc_paste_button">PlusCode</string>
     <string name="loc_show_button">Show</string>
     <string name="loc_save_button">Save</string>
+    <string name="loc_delete_button">Delete location</string>
 
     <!-- pluscode overlay -->
     <string name="plus_lookup_heading">Plus code</string>

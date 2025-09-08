@@ -71,7 +71,8 @@ public class LocationEdit
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mGUID = getIntent().getStringExtra(ExtraGuid);
-        if (mGUID == null)
+        boolean addLocation = (mGUID == null);
+        if (addLocation)
         {
             toolbar.setTitle(R.string.loc_heading_add);
             mLatEdit.setText("0");
@@ -98,6 +99,12 @@ public class LocationEdit
 
         Button showButton = findViewById(R.id.loc_show_button);
         showButton.setOnClickListener(v-> { OnShowClicked(); });
+
+        Button deleteButton = findViewById(R.id.loc_edit_delete_button);
+        if (addLocation)
+            deleteButton.setVisibility(View.GONE);
+        else
+            deleteButton.setOnClickListener(v-> { OnDeleteClicked(); });
     }
 
     @Override
@@ -127,6 +134,10 @@ public class LocationEdit
 
         return super.onOptionsItemSelected(item);
     }
+
+    //
+    // save
+    //
 
     boolean OnSaveClicked()
     {
@@ -176,6 +187,10 @@ public class LocationEdit
         return false;
     }
 
+    //
+    // find
+    //
+
     void OnFindClicked()
     {
         String[] permissions =
@@ -185,7 +200,7 @@ public class LocationEdit
         StartRequestingPermissions(permissions, this);
     }
 
-    AlertDialog mAlert;
+    AlertDialog mFindAlert;
     LocationRequest mLocationRequest;
 
     // PermissionsRequiringActivity.Callback
@@ -200,8 +215,8 @@ public class LocationEdit
             builder.setMessage(R.string.loc_find_finding_label);
             builder.setNegativeButton(R.string.loc_find_cancel_button, (dialog, which) -> CancelFind());
             builder.setOnCancelListener(dialog -> CancelFind());
-            mAlert = builder.create();
-            mAlert.show();
+            mFindAlert = builder.create();
+            mFindAlert.show();
         }
     }
 
@@ -214,9 +229,9 @@ public class LocationEdit
 
     void CloseAlert()
     {
-        if (mAlert != null)
-            mAlert.hide();
-        mAlert = null;
+        if (mFindAlert != null)
+            mFindAlert.hide();
+        mFindAlert = null;
     }
 
     // implement weather.location.Request
@@ -235,6 +250,10 @@ public class LocationEdit
             Toast.makeText(this, "Failed to acquire location: " + errorOrNull, Toast.LENGTH_SHORT).show();
         }
     }
+
+    //
+    // show
+    //
 
     private void OnShowClicked()
     {
@@ -264,6 +283,10 @@ public class LocationEdit
             Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
         }
     }
+
+    //
+    // paste pluscode
+    //
 
     private void OnPasteClicked()
     {
@@ -541,6 +564,35 @@ public class LocationEdit
         mNameEdit.setText(name);
         mLatEdit.setText(lat);
         mLonEdit.setText(lon);
+    }
+
+    //
+    // delete
+    //
+
+    private void OnDeleteClicked()
+    {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
+        builder.setMessage(R.string.loc_select_confirm_delete_prompt);
+        builder.setPositiveButton(android.R.string.yes, (dialog, which) ->
+        {
+            ArrayList<LocationData> locations = LocationData.GetMutableLocations(this);
+            for(LocationData location : locations)
+            {
+                if (location.mGUID.equals(mGUID))
+                {
+                    locations.remove(location);
+                    LocationData.SaveLocations(this);
+
+                    onBackPressed();
+                    return;
+                }
+            }
+
+            Toast.makeText(this, "Failed to find this location", Toast.LENGTH_SHORT).show(); // TODO: LOC
+        });
+        builder.setNegativeButton(android.R.string.no, (dialog, which) -> { });
+        builder.create().show();
     }
 
     String mGUID;

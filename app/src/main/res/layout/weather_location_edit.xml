@@ -26,62 +26,92 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/loc_name_label"
-                android:layout_width="60dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/loc_name_label" />
-
             <EditText
                 android:id="@+id/loc_name_edit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ems="10"
+                android:hint="@string/loc_name_hint"
                 android:inputType="text" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/loc_lat_label"
-                android:layout_width="60dp"
-                android:layout_height="wrap_content"
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:text="@string/loc_lat_label" />
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <EditText
-                android:id="@+id/loc_lat_edit"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/loc_lat_label"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/loc_lat_label" />
+
+                    <EditText
+                        android:id="@+id/loc_lat_edit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:inputType="numberSigned|numberDecimal" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/loc_lon_label"
+                        android:layout_width="80dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/loc_lon_label" />
+
+                    <EditText
+                        android:id="@+id/loc_lon_edit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:inputType="numberSigned|numberDecimal" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ems="10"
-                android:inputType="numberSigned|numberDecimal" />
-        </LinearLayout>
+                android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                <Button
+                    android:id="@+id/loc_find_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/loc_find_button" />
 
-            <TextView
-                android:id="@+id/loc_lon_label"
-                android:layout_width="60dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/loc_lon_label" />
+                <Button
+                    android:id="@+id/loc_paste_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/loc_paste_button" />
 
-            <EditText
-                android:id="@+id/loc_lon_edit"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ems="10"
-                android:inputType="numberSigned|numberDecimal" />
+                <Button
+                    android:id="@+id/loc_show_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/loc_show_button" />
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -91,25 +121,11 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/loc_find_button"
+                android:id="@+id/loc_edit_delete_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/loc_find_button" />
-
-            <Button
-                android:id="@+id/loc_paste_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/loc_paste_button" />
-
-            <Button
-                android:id="@+id/loc_show_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/loc_show_button" />
+                android:text="@string/loc_delete_button" />
         </LinearLayout>
     </LinearLayout>
 
