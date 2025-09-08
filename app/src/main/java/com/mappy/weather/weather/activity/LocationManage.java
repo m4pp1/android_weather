@@ -3,6 +3,7 @@ package com.mappy.weather.weather.activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.method.TransformationMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -135,6 +136,7 @@ public class LocationManage
 
             TextView titleView = view.findViewById(R.id.loc_row_text);
             titleView.setText(location.mName);
+            titleView.setSingleLine(true);
 
             TextView subtitleView = view.findViewById(R.id.loc_row_subtitle);
             subtitleView.setText(location.GetLatLon());
