@@ -105,6 +105,13 @@ public class LocationEdit
             deleteButton.setVisibility(View.GONE);
         else
             deleteButton.setOnClickListener(v-> { OnDeleteClicked(); });
+
+        Button saveButton = findViewById(R.id.loc_edit_save_button);
+        saveButton.setOnClickListener(v->
+            {
+                if (OnSaveClicked())
+                    onBackPressed();
+            });
     }
 
     @Override
@@ -114,6 +121,7 @@ public class LocationEdit
         return true;
     }
 
+    /* replace menu with save button
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
     {
@@ -134,6 +142,7 @@ public class LocationEdit
 
         return super.onOptionsItemSelected(item);
     }
+     */
 
     //
     // save
