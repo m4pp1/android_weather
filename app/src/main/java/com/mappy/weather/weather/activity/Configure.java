@@ -9,20 +9,16 @@ import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -201,12 +197,30 @@ public class Configure
                     Calendar calendar = Calendar.getInstance();
                     calendar.setTimeInMillis(record.mDate.getTime());
                     if (calendar.get(Calendar.HOUR_OF_DAY) == 0)
-                        mRecords.add(null);
+                    {
+                        Row top = new Row();
+                        top.mType = Row.Type.Top;
+                        top.mRecord = null;
+                        mRecords.add(top);
+                    }
 
                     if (record.mDate.equals(date))
-                        row = mRecords.size();
+                        row = mRecords.size(); // TODO: *selected*Row
 
-                    mRecords.add(record);
+                    {
+                        Row mid = new Row();
+                        mid.mType = Row.Type.Mid;
+                        mid.mRecord = record;
+                        mRecords.add(mid);
+                    }
+
+                    if (calendar.get(Calendar.HOUR_OF_DAY) == 23)
+                    {
+                        Row bot = new Row();
+                        bot.mType = Row.Type.Bot;
+                        bot.mRecord = null;
+                        mRecords.add(bot);
+                    }
                 }
             }
 
@@ -313,7 +327,19 @@ public class Configure
     int mWidgetId;
     ArrayList<LocationData> mLocations;
 
-    ArrayList<Record> mRecords;
+    static class Row
+    {
+        enum Type
+        {
+            Top,
+            Mid,
+            Bot;
+        };
+        Type mType;
+        Record mRecord;
+    };
+
+    ArrayList<Row> mRecords;
     WeatherAdapter mWeatherAdapter;
     Cache mCache;
 
@@ -441,13 +467,13 @@ public class Configure
         @IdRes int mTextViewResourceId;
     }
 
-    class WeatherAdapter extends ArrayAdapter<Record>
+    class WeatherAdapter extends ArrayAdapter<Row>
     {
         public WeatherAdapter(
             Context applicationContext,
             @LayoutRes int resource,
             @IdRes int textViewResourceId,
-            ArrayList<Record> records)
+            ArrayList<Row> records)
         {
             super(applicationContext, resource, textViewResourceId, records);
 
@@ -459,8 +485,11 @@ public class Configure
         {
             view = mInflater.inflate(R.layout.weather_config_row, null);
 
+            LinearLayout headerView   = view.findViewById(R.id.row_top);
+            LinearLayout middleView   = view.findViewById(R.id.row_mid);
+            LinearLayout footerView   = view.findViewById(R.id.row_bot);
 
-            TextView headerTextView       = view.findViewById(R.id.weatherrow_col_day_heading);
+            TextView headerTextView       = view.findViewById(R.id.row_top_text);
             TextView timeTextView         = view.findViewById(R.id.weatherrow_col_time);
             TextView rainChanceTextView   = view.findViewById(R.id.weatherrow_col_rain_chance);
             TextView rainMMTextView       = view.findViewById(R.id.weatherrow_col_rain_mm);
@@ -468,21 +497,15 @@ public class Configure
             TextView tempActualTextView   = view.findViewById(R.id.weatherrow_col_temp_actual);
             TextView windSpeedTextView    = view.findViewById(R.id.weatherrow_col_windspeed);
 
-            Record record = getItem(position);
-            boolean valid = (record != null);
-            int visibility = (valid ? View.VISIBLE : View.GONE);
-            int invVisibility = (valid ? View.GONE : View.VISIBLE);
+            Row row = getItem(position);
+            headerView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
+            middleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
+            footerView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
 
-            headerTextView.setVisibility(invVisibility);
-            timeTextView.setVisibility(visibility);
-            rainChanceTextView.setVisibility(visibility);
-            rainMMTextView.setVisibility(visibility);
-            iconImageView.setVisibility(visibility);
-            tempActualTextView.setVisibility(visibility);
-            windSpeedTextView.setVisibility(visibility);
-
-            if (valid)
+            if (row.mType == Row.Type.Mid)
             {
+                Record record = row.mRecord;
+
                 WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
                 WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
 
@@ -501,9 +524,9 @@ public class Configure
                 else
                     iconImageView.setImageResource(condition.mResource);
             }
-            else
+            else if (row.mType == Row.Type.Top)
             {
-                record = getItem(position + 1);
+                Record record = getItem(position + 1).mRecord;
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
                 headerTextView.setText(shortDateFormat.format(record.mDate));
@@ -514,10 +537,17 @@ public class Configure
 
         public void setColumnHeaders(LinearLayout linearLayout)
         {
-            int backgroundColor = getResources().getColor(R.color.colorBorder);
-            linearLayout.setBackgroundColor(backgroundColor);
+            LinearLayout headerView   = linearLayout.findViewById(R.id.row_top);
+            LinearLayout middleView   = linearLayout.findViewById(R.id.row_mid);
+            LinearLayout footerView   = linearLayout.findViewById(R.id.row_bot);
+            headerView.setVisibility(View.GONE);
+            middleView.setVisibility(View.VISIBLE);
+            footerView.setVisibility(View.GONE);
 
-            TextView headerTextView = linearLayout.findViewById(R.id.weatherrow_col_day_heading);
+            //int backgroundColor = getResources().getColor(R.color.colorBorder);
+            //linearLayout.setBackgroundColor(backgroundColor);
+
+            TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
             headerTextView.setVisibility(View.GONE);
 
             TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
