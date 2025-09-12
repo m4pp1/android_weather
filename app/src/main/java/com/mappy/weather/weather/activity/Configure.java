@@ -2,7 +2,9 @@ package com.mappy.weather.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -29,6 +31,7 @@ import androidx.work.WorkInfo;
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
 import com.mappy.weather.common.Alarm;
+import com.mappy.weather.common.CheckableLinearLayout;
 import com.mappy.weather.common.FLogger;
 import com.mappy.weather.common.LogViewActivity;
 import com.mappy.weather.common.Preferences;
@@ -231,7 +234,7 @@ public class Configure
             if (row != -1)
             {
                 listView.setSelection(row);
-                listView.setItemChecked(row, true);
+                //listView.setItemChecked(row, true);
             }
         }
 
@@ -531,6 +534,21 @@ public class Configure
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
                 headerTextView.setText(shortDateFormat.format(record.mDate));
             }
+
+            // row highlight
+            Date date = GetAlignedDate();
+            boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
+            CheckableLinearLayout checkable = view.findViewById(R.id.row_mid_selected);
+
+            Resources.Theme theme = getContext().getTheme();
+            TypedValue typedValue = new TypedValue();
+            theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
+            int primaryColor = typedValue.data;
+
+            if (now)
+                checkable.setBackgroundColor(primaryColor);
+            else
+                checkable.setBackgroundColor(getResources().getColor(android.R.color.transparent, theme));
 
             return view;
         }

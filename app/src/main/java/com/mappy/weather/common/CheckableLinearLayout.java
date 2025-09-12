@@ -43,9 +43,9 @@ public class CheckableLinearLayout extends LinearLayout implements Checkable
             mChecked = checked;
 
             if (checked)
-                setBackgroundColor(getResources().getColor(android.R.color.holo_blue_light));
+                setBackgroundColor(getResources().getColor(android.R.color.holo_blue_light, getContext().getTheme()));
             else
-                setBackgroundColor(getResources().getColor(android.R.color.transparent));
+                setBackgroundColor(getResources().getColor(android.R.color.transparent, getContext().getTheme()));
 
             refreshDrawableState();
         }

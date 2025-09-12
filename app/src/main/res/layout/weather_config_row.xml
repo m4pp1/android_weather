@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.mappy.weather.common.CheckableLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -37,64 +37,81 @@
         android:orientation="horizontal">
 
         <Space
-            android:layout_width="8dp"
+            android:layout_width="4dp"
             android:layout_height="match_parent" />
 
-        <TextView
-            android:id="@+id/weatherrow_col_time"
-            android:layout_width="50dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/weather_dummy_time"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:id="@+id/weatherrow_col_rain_chance"
-            android:layout_width="30dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/weather_dummy_rain_chance"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:id="@+id/weatherrow_col_rain_mm"
-            android:layout_width="30dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/weather_dummy_rain_mm"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <ImageView
-            android:id="@+id/weatherrow_col_icon"
+        <com.mappy.weather.common.CheckableLinearLayout
+            android:id="@+id/row_mid_selected"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:scaleType="center"
-            app:srcCompat="@drawable/weather_d_01" />
-
-        <TextView
-            android:id="@+id/weatherrow_col_temp_actual"
-            android:layout_width="30dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/weather_dummy_temp"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/weatherrow_col_windspeed"
-            android:layout_width="30dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/weather_dummy_windspeed"
-            android:textColor="?android:attr/textColorPrimary" />
+            <Space
+                android:layout_width="4dp"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/weatherrow_col_time"
+                android:layout_width="50dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="@string/weather_dummy_time"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <TextView
+                android:id="@+id/weatherrow_col_rain_chance"
+                android:layout_width="30dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="@string/weather_dummy_rain_chance"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <TextView
+                android:id="@+id/weatherrow_col_rain_mm"
+                android:layout_width="30dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="@string/weather_dummy_rain_mm"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <ImageView
+                android:id="@+id/weatherrow_col_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:scaleType="center"
+                app:srcCompat="@drawable/weather_d_01" />
+
+            <TextView
+                android:id="@+id/weatherrow_col_temp_actual"
+                android:layout_width="30dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="@string/weather_dummy_temp"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <TextView
+                android:id="@+id/weatherrow_col_windspeed"
+                android:layout_width="30dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="@string/weather_dummy_windspeed"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <Space
+                android:layout_width="4dp"
+                android:layout_height="match_parent" />
+
+        </com.mappy.weather.common.CheckableLinearLayout>
 
         <Space
-            android:layout_width="8dp"
+            android:layout_width="4dp"
             android:layout_height="match_parent" />
     </LinearLayout>
 
@@ -114,4 +131,4 @@
             android:layout_height="32dp" />
     </LinearLayout>
 
-</com.mappy.weather.common.CheckableLinearLayout>
+</LinearLayout>
