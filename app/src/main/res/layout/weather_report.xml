@@ -23,6 +23,7 @@
             android:layout_weight="0"
             android:text="@string/weather_dummy_time"
             android:textAlignment="center"
+            android:textColor="@android:color/white"
             android:textSize="14dp" />
     </LinearLayout>
 
