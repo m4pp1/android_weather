@@ -1,0 +1,6 @@
+<resources>
+
+    <!-- exclusively override the Base.AppTheme alias -->
+    <style name="Base.AppTheme" parent="AppTheme.Dark" />
+
+</resources>

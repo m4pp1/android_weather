@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- dark mode overrides for styles.xml -->
+    <color name="colorAccent">#404040</color>
+
+    <!-- colours similar to https://m2.material.io/design/color/dark-theme.html#properties -->
+    <!-- force the background to be literal black -->
+    <!-- force text background to 'dark grey' 121212  -->
+    <color name="colorBG">#ff000000</color>
+    <color name="colorCard">#ff202020</color>
+
+</resources>

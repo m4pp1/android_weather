@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- title bar stuff afaics -->
+    <!--
     <color name="colorPrimary">#3F51B5</color>
     <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
+    -->
+    <color name="colorAccent">#b0b0b0</color>
 
     <color name="colorMyBackground">#c0000000</color>
     <color name="colorBorder">#808080</color>
@@ -16,5 +18,8 @@
 
     <color name="colorDowTop">#c0404040</color>
     <color name="colorWeatherBackground">#c000adad</color>
+
+    <color name="colorBG">#ffffffff</color>
+    <color name="colorCard">#ffd0d0d0</color>
 
 </resources>
