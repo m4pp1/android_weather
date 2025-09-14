@@ -50,6 +50,7 @@
             android:divider="@null"
             android:fadeScrollbars="false"
             android:padding="@dimen/blob_outer_padding"
+            android:scrollbars="vertical"
             tools:listitem="@layout/weather_config_row">
 
         </androidx.recyclerview.widget.RecyclerView>
