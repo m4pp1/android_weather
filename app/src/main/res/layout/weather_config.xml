@@ -40,10 +40,10 @@
 
         </LinearLayout>
 
-        <ListView
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/weather_cfg_list"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:choiceMode="singleChoice"
             android:divider="@null"
@@ -51,7 +51,7 @@
             android:padding="@dimen/blob_outer_padding"
             tools:listitem="@layout/weather_config_row">
 
-        </ListView>
+        </androidx.recyclerview.widget.RecyclerView>
 
         <LinearLayout
             android:id="@+id/linearBot"

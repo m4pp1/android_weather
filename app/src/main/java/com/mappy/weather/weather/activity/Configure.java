@@ -21,11 +21,14 @@ import android.widget.TextView;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkInfo;
 
 import com.google.android.material.navigation.NavigationView;
@@ -228,12 +231,18 @@ public class Configure
             }
 
             // list
-            ListView listView = findViewById(R.id.weather_cfg_list);
-            mWeatherAdapter = new WeatherAdapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
+            RecyclerView listView = findViewById(R.id.weather_cfg_list);
+            LinearLayoutManager layoutManager = new LinearLayoutManager(this);
+            layoutManager.setOrientation(LinearLayoutManager.VERTICAL);
+            layoutManager.scrollToPosition(0);
+            listView.setLayoutManager(layoutManager);
+            //listView.setHasFixedSize(true);
+
+            mWeatherAdapter = new WeatherRecordAdapter(mRecords, listView);
             listView.setAdapter(mWeatherAdapter);
             if (row != -1)
             {
-                listView.setSelection(row);
+                listView.getLayoutManager().scrollToPosition(row);
                 //listView.setItemChecked(row, true);
             }
         }
@@ -294,8 +303,7 @@ public class Configure
 
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
-        if (mWeatherAdapter != null)
-            mWeatherAdapter.setColumnHeaders(linearLayout);
+        setColumnHeaders(linearLayout);
 
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
@@ -343,7 +351,7 @@ public class Configure
     };
 
     ArrayList<Row> mRecords;
-    WeatherAdapter mWeatherAdapter;
+    WeatherRecordAdapter mWeatherAdapter;
     Cache mCache;
 
     void UpdateWorkManagerState()
@@ -470,40 +478,77 @@ public class Configure
         @IdRes int mTextViewResourceId;
     }
 
-    class WeatherAdapter extends ArrayAdapter<Row>
+    class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
     {
-        public WeatherAdapter(
-            Context applicationContext,
-            @LayoutRes int resource,
-            @IdRes int textViewResourceId,
-            ArrayList<Row> records)
+        class ViewHolder extends RecyclerView.ViewHolder
         {
-            super(applicationContext, resource, textViewResourceId, records);
+            LinearLayout headerView;
+            LinearLayout middleView;
+            LinearLayout footerView;
 
-            mInflater = LayoutInflater.from(applicationContext);
+            // headerView
+            TextView headerTextView;
+
+            // middleView
+            CheckableLinearLayout checkable;
+            TextView timeTextView;
+            TextView rainChanceTextView;
+            TextView rainMMTextView;
+            ImageView iconImageView;
+            TextView tempActualTextView;
+            TextView windSpeedTextView;
+
+            public ViewHolder(@NonNull View itemView)
+            {
+                super(itemView);
+
+                headerView           = itemView.findViewById(R.id.row_top);
+                middleView           = itemView.findViewById(R.id.row_mid);
+                footerView           = itemView.findViewById(R.id.row_bot);
+
+                headerTextView       = itemView.findViewById(R.id.row_top_text);
+
+                checkable            = itemView.findViewById(R.id.row_mid_selected);
+                timeTextView         = itemView.findViewById(R.id.weatherrow_col_time);
+                rainChanceTextView   = itemView.findViewById(R.id.weatherrow_col_rain_chance);
+                rainMMTextView       = itemView.findViewById(R.id.weatherrow_col_rain_mm);
+                iconImageView        = itemView.findViewById(R.id.weatherrow_col_icon);
+                tempActualTextView   = itemView.findViewById(R.id.weatherrow_col_temp_actual);
+                windSpeedTextView    = itemView.findViewById(R.id.weatherrow_col_windspeed);
+            }
+        }
+
+        public WeatherRecordAdapter(
+                ArrayList<Row> records,
+                RecyclerView listView)
+        {
+            mRecords = records;
+            mListView = listView;
         }
 
         @Override
-        public View getView(int position, View view, ViewGroup parent)
+        public int getItemCount()
         {
-            view = mInflater.inflate(R.layout.weather_config_row, null);
+            return mRecords.size();
+        }
 
-            LinearLayout headerView   = view.findViewById(R.id.row_top);
-            LinearLayout middleView   = view.findViewById(R.id.row_mid);
-            LinearLayout footerView   = view.findViewById(R.id.row_bot);
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
+        {
+            LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+            View view=layoutInflater.inflate(R.layout.weather_config_row,parent,false);
+            ViewHolder viewHolder = new ViewHolder(view);
+            return viewHolder;
+        }
 
-            TextView headerTextView       = view.findViewById(R.id.row_top_text);
-            TextView timeTextView         = view.findViewById(R.id.weatherrow_col_time);
-            TextView rainChanceTextView   = view.findViewById(R.id.weatherrow_col_rain_chance);
-            TextView rainMMTextView       = view.findViewById(R.id.weatherrow_col_rain_mm);
-            ImageView iconImageView       = view.findViewById(R.id.weatherrow_col_icon);
-            TextView tempActualTextView   = view.findViewById(R.id.weatherrow_col_temp_actual);
-            TextView windSpeedTextView    = view.findViewById(R.id.weatherrow_col_windspeed);
-
-            Row row = getItem(position);
-            headerView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
-            middleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
-            footerView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position)
+        {
+            Row row = mRecords.get(position);
+            holder.headerView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
+            holder.middleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
+            holder.footerView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
 
             if (row.mType == Row.Type.Mid)
             {
@@ -513,45 +558,46 @@ public class Configure
                 WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
-                timeTextView.setText(shortDateFormat.format(record.mDate));
+                holder.timeTextView.setText(shortDateFormat.format(record.mDate));
 
-                rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
-                rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
-                tempActualTextView.setText(Double.toString(record.mTempActual) + "°");
-                windSpeedTextView.setText(Double.toString(record.mWindSpeed));
+                holder.rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
+                holder.rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
+                holder.tempActualTextView.setText(Double.toString(record.mTempActual) + "°");
+                holder.windSpeedTextView.setText(Double.toString(record.mWindSpeed));
                 if (condition == null)
                 {
                     FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
-                    iconImageView.setImageResource(R.drawable.weather_appwidget_preview);
+                    holder.iconImageView.setImageResource(R.drawable.weather_appwidget_preview);
                 }
                 else
-                    iconImageView.setImageResource(condition.mResource);
+                    holder.iconImageView.setImageResource(condition.mResource);
+
+                // row highlight
+                Date date = GetAlignedDate();
+                boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
+
+                Resources.Theme theme = holder.checkable.getRootView().getContext().getTheme();
+                TypedValue typedValue = new TypedValue();
+                theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
+                int highlightColor = typedValue.data;
+
+                if (now)
+                    holder.checkable.setBackgroundColor(highlightColor);
+                else
+                    holder.checkable.setBackgroundColor(getResources().getColor(android.R.color.transparent, theme));
             }
             else if (row.mType == Row.Type.Top)
             {
-                Record record = getItem(position + 1).mRecord;
+                Record record = mRecords.get(position + 1).mRecord;
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
-                headerTextView.setText(shortDateFormat.format(record.mDate));
+                holder.headerTextView.setText(shortDateFormat.format(record.mDate));
             }
-
-            // row highlight
-            Date date = GetAlignedDate();
-            boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
-            CheckableLinearLayout checkable = view.findViewById(R.id.row_mid_selected);
-
-            Resources.Theme theme = getContext().getTheme();
-            TypedValue typedValue = new TypedValue();
-            theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
-            int primaryColor = typedValue.data;
-
-            if (now)
-                checkable.setBackgroundColor(primaryColor);
-            else
-                checkable.setBackgroundColor(getResources().getColor(android.R.color.transparent, theme));
-
-            return view;
         }
+
+        ArrayList<Row> mRecords;
+        RecyclerView mListView;
+    };
 
         public void setColumnHeaders(LinearLayout linearLayout)
         {
@@ -587,7 +633,4 @@ public class Configure
             TextView windSpeed = linearLayout.findViewById(R.id.weatherrow_col_windspeed);
             windSpeed.setText("Wind\nkm/h");
         }
-
-        LayoutInflater mInflater;
-    };
 }
