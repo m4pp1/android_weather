@@ -28,7 +28,7 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    public static int Layout = R.layout.weather_main;
+    public static int Layout = R.layout.widget_days;
 
     static class Leecher
     {
@@ -57,7 +57,7 @@ public class WeatherWidget
             int parentId = R.id.widget_layout;
             for(int i = 0; i < MaxDays; ++i)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.weather_report);
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_day);
                 mMainView.addView(parentId, dayView);
                 mDayViews[i] = dayView;
             }

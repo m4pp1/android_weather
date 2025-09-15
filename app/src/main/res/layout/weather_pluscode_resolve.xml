@@ -25,7 +25,7 @@
             android:layout_marginLeft="@dimen/blob_outer_padding"
             android:layout_marginTop="@dimen/blob_outer_padding"
             android:layout_marginRight="@dimen/blob_outer_padding"
-            android:background="@drawable/weather_config_border"
+            android:background="@drawable/weather_card_border"
             android:orientation="vertical">
 
             <LinearLayout
@@ -67,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/blob_outer_padding"
-            android:background="@drawable/weather_config_border"
+            android:background="@drawable/weather_card_border"
             android:orientation="vertical">
 
             <TextView

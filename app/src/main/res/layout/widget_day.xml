@@ -12,7 +12,7 @@
         android:id="@+id/header"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/day_border_top"
+        android:background="@drawable/widget_day_border_top"
         android:clipChildren="true"
         android:orientation="vertical">
 
@@ -31,7 +31,7 @@
         android:id="@+id/event_wrapper"
         android:layout_width="fill_parent"
         android:layout_height="fill_parent"
-        android:background="@drawable/day_border_bottom"
+        android:background="@drawable/widget_day_border_bot"
         android:clipChildren="true"
         android:orientation="vertical"
         android:paddingLeft="2dp"

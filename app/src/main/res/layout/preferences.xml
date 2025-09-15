@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/blob_outer_padding"
-        android:background="@drawable/weather_config_border"
+        android:background="@drawable/weather_card_border"
 
         android:orientation="vertical">
 

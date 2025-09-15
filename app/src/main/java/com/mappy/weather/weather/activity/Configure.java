@@ -9,7 +9,6 @@ import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
@@ -17,7 +16,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
-import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -135,7 +133,7 @@ public class Configure
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
     {
-        getMenuInflater().inflate(R.menu.weather_config, menu);
+        getMenuInflater().inflate(R.menu.weather_config_overflow, menu);
         return true;
     }
 
@@ -552,7 +550,7 @@ public class Configure
                 if (condition == null)
                 {
                     FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
-                    holder.iconImageView.setImageResource(R.drawable.weather_appwidget_preview);
+                    holder.iconImageView.setImageResource(R.drawable.widget_preview);
                 }
                 else
                     holder.iconImageView.setImageResource(condition.mResource);

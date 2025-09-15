@@ -16,13 +16,13 @@
             android:id="@+id/imageView"
             android:layout_width="match_parent"
             android:layout_height="@dimen/day_border"
-            app:srcCompat="@drawable/row_top" />
+            app:srcCompat="@drawable/config_row_top" />
 
         <TextView
             android:id="@+id/row_top_text"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/row_mid"
+            android:background="@drawable/config_row_mid"
             android:gravity="center_vertical"
             android:text="Wednesday 4th Martober"
             android:textAlignment="center"
@@ -33,7 +33,7 @@
         android:id="@+id/row_mid"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="@drawable/row_mid"
+        android:background="@drawable/config_row_mid"
         android:orientation="horizontal">
 
         <Space
@@ -124,7 +124,7 @@
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="@dimen/day_border"
-            app:srcCompat="@drawable/row_bot" />
+            app:srcCompat="@drawable/config_row_bot" />
 
         <Space
             android:layout_width="match_parent"

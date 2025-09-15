@@ -5,43 +5,43 @@
     android:orientation="horizontal">
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/weather_report"
+        layout="@layout/widget_day"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />

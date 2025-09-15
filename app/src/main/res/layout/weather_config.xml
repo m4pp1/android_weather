@@ -25,7 +25,7 @@
             android:layout_marginLeft="@dimen/blob_outer_padding"
             android:layout_marginTop="@dimen/blob_outer_padding"
             android:layout_marginRight="@dimen/blob_outer_padding"
-            android:background="@drawable/weather_config_border"
+            android:background="@drawable/weather_card_border"
             android:orientation="vertical"
             android:padding="@dimen/blob_outer_padding">
 
@@ -58,7 +58,7 @@
             android:layout_marginLeft="@dimen/blob_outer_padding"
             android:layout_marginRight="@dimen/blob_outer_padding"
             android:layout_marginBottom="@dimen/blob_outer_padding"
-            android:background="@drawable/weather_config_border"
+            android:background="@drawable/weather_card_border"
             android:orientation="vertical">
 
             <CheckBox
@@ -172,7 +172,7 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:menu="@menu/weather_nav_drawer"
+        app:menu="@menu/weather_config_nav_drawer"
         app:headerLayout="@layout/weather_config_nav_header"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>
