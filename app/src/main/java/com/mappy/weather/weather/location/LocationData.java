@@ -33,9 +33,14 @@ public class LocationData implements Serializable
         return mName + " (" + GetLatLon() + ")";
     }
 
+    public static String FormatLatLon(float lat, float lon)
+    {
+        return String.format("%.6f, %.6f", lat, lon);
+    }
+
     public String GetLatLon()
     {
-        return mLat + "," + mLon;
+        return FormatLatLon(mLat, mLon);
     }
 
     static public LocationData Get(Context context, int widgetId)

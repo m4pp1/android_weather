@@ -573,7 +573,10 @@ public class LocationEdit
                 nameTextView.setText(result.mName);
 
                 TextView subtitleTextView = view.findViewById(R.id.loc_row_subtitle);
-                subtitleTextView.setText(result.mLat + "," + result.mLon);
+                float lat = Float.parseFloat(result.mLat);
+                float lon = Float.parseFloat(result.mLon);
+
+                subtitleTextView.setText(LocationData.FormatLatLon(lat, lon));
 
                 return view;
             }
