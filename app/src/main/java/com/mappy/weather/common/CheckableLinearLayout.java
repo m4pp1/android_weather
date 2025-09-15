@@ -9,6 +9,8 @@ import android.util.AttributeSet;
 import android.widget.Checkable;
 import android.widget.LinearLayout;
 
+import com.mappy.weather.R;
+
 public class CheckableLinearLayout extends LinearLayout implements Checkable
 {
     private boolean mChecked;
@@ -43,7 +45,7 @@ public class CheckableLinearLayout extends LinearLayout implements Checkable
             mChecked = checked;
 
             if (checked)
-                setBackgroundColor(getResources().getColor(android.R.color.holo_blue_light, getContext().getTheme()));
+                setBackgroundColor(getResources().getColor(R.color.colorAccent, getContext().getTheme()));
             else
                 setBackgroundColor(getResources().getColor(android.R.color.transparent, getContext().getTheme()));
 

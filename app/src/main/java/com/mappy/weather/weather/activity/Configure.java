@@ -576,16 +576,7 @@ public class Configure
                 // row highlight
                 Date date = GetAlignedDate();
                 boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
-
-                Resources.Theme theme = holder.checkable.getRootView().getContext().getTheme();
-                TypedValue typedValue = new TypedValue();
-                theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
-                int highlightColor = typedValue.data;
-
-                if (now)
-                    holder.checkable.setBackgroundColor(highlightColor);
-                else
-                    holder.checkable.setBackgroundColor(getResources().getColor(android.R.color.transparent, theme));
+                holder.checkable.setChecked(now);
             }
             else if (row.mType == Row.Type.Top)
             {
