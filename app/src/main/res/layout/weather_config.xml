@@ -173,6 +173,6 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         app:menu="@menu/preferences_nav_drawer"
-        app:headerLayout="@layout/preferences_nav_header"/>
+        app:headerLayout="@layout/weather_config_nav_header"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>
