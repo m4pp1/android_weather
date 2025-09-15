@@ -27,6 +27,7 @@
     <string name="weather_approx_suffix">(approx)</string>
     <string name="weather_cfg_appdrawer_open">Open drawer</string>
     <string name="weather_cfg_appdrawer_close">Close drawer</string>
+    <string name="weather_cfg_now">NOW</string>
 
     <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>

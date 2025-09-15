@@ -145,8 +145,8 @@ public class Configure
     {
         switch(item.getItemId())
         {
-        case R.id.action_settings:
-            StartPreferencesActivity();
+        case R.id.action_now:
+            ScrollToNow();
             return true;
         }
 
@@ -192,9 +192,6 @@ public class Configure
 
         if (mCache != null)
         {
-            Date date = GetAlignedDate();
-            int row = -1;
-
             Record[] records = mCache.GetCachedRecords();
             mRecords = new ArrayList<>();
             if (records != null)
@@ -212,9 +209,6 @@ public class Configure
                         top.mRecord = null;
                         mRecords.add(top);
                     }
-
-                    if (record.mDate.equals(date))
-                        row = mRecords.size(); // TODO: *selected*Row
 
                     {
                         Row mid = new Row();
@@ -243,11 +237,7 @@ public class Configure
 
             mWeatherAdapter = new WeatherRecordAdapter(mRecords, listView);
             listView.setAdapter(mWeatherAdapter);
-            if (row != -1)
-            {
-                listView.getLayoutManager().scrollToPosition(row);
-                //listView.setItemChecked(row, true);
-            }
+            ScrollToNow();
         }
 
         // widget id
@@ -365,6 +355,29 @@ public class Configure
     WeatherRecordAdapter mWeatherAdapter;
     Cache mCache;
 
+    void ScrollToNow()
+    {
+        Date alignedDate = GetAlignedDate();
+        int selectedRow = -1;
+
+        for (int i = 0; i < mRecords.size(); ++i)
+        {
+            Row row = mRecords.get(i);
+
+            if (row.mRecord != null && row.mRecord.mDate.equals(alignedDate))
+                selectedRow = i;
+        }
+
+        if (selectedRow != -1)
+        {
+            RecyclerView listView = findViewById(R.id.weather_cfg_list);
+
+            // technically, this just gets the item on-screen,
+            // not specifically at the top
+            listView.getLayoutManager().scrollToPosition(selectedRow);
+        }
+    }
+
     void UpdateWorkManagerState()
     {
         // R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time
@@ -448,45 +461,6 @@ public class Configure
         Date dateNow = new Date();
         dateNow.setTime(now.getTimeInMillis());
         return dateNow;
-    }
-
-    class LocationAdapter extends ArrayAdapter<LocationData>
-    {
-        public LocationAdapter(
-                Context applicationContext,
-                @LayoutRes int resource,
-                @IdRes int textViewResourceId,
-                ArrayList<LocationData> locations)
-        {
-            super(applicationContext, resource, textViewResourceId, locations);
-
-            mResource = resource;
-            mTextViewResourceId = textViewResourceId;
-            mInflater = LayoutInflater.from(applicationContext);
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup parent)
-        {
-            view = mInflater.inflate(mResource, null);
-
-            LocationData location = getItem(position);
-
-            TextView titleView = view.findViewById(mTextViewResourceId);
-            titleView.setText(location.mName);
-
-            return view;
-        }
-
-        @Override
-        public View getDropDownView(int position, View convertView, ViewGroup parent)
-        {
-            return getView(position, convertView, parent);
-        }
-
-        LayoutInflater mInflater;
-        @LayoutRes int mResource;
-        @IdRes int mTextViewResourceId;
     }
 
     class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
