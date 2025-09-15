@@ -12,8 +12,10 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_margin="@dimen/blob_outer_padding"
+        android:background="@drawable/weather_config_border"
+
         android:orientation="vertical">
 
         <LinearLayout
@@ -37,6 +39,12 @@
                 android:ems="10"
                 android:inputType="numberDecimal" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/action_prefs_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_save" />
     </LinearLayout>
 
 </LinearLayout>

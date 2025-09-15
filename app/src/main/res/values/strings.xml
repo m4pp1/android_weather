@@ -69,7 +69,7 @@
     <string name="plus_results_heading">Results</string>
 
     <!-- preferences -->
-    <string name="prefs_header">Preferences</string>
+    <string name="prefs_header">Global preferences</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
 
     <!-- generic -->

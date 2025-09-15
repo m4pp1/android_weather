@@ -3,6 +3,7 @@ package com.mappy.weather.weather.activity;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -30,6 +31,17 @@ public class PreferencesActivity extends AppCompatActivity
         toolbar.setTitle(R.string.prefs_header);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        Button saveButton = findViewById(R.id.action_prefs_save);
+        saveButton.setOnClickListener(v ->
+            {
+                if (TrySave())
+                {
+                    ForceFetch();
+                    onBackPressed();
+                }
+            });
+
     }
 
     @Override
@@ -47,30 +59,6 @@ public class PreferencesActivity extends AppCompatActivity
     {
         onBackPressed();
         return true;
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu)
-    {
-        getMenuInflater().inflate(R.menu.preferences_overflow, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item)
-    {
-        switch(item.getItemId())
-        {
-            case R.id.action_prefs_save:
-                if (TrySave())
-                {
-                    ForceFetch();
-                    onBackPressed();
-                }
-                return true;
-        }
-
-        return super.onOptionsItemSelected(item);
     }
 
     boolean TrySave()

@@ -16,7 +16,7 @@
             <item
                 android:id="@+id/actions_nav_app_preferences"
                 android:icon="@android:drawable/ic_menu_preferences"
-                android:title="Global preferences" />
+                android:title="@string/prefs_header" />
         </menu>
     </item>
 </menu>
