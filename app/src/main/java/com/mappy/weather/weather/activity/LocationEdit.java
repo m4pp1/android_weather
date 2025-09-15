@@ -240,7 +240,7 @@ public class LocationEdit
     void CloseAlert()
     {
         if (mFindAlert != null)
-            mFindAlert.hide();
+            mFindAlert.cancel();
         mFindAlert = null;
     }
 
@@ -335,6 +335,8 @@ public class LocationEdit
             m_Dialog.dismiss();
             m_Dialog = null;
         }
+
+        CloseAlert();
     }
 
     // DialogInterface.OnDismissListener
