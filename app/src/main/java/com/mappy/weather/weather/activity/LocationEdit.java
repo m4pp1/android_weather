@@ -6,6 +6,7 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -46,7 +47,7 @@ import java.util.ArrayList;
 
 public class LocationEdit
     extends PermissionsRequiringActivity
-    implements LocationRequest.Callback, PermissionsRequiringActivity.Callback
+    implements LocationRequest.Callback, PermissionsRequiringActivity.Callback, DialogInterface.OnDismissListener
 {
     private static final String TAG = "Weather.LocationEdit";
 
@@ -310,13 +311,37 @@ public class LocationEdit
             String plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
             plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
 
-            PlusCodeDialogClass dialog = new PlusCodeDialogClass(this, plusCode);
-            dialog.show();
+            m_Dialog = new PlusCodeDialogClass(this, plusCode);
+            m_Dialog.setOnDismissListener(this);
+            m_Dialog.show();
         }
         catch(Exception e)
         {
             Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
         }
+    }
+
+    // unless we keep a pointer to the dialog,
+    // changing theme with the dialog open reports it as leaked
+    PlusCodeDialogClass m_Dialog;
+
+    @Override
+    protected void onDestroy()
+    {
+        super.onDestroy();
+
+        if (m_Dialog != null)
+        {
+            m_Dialog.dismiss();
+            m_Dialog = null;
+        }
+    }
+
+    // DialogInterface.OnDismissListener
+    @Override
+    public void onDismiss(DialogInterface dialogInterface)
+    {
+        m_Dialog = null;
     }
 
     class PlusCodeDialogClass extends Dialog implements View.OnClickListener
