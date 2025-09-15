@@ -37,7 +37,8 @@ public class LocationManage
 
         setContentView(R.layout.weather_location_manage);
 
-        Toolbar toolbar = findViewById(R.id.loc_manage_toolbar);
+        Toolbar toolbar = findViewById(R.id.weather_toolbar);
+        toolbar.setTitle(R.string.loc_manage_heading);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 

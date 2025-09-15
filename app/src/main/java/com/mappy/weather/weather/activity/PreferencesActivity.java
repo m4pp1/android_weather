@@ -26,7 +26,8 @@ public class PreferencesActivity extends AppCompatActivity
 
         setContentView(R.layout.preferences);
 
-        Toolbar toolbar = findViewById(R.id.prefs_toolbar);
+        Toolbar toolbar = findViewById(R.id.weather_toolbar);
+        toolbar.setTitle(R.string.prefs_header);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }

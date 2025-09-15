@@ -66,7 +66,7 @@ public class LocationEdit
         mLatEdit = findViewById(R.id.loc_lat_edit);
         mLonEdit = findViewById(R.id.loc_lon_edit);
 
-        Toolbar toolbar = findViewById(R.id.loc_edit_toolbar);
+        Toolbar toolbar = findViewById(R.id.weather_toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
@@ -335,6 +335,9 @@ public class LocationEdit
             requestWindowFeature(Window.FEATURE_NO_TITLE);
             setContentView(R.layout.weather_pluscode_resolve);
 
+            Toolbar toolbar = findViewById(R.id.weather_toolbar);
+            toolbar.setTitle(R.string.plus_lookup_heading);
+
             TelephonyManager tm = (TelephonyManager)getSystemService(TELEPHONY_SERVICE);
             mCountryCode = tm.getNetworkCountryIso();
 
@@ -539,8 +542,11 @@ public class LocationEdit
 
                 Result result = getItem(position);
 
-                TextView textView = view.findViewById(R.id.loc_row_text);
-                textView.setText(result.mName);
+                TextView nameTextView = view.findViewById(R.id.loc_row_text);
+                nameTextView.setText(result.mName);
+
+                TextView subtitleTextView = view.findViewById(R.id.loc_row_subtitle);
+                subtitleTextView.setText(result.mLat + "," + result.mLon);
 
                 return view;
             }

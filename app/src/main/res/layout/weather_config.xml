@@ -13,14 +13,10 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/weather_cfg_toolbar"
+        <include
+            layout="@layout/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/colorCard"
-            android:elevation="4dp"
-            android:minHeight="?attr/actionBarSize"
-            app:title="@string/weather_cfg_heading" />
+            android:layout_height="wrap_content"/>
 
         <LinearLayout
             android:id="@+id/linearMid"

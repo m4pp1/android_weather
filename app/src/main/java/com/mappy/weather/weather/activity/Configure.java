@@ -68,7 +68,8 @@ public class Configure
 
         setContentView(R.layout.weather_config);
 
-        Toolbar toolbar = findViewById(R.id.weather_cfg_toolbar);
+        Toolbar toolbar = findViewById(R.id.weather_toolbar);
+        toolbar.setTitle(R.string.weather_cfg_heading);
         setSupportActionBar(toolbar);
 
         mDrawer = findViewById(R.id.weather_cfg_drawer);
