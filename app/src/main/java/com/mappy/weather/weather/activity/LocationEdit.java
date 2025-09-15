@@ -581,6 +581,9 @@ public class LocationEdit
 
         void showResults()
         {
+            if (mResults.size() == 0)
+                Toast.makeText(mActivity, "Search returned no results", Toast.LENGTH_LONG).show(); // TODO: LOC
+
             mResultsListView.setAdapter(mListViewAdapter);
             mListViewAdapter.notifyDataSetChanged();
         }

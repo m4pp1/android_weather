@@ -16,7 +16,7 @@
         android:layout_height="match_parent"
         android:background="?android:attr/colorBackground"
         android:orientation="vertical"
-        android:theme="@style/AlertStyle">
+        android:theme="@style/AppTheme">
 
         <!-- container for border -->
         <LinearLayout

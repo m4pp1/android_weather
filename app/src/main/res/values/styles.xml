@@ -75,14 +75,7 @@
          Or, we can derive Theme.AppCompat.Dialog.Alert (which is dark)
          and just change background from black, which is my default colorBackground already -->
     <style name="AlertStyle" parent="Theme.AppCompat.DayNight.Dialog.Alert">
-        <item name="colorAccent">@color/colorAccent</item>
-
-        <!--
-        <item name="android:background">#c04040</item>
-        -->
-
-        <item name="android:colorBackground">@color/colorBG</item>
-        <item name="android:colorBackgroundFloating">@color/colorCard</item>
+        <item name="android:background">@color/colorCard</item>
     </style>
 
 </resources>
