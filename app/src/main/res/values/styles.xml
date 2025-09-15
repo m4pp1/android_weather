@@ -81,7 +81,7 @@
         <item name="android:background">#c04040</item>
         -->
 
-        <item name="android:background">@color/colorBG</item>
+        <item name="android:colorBackground">@color/colorBG</item>
         <item name="android:colorBackgroundFloating">@color/colorCard</item>
     </style>
 

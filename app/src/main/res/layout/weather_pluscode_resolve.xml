@@ -14,8 +14,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:theme="@style/AlertStyle"
-        android:orientation="vertical">
+        android:background="?android:attr/colorBackground"
+        android:orientation="vertical"
+        android:theme="@style/AlertStyle">
 
         <!-- container for border -->
         <LinearLayout
