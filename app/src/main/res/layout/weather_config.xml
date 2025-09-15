@@ -172,6 +172,7 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:menu="@menu/preferences" />
+        app:menu="@menu/preferences_nav_drawer"
+        app:headerLayout="@layout/preferences_nav_header"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

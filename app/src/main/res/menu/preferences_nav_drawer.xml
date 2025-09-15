@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_nav_locations_submenu"
+        android:title="Locations">
+        <menu>
+            <item
+                android:icon="@android:drawable/ic_menu_mylocation"
+                android:title="dummy" />
+        </menu>
+    </item>
+
+    <item android:title="Settings">
+        <menu>
+            <item
+                android:id="@+id/actions_nav_app_preferences"
+                android:icon="@android:drawable/ic_menu_preferences"
+                android:title="Global preferences" />
+        </menu>
+    </item>
+</menu>

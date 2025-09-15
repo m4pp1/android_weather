@@ -2,9 +2,7 @@ package com.mappy.weather.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -16,7 +14,6 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
@@ -149,13 +146,18 @@ public class Configure
         switch(item.getItemId())
         {
         case R.id.action_settings:
-            Intent intent = new Intent(this, PreferencesActivity.class);
-            intent.putExtra("widgetId", mWidgetId);
-            startActivity(intent);
+            StartPreferencesActivity();
             return true;
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    private void StartPreferencesActivity()
+    {
+        Intent intent = new Intent(this, PreferencesActivity.class);
+        intent.putExtra("widgetId", mWidgetId);
+        startActivity(intent);
     }
 
     private void CompletedOnMainThread()
@@ -257,25 +259,33 @@ public class Configure
         NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
         Menu menu = navigationView.getMenu();
 
-        menu.clear();
-        SubMenu subMenu = menu.addSubMenu("Locations");
-        int index = 0;
-        for(LocationData location : LocationData.GetMutableLocations(this))
+        MenuItem subMenuItem = menu.findItem(R.id.action_nav_locations_submenu);
+        if (subMenuItem != null)
         {
-            MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
-            item.setIcon(android.R.drawable.ic_menu_mylocation);
-        }
-        {
-            MenuItem item = subMenu.add(0, -1, Menu.NONE, "Manage locations"); // TODO: LOC
-            item.setIcon(android.R.drawable.ic_menu_edit);
+            SubMenu subMenu = subMenuItem.getSubMenu();
+            subMenu.clear();
+            int index = 0;
+            for(LocationData location : LocationData.GetMutableLocations(this))
+            {
+                MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
+                item.setIcon(android.R.drawable.ic_menu_mylocation);
+            }
+            {
+                MenuItem item = subMenu.add(0, -1, Menu.NONE, "Manage locations"); // TODO: LOC
+                item.setIcon(android.R.drawable.ic_menu_edit);
+            }
         }
 
         navigationView.setNavigationItemSelectedListener( menuItem ->
             {
-                int pos = menuItem.getItemId();
-                if (pos != -1)
+                int id = menuItem.getItemId();
+                if (id == R.id.actions_nav_app_preferences)
                 {
-                    LocationData location = mLocations.get(pos);
+                    StartPreferencesActivity();
+                }
+                else if (id != -1)
+                {
+                    LocationData location = mLocations.get(id);
 
                     FLogger.Log(TAG, "loc select: " + location.mName);
                     LocationData.Set(getApplicationContext(), mWidgetId, location);

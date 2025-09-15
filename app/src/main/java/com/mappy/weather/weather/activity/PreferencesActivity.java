@@ -52,7 +52,7 @@ public class PreferencesActivity extends AppCompatActivity
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
     {
-        getMenuInflater().inflate(R.menu.preferences, menu);
+        getMenuInflater().inflate(R.menu.preferences_overflow, menu);
         return true;
     }
 
