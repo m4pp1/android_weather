@@ -305,12 +305,16 @@ public class LocationEdit
         {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             ClipData clipData = clipboard.getPrimaryClip();
-            if (clipData == null)
-                return;
+            String plusCode = "";
 
-            ClipData.Item item = clipData.getItemAt(0);
-            String plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
-            plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
+            // if clipboard data available, paste
+            // if not, we'd like to open the ui regardless
+            if (clipData != null)
+            {
+                ClipData.Item item = clipData.getItemAt(0);
+                plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
+                plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
+            }
 
             m_Dialog = new PlusCodeDialogClass(this, plusCode);
             m_Dialog.setOnDismissListener(this);
