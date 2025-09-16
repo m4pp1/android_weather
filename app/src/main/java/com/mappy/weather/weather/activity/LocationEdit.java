@@ -44,6 +44,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class LocationEdit
     extends PermissionsRequiringActivity
@@ -365,8 +366,28 @@ public class LocationEdit
             Toolbar toolbar = findViewById(R.id.weather_toolbar);
             toolbar.setTitle(R.string.plus_lookup_heading);
 
-            TelephonyManager tm = (TelephonyManager)getSystemService(TELEPHONY_SERVICE);
-            mCountryCode = tm.getNetworkCountryIso();
+            // google maps plus codes don't include a country in certain circumstances i can't determine
+            // - doesn't seem to relate to where emulator device thinks you are (eg. adb emu geo fix X Y)
+            // - doesn't seem to relate to your locale settings
+            // - can't guarantee to be be acquired from telephony, as entry is blank on (simless) tablets
+            //     TelephonyManager tm = (TelephonyManager)getSystemService(TELEPHONY_SERVICE);
+            //     mCountryCode = tm.getNetworkCountryIso();
+            // locale data seems better than nothing though
+            // - https://stackoverflow.com/a/75015695/7273610
+            // - both getCountry() and getDisplayCode() are human-readable
+            // - but the latter is shorter for me, so going with that
+            // future: also interesting is
+            // - https://plus.codes/map
+            // - this can get your current location
+            // - it can search for locations
+            // - it has a button a the bottom which will copy a full code, including region
+            // - you can feed it some kinds of plus codes (can't see lat/lon).
+            //   since enabling 'grid' on plus.codes site shows code length varies as you zoom
+            //   this implies codes can be created programtically from lat/lon
+            //   see: https://github.com/google/open-location-code/blob/main/java/src/main/java/com/google/openlocationcode/OpenLocationCode.java
+            //   which is apache license
+            Locale currentLocale = Locale.getDefault();
+            mCountryCode = currentLocale.getCountry();
 
             mNameEdit = findViewById(R.id.plus_edit);
             mNameEdit.setText(mInitialPlusCode);
