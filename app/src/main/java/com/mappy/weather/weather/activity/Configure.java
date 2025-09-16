@@ -92,7 +92,14 @@ public class Configure
         return true;
     }
 
-    void RefreshCache(boolean recreate)
+    enum RefreshCacheAction
+    {
+        None,
+        JustInvalidateHashMap,
+        Full,
+    };
+
+    void RefreshCache(RefreshCacheAction refreshCacheAction)
     {
         if (mCache != null)
         {
@@ -101,8 +108,8 @@ public class Configure
         }
 
         // indirectly call Cache.Invalidate() to unload our cache entry
-        if (recreate)
-            WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId);
+        if (refreshCacheAction != RefreshCacheAction.None)
+            WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId, refreshCacheAction == RefreshCacheAction.Full);
 
         mCache = Cache.Get(this, mWidgetId, CreateWorker);
         mCache.Register(this);
@@ -118,7 +125,7 @@ public class Configure
 
         FLogger.Log(TAG, "onResume");
 
-        RefreshCache(false);
+        RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
     }
 
@@ -145,6 +152,9 @@ public class Configure
         {
         case R.id.action_now:
             ScrollToNow();
+            return true;
+        case R.id.action_refresh:
+            LoadCacheClicked();
             return true;
         }
 
@@ -278,8 +288,14 @@ public class Configure
                     FLogger.Log(TAG, "loc select: " + location.mName);
                     LocationData.Set(getApplicationContext(), mWidgetId, location);
 
-                    // effectively call onResume(), but with 'true' to force cache update
-                    RefreshCache(true);
+                    // - similar to onResume(), but we at least want to invalidate the
+                    //   widgetid -> location_guid hash map as we've changed the
+                    //   location for this widget
+                    // - arguably we could pass Full here, which would also cause
+                    //   cause the worker to be forced to update now,
+                    //   which tbh is probably desirable but imo it would be nice
+                    //   if it was optional
+                    RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
                     CompletedOnMainThread();
                 }
                 else
@@ -417,7 +433,7 @@ public class Configure
             FLogger.Log(TAG, "mWidgetId == -1");
         else
         {
-            RefreshCache(true);
+            RefreshCache(RefreshCacheAction.Full);
         }
     }
 
