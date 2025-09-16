@@ -52,6 +52,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
@@ -93,6 +94,23 @@ public class Cache implements LifecycleOwner, AutoCloseable
         cache.close();
 
         mHashMap.remove(widgetId);
+    }
+
+    public static void InvalidateCacheGUID(Context context, String guid)
+    {
+        ArrayList<Integer> killWidgetIds = new ArrayList<>();
+        for(Map.Entry<Integer,Cache> entry : mHashMap.entrySet())
+        {
+            int widgetId = entry.getKey();
+            Cache cache = entry.getValue();
+            if (cache.mLocation.mGUID.equals(guid))
+            {
+                killWidgetIds.add(widgetId);
+            }
+        }
+
+        for(int widgetId : killWidgetIds)
+            Invalidate(context, widgetId);
     }
 
     // gentler version of Invalidate() which just resets the worker (and triggers an update)

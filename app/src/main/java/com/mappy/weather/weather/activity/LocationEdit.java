@@ -33,6 +33,7 @@ import com.mappy.weather.R;
 import com.mappy.weather.common.Download;
 import com.mappy.weather.common.FLogger;
 import com.mappy.weather.common.PermissionsRequiringActivity;
+import com.mappy.weather.weather.forecast.Cache;
 import com.mappy.weather.weather.location.LocationData;
 import com.mappy.weather.weather.location.LocationRequest;
 
@@ -654,8 +655,12 @@ public class LocationEdit
             {
                 if (location.mGUID.equals(mGUID))
                 {
+                    // remove from LocationData's map
                     locations.remove(location);
                     LocationData.SaveLocations(this);
+
+                    // remove cache entry (which widget/ui will use via Cache.Get())
+                    Cache.InvalidateCacheGUID(this, location.mGUID);
 
                     onBackPressed();
                     return;
