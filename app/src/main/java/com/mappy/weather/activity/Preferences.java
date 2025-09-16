@@ -1,8 +1,7 @@
-package com.mappy.weather.weather.activity;
+// adjust global preferences
+package com.mappy.weather.activity;
 
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -11,9 +10,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
-import com.mappy.weather.weather.forecast.Cache;
+import com.mappy.weather.util.forecast.Cache;
 
-public class PreferencesActivity extends AppCompatActivity
+public class Preferences extends AppCompatActivity
 {
     private static final String TAG = "Weather.Preferences";
 

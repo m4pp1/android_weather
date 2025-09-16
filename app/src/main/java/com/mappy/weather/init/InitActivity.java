@@ -1,4 +1,5 @@
-package com.mappy.weather.config;
+// bootstrap/launcher activity
+package com.mappy.weather.init;
 
 import android.Manifest;
 import android.app.Activity;
@@ -10,11 +11,11 @@ import android.os.Bundle;
 import android.util.Log;
 
 import com.mappy.weather.common.Resurrector;
-import com.mappy.weather.weather.widget.WeatherWidget; // bad
+import com.mappy.weather.widget.WeatherWidget; // bad
 import com.mappy.weather.common.PermissionsRequiringActivity;
 
 // thanks: https://developer.android.com/develop/ui/views/appwidgets/configuration#java
-public class ConfigureActivity
+public class InitActivity
     extends PermissionsRequiringActivity
     implements PermissionsRequiringActivity.Callback
 {

@@ -1,10 +1,11 @@
-package com.mappy.weather.weather.location;
+// abstraction to describe a location (not its forecast)
+// also static accessors to maintain a list of them
+package com.mappy.weather.util.location;
 
 import android.content.Context;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.mappy.weather.R;
 import com.mappy.weather.common.Preferences;
 
 import java.io.Serializable;

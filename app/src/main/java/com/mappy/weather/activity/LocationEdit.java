@@ -1,4 +1,5 @@
-package com.mappy.weather.weather.activity;
+// edit a location
+package com.mappy.weather.activity;
 
 import android.Manifest;
 import android.app.AlertDialog;
@@ -10,10 +11,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.telephony.TelephonyManager;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -33,9 +31,9 @@ import com.mappy.weather.R;
 import com.mappy.weather.common.Download;
 import com.mappy.weather.common.FLogger;
 import com.mappy.weather.common.PermissionsRequiringActivity;
-import com.mappy.weather.weather.forecast.Cache;
-import com.mappy.weather.weather.location.LocationData;
-import com.mappy.weather.weather.location.LocationRequest;
+import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.util.location.LocationData;
+import com.mappy.weather.util.location.LocationRequest;
 
 import org.json.JSONArray;
 import org.json.JSONException;

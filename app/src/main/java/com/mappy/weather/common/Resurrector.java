@@ -5,8 +5,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.os.Debug;
 
-import com.mappy.weather.weather.forecast.Cache;
-import com.mappy.weather.weather.widget.WeatherWidget;
+import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.widget.WeatherWidget;
 
 public class Resurrector
 {

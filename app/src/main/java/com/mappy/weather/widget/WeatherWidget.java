@@ -1,4 +1,5 @@
-package com.mappy.weather.weather.widget;
+// widget behaviour
+package com.mappy.weather.widget;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -14,9 +15,10 @@ import androidx.work.WorkInfo;
 
 import com.mappy.weather.R;
 import com.mappy.weather.common.FLogger;
-import com.mappy.weather.weather.activity.Configure;
-import com.mappy.weather.weather.forecast.Cache;
-import com.mappy.weather.weather.forecast.Record;
+import com.mappy.weather.activity.Configure;
+import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.util.forecast.Record;
+import com.mappy.weather.util.icons.WeatherIcons;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;

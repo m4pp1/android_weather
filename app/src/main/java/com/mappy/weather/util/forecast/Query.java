@@ -1,4 +1,6 @@
-package com.mappy.weather.weather.forecast;
+// request a forecast and helper methods to load/save it.
+// iirc the data we actually load/save serialized here is json (rather than Records[] which Cache load/saves)
+package com.mappy.weather.util.forecast;
 
 import static android.content.Context.POWER_SERVICE;
 

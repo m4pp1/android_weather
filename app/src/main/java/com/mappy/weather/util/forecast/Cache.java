@@ -1,4 +1,9 @@
-package com.mappy.weather.weather.forecast;
+// Configure activity and widget (during creation) pull from a shared cache mapped by widget id
+// - the cache is an in-memory container of the data,
+//   which can also be stored on disk in util.location.LocationData
+// - use a [job system] worker to ensure we update the widget on the hour
+//   and optionally update our weather data if it is stale
+package com.mappy.weather.util.forecast;
 
 import android.annotation.SuppressLint;
 import android.app.Notification;
@@ -34,7 +39,7 @@ import androidx.work.impl.utils.futures.SettableFuture;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.mappy.weather.R;
 import com.mappy.weather.common.FLogger;
-import com.mappy.weather.weather.location.LocationData;
+import com.mappy.weather.util.location.LocationData;
 
 import org.json.JSONArray;
 import org.json.JSONException;

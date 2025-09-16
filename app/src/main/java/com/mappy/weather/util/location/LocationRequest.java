@@ -1,4 +1,5 @@
-package com.mappy.weather.weather.location;
+// helper code for requesting your current location
+package com.mappy.weather.util.location;
 
 import static com.google.android.gms.location.LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY;
 

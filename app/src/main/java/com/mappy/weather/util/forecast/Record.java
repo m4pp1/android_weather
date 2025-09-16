@@ -1,4 +1,5 @@
-package com.mappy.weather.weather.forecast;
+// disc/memory representation of an individual one-hour forecast record
+package com.mappy.weather.util.forecast;
 
 import android.util.Log;
 

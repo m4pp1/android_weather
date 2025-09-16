@@ -1,4 +1,8 @@
-package com.mappy.weather.weather.activity;
+// main (widget) configure activity
+// - view more weather data than the widget can fit
+// - manage/select locations
+// - change global preferences
+package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
@@ -32,12 +36,11 @@ import com.mappy.weather.common.Alarm;
 import com.mappy.weather.common.CheckableLinearLayout;
 import com.mappy.weather.common.FLogger;
 import com.mappy.weather.common.LogViewActivity;
-import com.mappy.weather.common.Preferences;
-import com.mappy.weather.weather.forecast.Cache;
-import com.mappy.weather.weather.forecast.Record;
-import com.mappy.weather.weather.location.LocationData;
-import com.mappy.weather.weather.widget.WeatherIcons;
-import com.mappy.weather.weather.widget.WeatherWidget;
+import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.util.forecast.Record;
+import com.mappy.weather.util.location.LocationData;
+import com.mappy.weather.util.icons.WeatherIcons;
+import com.mappy.weather.widget.WeatherWidget;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -163,7 +166,7 @@ public class Configure
 
     private void StartPreferencesActivity()
     {
-        Intent intent = new Intent(this, PreferencesActivity.class);
+        Intent intent = new Intent(this, Preferences.class);
         intent.putExtra("widgetId", mWidgetId);
         startActivity(intent);
     }
@@ -322,13 +325,13 @@ public class Configure
 
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
-        boolean debugs = Preferences.GetBool(this, "debug", false);
+        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, "debug", false);
         debugsCheckBox.setChecked(debugs);
         debugsCheckBox.setOnCheckedChangeListener(
             (buttonView, isChecked) ->
             {
                 ShowDebugs(isChecked);
-                Preferences.SetBool(this, "debug", isChecked);
+                com.mappy.weather.common.Preferences.SetBool(this, "debug", isChecked);
             });
         ShowDebugs(debugsCheckBox.isChecked());
 

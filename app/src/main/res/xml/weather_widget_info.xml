@@ -9,6 +9,6 @@
     android:resizeMode="horizontal"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen|keyguard"
-    android:configure="com.mappy.weather.config.ConfigureActivity"
+    android:configure="com.mappy.weather.init.InitActivity"
     android:widgetFeatures="reconfigurable"
     />

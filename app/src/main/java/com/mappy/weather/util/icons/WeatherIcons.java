@@ -1,4 +1,5 @@
-package com.mappy.weather.weather.widget;
+// weather icon lookup from resources
+package com.mappy.weather.util.icons;
 
 import android.util.Log;
 

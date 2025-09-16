@@ -1,9 +1,9 @@
-package com.mappy.weather.weather.activity;
+// manage locations
+package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.method.TransformationMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,13 +13,12 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
-import com.mappy.weather.weather.location.LocationData;
+import com.mappy.weather.util.location.LocationData;
 
 import java.util.ArrayList;
 

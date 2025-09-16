@@ -15,7 +15,7 @@
         android:theme="@style/AppTheme">
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
-        <activity android:name=".config.ConfigureActivity" android:exported="true">
+        <activity android:name=".init.InitActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
 
@@ -28,19 +28,19 @@
         <activity android:name=".common.LogViewActivity">
         </activity>
 
-        <activity android:name=".weather.activity.Configure">
+        <activity android:name=".activity.Configure">
         </activity>
 
-        <activity android:name=".weather.activity.LocationManage">
+        <activity android:name=".activity.LocationManage">
         </activity>
 
-        <activity android:name=".weather.activity.LocationEdit">
+        <activity android:name=".activity.LocationEdit">
         </activity>
 
-        <activity android:name=".weather.activity.PreferencesActivity">
+        <activity android:name=".activity.Preferences">
         </activity>
 
-        <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget" android:exported="true">
+        <receiver android:name=".widget.WeatherWidget" android:label="Weather widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
