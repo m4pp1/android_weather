@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
+import com.mappy.weather.common.Resurrector;
 import com.mappy.weather.weather.widget.WeatherWidget; // bad
 import com.mappy.weather.common.PermissionsRequiringActivity;
 
@@ -84,7 +85,21 @@ public class ConfigureActivity
     {
         if (mWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID)
         {
-            // first run, when activity is launched, but user hasn't created a widget
+            // launched via Activity
+            // - from the user launching the app (either manually from the launcher,
+            //   or via the debugger - a launcher activity is set is set in the manifest).
+            // - previous comment said:
+            //   first run, when activity is launched, but user hasn't created a widget
+            // ideally
+            // - it would be good to launch weather.activity.Configure
+            //   with a zero widget id and hope everything behaves and doesn't
+            //   cause any confusing hash behaviour in that case
+            // for now
+            // - from a debugger launch its desirable to do what the previous activity
+            //   (CalendarActivity) used to do: force a repaint of all widgets
+            //   as otherwise they show garbage
+            Resurrector.ResurrectWidgets(this);
+
             return;
         }
 
