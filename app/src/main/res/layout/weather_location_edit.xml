@@ -37,22 +37,21 @@
             android:layout_height="match_parent"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <TableLayout
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:gravity="center_vertical">
 
-                <LinearLayout
+                <TableRow
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="match_parent">
 
                     <TextView
                         android:id="@+id/loc_lat_label"
-                        android:layout_width="80dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:paddingRight="@dimen/label_vs_edit_padding"
                         android:text="@string/loc_lat_label" />
 
                     <EditText
@@ -61,17 +60,17 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:inputType="numberSigned|numberDecimal" />
-                </LinearLayout>
+                </TableRow>
 
-                <LinearLayout
+                <TableRow
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="match_parent">
 
                     <TextView
                         android:id="@+id/loc_lon_label"
-                        android:layout_width="80dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:paddingRight="@dimen/label_vs_edit_padding"
                         android:text="@string/loc_lon_label" />
 
                     <EditText
@@ -80,10 +79,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:inputType="numberSigned|numberDecimal" />
+                </TableRow>
 
-                </LinearLayout>
+                <TableRow
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
 
-            </LinearLayout>
+                <TableRow
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </TableLayout>
 
             <LinearLayout
                 android:layout_width="wrap_content"
