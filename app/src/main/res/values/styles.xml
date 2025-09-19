@@ -60,6 +60,8 @@
              then use attributes to refer to them everywhere other than toolbar -->
         <item name="android:colorBackground">@color/colorBG</item>
         <item name="android:colorBackgroundFloating">@color/colorCard</item>
+
+        <item name="android:statusBarColor">@color/colorStatusBar</item>
     </style>
 
 

@@ -323,6 +323,10 @@ public class Configure
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
         setColumnHeaders(linearLayout);
 
+        LinearLayout headerTopText = linearLayout.findViewById(R.id.row_mid);
+        int color = getResources().getColor(R.color.colorPrimary, getTheme());
+        headerTopText.setBackgroundColor(color);
+
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
         boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, "debug", false);

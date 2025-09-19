@@ -2,6 +2,8 @@
 <resources>
 
     <!-- dark mode overrides for styles.xml -->
+    <color name="colorPrimary">#3F51B5</color>
+    <color name="colorStatusBar">#293473</color>
     <color name="colorAccent">#404040</color>
 
     <!-- colours similar to https://m2.material.io/design/color/dark-theme.html#properties -->

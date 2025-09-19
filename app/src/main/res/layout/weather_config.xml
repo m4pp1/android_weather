@@ -18,16 +18,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/colorBorder" />
+
         <LinearLayout
             android:id="@+id/linearMid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/blob_outer_padding"
-            android:layout_marginTop="@dimen/blob_outer_padding"
-            android:layout_marginRight="@dimen/blob_outer_padding"
-            android:background="@drawable/weather_card_border"
+            android:background="@color/colorPrimary"
             android:orientation="vertical"
-            android:padding="@dimen/blob_outer_padding">
+            android:paddingLeft="@dimen/blob_outer_padding"
+            android:paddingRight="@dimen/blob_outer_padding">
 
             <include
                 android:id="@+id/weather_cfg_header"
@@ -46,6 +50,7 @@
             android:divider="@null"
             android:fadeScrollbars="false"
             android:padding="@dimen/blob_outer_padding"
+            android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical"
             tools:listitem="@layout/weather_config_row">
 
