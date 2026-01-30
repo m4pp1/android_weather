@@ -37,10 +37,6 @@
     <string name="weather_dummy_temp">25C</string>
     <string name="weather_dummy_windspeed">1.0</string>
 
-    <!-- log view -->
-    <string name="search_next">Next</string>
-    <string name="search_prev">Prev</string>
-
     <!-- weather location manage -->
     <string name="loc_manage_heading">Manage locations</string>
     <string name="loc_add_button">Add</string>
