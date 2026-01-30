@@ -25,9 +25,6 @@
             </intent-filter>
         </activity>
 
-        <activity android:name="com.mappy.loglib.LogViewActivity">
-        </activity>
-
         <activity android:name=".activity.Configure">
         </activity>
 
