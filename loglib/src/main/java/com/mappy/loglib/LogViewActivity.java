@@ -1,4 +1,4 @@
-package com.mappy.weather.common;
+package com.mappy.loglib;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -14,7 +14,7 @@ import android.widget.ListView;
 
 import androidx.fragment.app.FragmentActivity;
 
-import com.mappy.weather.R;
+import com.mappy.loglib.R;
 
 import java.io.BufferedReader;
 import java.io.File;

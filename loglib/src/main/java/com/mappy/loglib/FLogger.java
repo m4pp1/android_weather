@@ -1,4 +1,4 @@
-package com.mappy.weather.common;
+package com.mappy.loglib;
 
 import android.content.Context;
 import android.util.Log;

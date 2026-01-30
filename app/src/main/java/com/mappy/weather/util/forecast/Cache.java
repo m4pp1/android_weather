@@ -38,7 +38,7 @@ import androidx.work.impl.utils.futures.SettableFuture;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.mappy.weather.R;
-import com.mappy.weather.common.FLogger;
+import com.mappy.loglib.FLogger;
 import com.mappy.weather.util.location.LocationData;
 
 import org.json.JSONArray;

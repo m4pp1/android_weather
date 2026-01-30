@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
+import com.mappy.loglib.FLogger;
+
 import com.mappy.weather.R;
 
 import java.text.SimpleDateFormat;

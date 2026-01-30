@@ -20,7 +20,7 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
-import com.mappy.weather.common.FLogger;
+import com.mappy.loglib.FLogger;
 
 public class LocationRequest
 {

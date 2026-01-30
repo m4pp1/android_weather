@@ -29,7 +29,7 @@ import androidx.annotation.LayoutRes;
 
 import com.mappy.weather.R;
 import com.mappy.weather.common.Download;
-import com.mappy.weather.common.FLogger;
+import com.mappy.loglib.FLogger;
 import com.mappy.weather.common.PermissionsRequiringActivity;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.location.LocationData;

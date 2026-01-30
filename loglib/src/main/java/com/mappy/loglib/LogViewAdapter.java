@@ -1,4 +1,4 @@
-package com.mappy.weather.common;
+package com.mappy.loglib;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -15,7 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 
-import com.mappy.weather.R;
+import com.mappy.loglib.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;

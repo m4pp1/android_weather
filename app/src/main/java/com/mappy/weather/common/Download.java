@@ -7,6 +7,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
+import com.mappy.loglib.FLogger;
+
 public class Download
 {
     private static final String TAG = "Common.Download";

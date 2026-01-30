@@ -8,7 +8,7 @@ import android.content.Context;
 import android.net.wifi.WifiManager;
 import android.os.PowerManager;
 
-import com.mappy.weather.common.FLogger;
+import com.mappy.loglib.FLogger;
 import com.mappy.weather.common.Preferences;
 
 import org.json.JSONArray;

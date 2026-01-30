@@ -14,7 +14,7 @@ import android.widget.RemoteViews;
 import androidx.work.WorkInfo;
 
 import com.mappy.weather.R;
-import com.mappy.weather.common.FLogger;
+import com.mappy.loglib.FLogger;
 import com.mappy.weather.activity.Configure;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Record;
