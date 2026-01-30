@@ -1,0 +1,3 @@
+[submodule "loglib"]
+	path = loglib
+	url = https://github.com/m4pp1/loglib
