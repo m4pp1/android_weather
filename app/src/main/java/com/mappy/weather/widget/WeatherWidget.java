@@ -15,7 +15,7 @@ import androidx.work.WorkInfo;
 
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
-import com.mappy.weather.activity.Configure;
+import com.mappy.weather.activity.WeatherActivity;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Record;
 import com.mappy.weather.util.icons.WeatherIcons;
@@ -65,7 +65,7 @@ public class WeatherWidget
             }
 
             // SetClickIntent()
-            Intent intent = new Intent(context, Configure.class);
+            Intent intent = new Intent(context, WeatherActivity.class);
             intent.putExtra("widgetId", id);
             PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);

@@ -22,7 +22,7 @@ import com.mappy.weather.util.location.LocationData;
 
 import java.util.ArrayList;
 
-public class LocationManage
+public class LocationManageActivity
     extends AppCompatActivity
     implements AdapterView.OnItemClickListener
 {
@@ -95,18 +95,18 @@ public class LocationManage
     // add: don't set any extras
     void AddLocation()
     {
-        Intent intent = new Intent(this, LocationEdit.class);
+        Intent intent = new Intent(this, LocationEditActivity.class);
         startActivity(intent);
     }
 
     // edit: set all extras
     void EditLocation(LocationData location)
     {
-        Intent intent = new Intent(this, LocationEdit.class);
-        intent.putExtra(LocationEdit.ExtraGuid, location.mGUID);
-        intent.putExtra(LocationEdit.ExtraName, location.mName);
-        intent.putExtra(LocationEdit.ExtraLat, location.mLat);
-        intent.putExtra(LocationEdit.ExtraLon, location.mLon);
+        Intent intent = new Intent(this, LocationEditActivity.class);
+        intent.putExtra(LocationEditActivity.ExtraGuid, location.mGUID);
+        intent.putExtra(LocationEditActivity.ExtraName, location.mName);
+        intent.putExtra(LocationEditActivity.ExtraLat, location.mLat);
+        intent.putExtra(LocationEditActivity.ExtraLon, location.mLon);
         startActivity(intent);
     }
 

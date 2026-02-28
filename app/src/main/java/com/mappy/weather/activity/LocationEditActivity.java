@@ -45,7 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 
-public class LocationEdit
+public class LocationEditActivity
     extends PermissionsRequiringActivity
     implements LocationRequest.Callback, PermissionsRequiringActivity.Callback, DialogInterface.OnDismissListener
 {
@@ -355,7 +355,7 @@ public class LocationEdit
 
     static class PlusCodeDialogClass extends Dialog implements View.OnClickListener
     {
-        public PlusCodeDialogClass(LocationEdit activity, String initialPlusCode)
+        public PlusCodeDialogClass(LocationEditActivity activity, String initialPlusCode)
         {
             super(activity);
             mActivity = activity;
@@ -620,7 +620,7 @@ public class LocationEdit
             mListViewAdapter.notifyDataSetChanged();
         }
 
-        final LocationEdit mActivity;
+        final LocationEditActivity mActivity;
         final String mInitialPlusCode;
         final ArrayList<Result> mResults = new ArrayList<>();//ArrayList<String> mResults = new ArrayList<>();
 

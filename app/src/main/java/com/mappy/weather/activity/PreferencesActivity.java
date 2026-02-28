@@ -10,9 +10,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Cache;
 
-public class Preferences extends AppCompatActivity
+public class PreferencesActivity extends AppCompatActivity
 {
     private static final String TAG = "Weather.Preferences";
 
@@ -27,7 +28,7 @@ public class Preferences extends AppCompatActivity
         setContentView(R.layout.preferences);
 
         Toolbar toolbar = findViewById(R.id.weather_toolbar);
-        toolbar.setTitle(R.string.prefs_header);
+        toolbar.setTitle(R.string.prefs_header); // well, kinda Global - we take in mWidgetID :P
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
@@ -40,7 +41,6 @@ public class Preferences extends AppCompatActivity
                     onBackPressed();
                 }
             });
-
     }
 
     @Override
@@ -49,7 +49,7 @@ public class Preferences extends AppCompatActivity
         super.onResume();
 
         mNumDaysEdit = findViewById(R.id.weather_cfg_days);
-        int numDays = com.mappy.weather.common.Preferences.GetInt(this, "numDays", com.mappy.weather.common.Preferences.DefaultNumDays);
+        int numDays = Preferences.GetInt(this, "numDays", com.mappy.weather.common.Preferences.DefaultNumDays);
         mNumDaysEdit.setText(String.valueOf(numDays));
     }
 
@@ -77,7 +77,7 @@ public class Preferences extends AppCompatActivity
         }
 
         // config write
-        com.mappy.weather.common.Preferences.SetInt(this, "numDays", numDays);
+        Preferences.SetInt(this, "numDays", numDays);
 
         return true;
     }

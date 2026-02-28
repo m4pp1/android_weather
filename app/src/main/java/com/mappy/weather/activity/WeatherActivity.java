@@ -47,7 +47,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 
-public class Configure
+public class WeatherActivity
     extends AppCompatActivity
     implements Cache.Callback
 {
@@ -166,7 +166,7 @@ public class Configure
 
     private void StartPreferencesActivity()
     {
-        Intent intent = new Intent(this, Preferences.class);
+        Intent intent = new Intent(this, PreferencesActivity.class);
         intent.putExtra("widgetId", mWidgetId);
         startActivity(intent);
     }
@@ -303,7 +303,7 @@ public class Configure
                 }
                 else
                 {
-                    Intent intent = new Intent(this, LocationManage.class);
+                    Intent intent = new Intent(this, LocationManageActivity.class);
                     intent.putExtra("widgetId", mWidgetId);
                     startActivity(intent);
                 }
