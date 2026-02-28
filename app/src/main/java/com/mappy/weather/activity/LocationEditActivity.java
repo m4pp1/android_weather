@@ -448,6 +448,7 @@ public class LocationEditActivity
                     @Override
                     public void run()
                     {
+                        // on a child thread...
                         createResults(plusCode);
 
                         mActivity.runOnUiThread(new Runnable()
@@ -455,6 +456,7 @@ public class LocationEditActivity
                                 @Override
                                 public void run()
                                 {
+                                    // on the main thread...
                                     showResults();
                                 }
                             });
@@ -464,7 +466,7 @@ public class LocationEditActivity
             else if (v == mOkButton)
             {
                 int index = mResultSelection;
-                assert(validSelection());
+                assert(isValidSelection());
 
                 Result result = mResults.get(index);
                 mActivity.PlusCodeResolved(result.mName, result.mLat, result.mLon);
@@ -476,7 +478,7 @@ public class LocationEditActivity
             }
         }
 
-        boolean validSelection()
+        boolean isValidSelection()
         {
             int index = mResultSelection;
             return (mResultsListView.getCount() != 0 && index >= 0 && index < mResults.size());
@@ -484,7 +486,7 @@ public class LocationEditActivity
 
         void updateOkEnabled()
         {
-            mOkButton.setEnabled(validSelection());
+            mOkButton.setEnabled(isValidSelection());
         }
 
         void createResults(String plusCode)
@@ -507,8 +509,8 @@ public class LocationEditActivity
                 //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
                 //   - signup link is further down the page
                 String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
-                String urlEncodePlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
-                String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodePlusCode + "&format=json&apiKey=" + apiKey;
+                String urlEncodedPlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
+                String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodedPlusCode + "&format=json&apiKey=" + apiKey;
                 String jsonString = Download.Download(url, null); // note: we don't get a failure reason
 
                 String error = null;
@@ -525,7 +527,7 @@ public class LocationEditActivity
                         for(int i = 0; i < results.length(); ++i)
                         {
                             JSONObject object = results.getJSONObject(i);
-                            Result result = createResult(object);
+                            Result result = createResultFromJSON(object);
                             if (result != null)
                                 mResults.add(result);
                         }
@@ -541,7 +543,13 @@ public class LocationEditActivity
             }
         }
 
-        Result createResult(JSONObject object)
+        static class Result
+        {
+            String mLat, mLon;
+            String mName;
+        };
+
+        Result createResultFromJSON(JSONObject object)
         {
             try
             {
@@ -564,17 +572,20 @@ public class LocationEditActivity
             }
             catch(Exception e)
             {
-                Toast.makeText(mActivity, "createResult() failed" + e, Toast.LENGTH_LONG).show(); // TODO: LOC
+                Toast.makeText(mActivity, "createResultFromJSON() failed: " + e, Toast.LENGTH_LONG).show(); // TODO: LOC
             }
 
             return null;
         }
 
-        static class Result
+        private void showResults()
         {
-            String mLat, mLon;
-            String mName;
-        };
+            if (mResults.size() == 0)
+                Toast.makeText(mActivity, R.string.loc_error_search_returned_no_results, Toast.LENGTH_LONG).show();
+
+            mResultsListView.setAdapter(mListViewAdapter);
+            mListViewAdapter.notifyDataSetChanged();
+        }
 
         static class Adapter extends ArrayAdapter<Result>
         {
@@ -609,15 +620,6 @@ public class LocationEditActivity
             }
 
             LayoutInflater mInflater;
-        }
-
-        void showResults()
-        {
-            if (mResults.size() == 0)
-                Toast.makeText(mActivity, R.string.loc_error_search_returned_no_results, Toast.LENGTH_LONG).show();
-
-            mResultsListView.setAdapter(mListViewAdapter);
-            mListViewAdapter.notifyDataSetChanged();
         }
 
         final LocationEditActivity mActivity;
