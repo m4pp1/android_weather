@@ -11,8 +11,8 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
 
     <dimen name="my_background_radius_dimen">8dp</dimen>
 
-    <dimen name="day_spacing">1dp</dimen>
-    <dimen name="day_border">4dp</dimen>
+    <dimen name="hour_spacing">1dp</dimen>
+    <dimen name="hour_border">4dp</dimen>
 
     <dimen name="widget_border">16dp</dimen>
     <dimen name="widget_padding">4dp</dimen>

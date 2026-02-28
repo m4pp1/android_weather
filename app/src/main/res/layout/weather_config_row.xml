@@ -15,7 +15,7 @@
         <ImageView
             android:id="@+id/imageView"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/day_border"
+            android:layout_height="@dimen/hour_border"
             app:srcCompat="@drawable/config_row_top" />
 
         <LinearLayout
@@ -132,7 +132,7 @@
 
         <ImageView
             android:layout_width="match_parent"
-            android:layout_height="@dimen/day_border"
+            android:layout_height="@dimen/hour_border"
             app:srcCompat="@drawable/config_row_bot" />
 
         <Space

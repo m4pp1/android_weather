@@ -30,7 +30,7 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    public static final int Layout = R.layout.widget_days;
+    public static final int Layout = R.layout.widget_hours;
 
     static class Leecher
     {
@@ -40,8 +40,8 @@ public class WeatherWidget
         Cache mCache;
 
         RemoteViews mMainView;
-        static int MaxDays = 8; // TODO: these are not 'days', they are records
-        RemoteViews[] mDayViews = new RemoteViews[MaxDays];
+        static int MaxHours = 8;
+        RemoteViews[] mHourViews = new RemoteViews[MaxHours];
 
         public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
         {
@@ -57,11 +57,11 @@ public class WeatherWidget
             mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
 
             int parentId = R.id.widget_layout;
-            for(int i = 0; i < MaxDays; ++i)
+            for(int i = 0; i < MaxHours; ++i)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_day);
-                mMainView.addView(parentId, dayView);
-                mDayViews[i] = dayView;
+                RemoteViews hourView = new RemoteViews(packageName, R.layout.widget_hour);
+                mMainView.addView(parentId, hourView);
+                mHourViews[i] = hourView;
             }
 
             // SetClickIntent()
@@ -96,9 +96,9 @@ public class WeatherWidget
             }
 
             SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
-            for(int dayIndex = 0; dayIndex < MaxDays; ++dayIndex)
+            for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
             {
-                RemoteViews view = mDayViews[dayIndex];
+                RemoteViews view = mHourViews[hourIndex];
 
                 Date dateNow = new Date();
                 dateNow.setTime(calendarNow.getTimeInMillis());

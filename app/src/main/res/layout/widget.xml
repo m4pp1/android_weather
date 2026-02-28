@@ -9,7 +9,7 @@
     android:clipChildren="true"
     android:theme="@style/AppTheme">
 
-    <!-- note: i can't #include the items here as i couldn't figure out how to look them up
-         so instead the days are added in code -->
+    <!-- note: i can't #include the items here as i couldn't figure out how to look them up in code
+         so instead the hours are added in code -->
 
 </LinearLayout>

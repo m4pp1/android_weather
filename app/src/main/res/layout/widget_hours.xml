@@ -5,43 +5,43 @@
     android:orientation="horizontal">
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
     <include
-        layout="@layout/widget_day"
+        layout="@layout/widget_hour"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1" />

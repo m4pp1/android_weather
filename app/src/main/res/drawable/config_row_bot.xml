@@ -3,8 +3,8 @@
     <corners
         android:topLeftRadius="0.1dp"
         android:topRightRadius="0.1dp"
-        android:bottomLeftRadius="@dimen/day_border"
-        android:bottomRightRadius="@dimen/day_border"
+        android:bottomLeftRadius="@dimen/hour_border"
+        android:bottomRightRadius="@dimen/hour_border"
         />
 
     <padding
