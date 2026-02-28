@@ -155,6 +155,6 @@ public class LocationManageActivity
             return view;
         }
 
-        LayoutInflater mInflater;
+        final LayoutInflater mInflater;
     }
 }

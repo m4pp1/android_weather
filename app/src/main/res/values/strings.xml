@@ -29,6 +29,7 @@
     <string name="weather_cfg_appdrawer_close">Close drawer</string>
     <string name="weather_cfg_now">NOW</string>
     <string name="weather_cfg_refresh">Refresh</string>
+    <string name="weather_cfg_appdrawer_manage_locations">"Manage locations"</string>
 
     <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>

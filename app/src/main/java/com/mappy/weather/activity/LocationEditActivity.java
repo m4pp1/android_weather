@@ -318,9 +318,9 @@ public class LocationEditActivity
                 plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
             }
 
-            m_Dialog = new PlusCodeDialogClass(this, plusCode);
-            m_Dialog.setOnDismissListener(this);
-            m_Dialog.show();
+            mDialog = new PlusCodeDialogClass(this, plusCode);
+            mDialog.setOnDismissListener(this);
+            mDialog.show();
         }
         catch(Exception e)
         {
@@ -330,17 +330,17 @@ public class LocationEditActivity
 
     // unless we keep a pointer to the dialog,
     // changing theme with the dialog open reports it as leaked
-    PlusCodeDialogClass m_Dialog;
+    PlusCodeDialogClass mDialog;
 
     @Override
     protected void onDestroy()
     {
         super.onDestroy();
 
-        if (m_Dialog != null)
+        if (mDialog != null)
         {
-            m_Dialog.dismiss();
-            m_Dialog = null;
+            mDialog.dismiss();
+            mDialog = null;
         }
 
         CloseAlert();
@@ -350,7 +350,7 @@ public class LocationEditActivity
     @Override
     public void onDismiss(DialogInterface dialogInterface)
     {
-        m_Dialog = null;
+        mDialog = null;
     }
 
     static class PlusCodeDialogClass extends Dialog implements View.OnClickListener
@@ -619,7 +619,7 @@ public class LocationEditActivity
                 return view;
             }
 
-            LayoutInflater mInflater;
+            final LayoutInflater mInflater;
         }
 
         final LocationEditActivity mActivity;

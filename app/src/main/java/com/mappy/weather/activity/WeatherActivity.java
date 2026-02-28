@@ -214,6 +214,8 @@ public class WeatherActivity
 
                     Calendar calendar = Calendar.getInstance();
                     calendar.setTimeInMillis(record.mDate.getTime());
+
+                    // first hour of day needs a (rounded) Top
                     if (calendar.get(Calendar.HOUR_OF_DAY) == 0)
                     {
                         Row top = new Row();
@@ -222,6 +224,7 @@ public class WeatherActivity
                         mRecords.add(top);
                     }
 
+                    // all hours need a Mid
                     {
                         Row mid = new Row();
                         mid.mType = Row.Type.Mid;
@@ -229,6 +232,7 @@ public class WeatherActivity
                         mRecords.add(mid);
                     }
 
+                    // last hour of day needs a (rounded) Bot
                     if (calendar.get(Calendar.HOUR_OF_DAY) == 23)
                     {
                         Row bot = new Row();
@@ -245,7 +249,7 @@ public class WeatherActivity
             layoutManager.setOrientation(LinearLayoutManager.VERTICAL);
             layoutManager.scrollToPosition(0);
             listView.setLayoutManager(layoutManager);
-            //listView.setHasFixedSize(true);
+            //listView.setHasFixedSize(true); << optimisation, if assets permit
 
             mWeatherAdapter = new WeatherRecordAdapter(mRecords, listView);
             listView.setAdapter(mWeatherAdapter);
@@ -266,14 +270,16 @@ public class WeatherActivity
         {
             SubMenu subMenu = subMenuItem.getSubMenu();
             subMenu.clear();
+
             int index = 0;
             for(LocationData location : LocationData.GetMutableLocations(this))
             {
                 MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
                 item.setIcon(android.R.drawable.ic_menu_mylocation);
             }
+
             {
-                MenuItem item = subMenu.add(0, -1, Menu.NONE, "Manage locations"); // TODO: LOC
+                MenuItem item = subMenu.add(0, -1, Menu.NONE, R.string.weather_cfg_appdrawer_manage_locations);
                 item.setIcon(android.R.drawable.ic_menu_edit);
             }
         }
