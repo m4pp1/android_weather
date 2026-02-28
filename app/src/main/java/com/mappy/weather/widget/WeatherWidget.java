@@ -30,6 +30,8 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
+    public static final String EXTRA_WIDGET_ID = "widgetId";
+
     public static int Layout = R.layout.widget_days;
 
     static class Leecher
@@ -66,7 +68,7 @@ public class WeatherWidget
 
             // SetClickIntent()
             Intent intent = new Intent(context, WeatherActivity.class);
-            intent.putExtra("widgetId", id);
+            intent.putExtra(WeatherActivity.EXTRA_WIDGET_ID, id);
             PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
 

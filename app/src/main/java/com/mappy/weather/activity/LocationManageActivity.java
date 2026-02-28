@@ -28,11 +28,13 @@ public class LocationManageActivity
 {
     private static final String TAG = "Weather.LocationManage";
 
+    public static final String EXTRA_WIDGET_ID = "widgetId";
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        mWidgetId = getIntent().getIntExtra("widgetId", -1);
+        mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
 
         setContentView(R.layout.weather_location_manage);
 
@@ -103,10 +105,10 @@ public class LocationManageActivity
     void EditLocation(LocationData location)
     {
         Intent intent = new Intent(this, LocationEditActivity.class);
-        intent.putExtra(LocationEditActivity.ExtraGuid, location.mGUID);
-        intent.putExtra(LocationEditActivity.ExtraName, location.mName);
-        intent.putExtra(LocationEditActivity.ExtraLat, location.mLat);
-        intent.putExtra(LocationEditActivity.ExtraLon, location.mLon);
+        intent.putExtra(LocationEditActivity.EXTRA_GUID, location.mGUID);
+        intent.putExtra(LocationEditActivity.EXTRA_NAME, location.mName);
+        intent.putExtra(LocationEditActivity.EXTRA_LAT, location.mLat);
+        intent.putExtra(LocationEditActivity.EXTRA_LON, location.mLon);
         startActivity(intent);
     }
 

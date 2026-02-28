@@ -51,10 +51,10 @@ public class LocationEditActivity
 {
     private static final String TAG = "Weather.LocationEdit";
 
-    public static final String ExtraGuid = "guid";
-    public static final String ExtraName = "name";
-    public static final String ExtraLat = "lat";
-    public static final String ExtraLon = "lon";
+    public static final String EXTRA_GUID = "guid";
+    public static final String EXTRA_NAME = "name";
+    public static final String EXTRA_LAT = "lat";
+    public static final String EXTRA_LON = "lon";
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -71,7 +71,7 @@ public class LocationEditActivity
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        mGUID = getIntent().getStringExtra(ExtraGuid);
+        mGUID = getIntent().getStringExtra(EXTRA_GUID);
         boolean addLocation = (mGUID == null);
         if (addLocation)
         {
@@ -83,9 +83,9 @@ public class LocationEditActivity
         {
             toolbar.setTitle(R.string.loc_heading_edit);
 
-            String name = getIntent().getStringExtra(ExtraName);
-            float lat = getIntent().getFloatExtra(ExtraLat, 0);
-            float lon = getIntent().getFloatExtra(ExtraLon, 0);
+            String name = getIntent().getStringExtra(EXTRA_NAME);
+            float lat = getIntent().getFloatExtra(EXTRA_LAT, 0);
+            float lon = getIntent().getFloatExtra(EXTRA_LON, 0);
 
             mNameEdit.setText(name);
             mLatEdit.setText(Float.toString(lat));

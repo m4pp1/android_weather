@@ -17,12 +17,14 @@ public class PreferencesActivity extends AppCompatActivity
 {
     private static final String TAG = "Weather.Preferences";
 
+    public static final String EXTRA_WIDGET_ID = "widgetId";
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
 
-        mWidgetId = getIntent().getIntExtra("widgetId", -1);
+        mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
         mCache = Cache.Get(this, mWidgetId, false);
 
         setContentView(R.layout.preferences);

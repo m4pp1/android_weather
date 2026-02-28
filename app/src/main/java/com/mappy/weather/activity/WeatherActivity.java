@@ -59,11 +59,13 @@ public class WeatherActivity
     // public
     //
 
+    public static final String EXTRA_WIDGET_ID = "widgetId";
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        mWidgetId = getIntent().getIntExtra("widgetId", -1);
+        mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
 
         setContentView(R.layout.weather_config);
 
@@ -168,7 +170,7 @@ public class WeatherActivity
     private void StartPreferencesActivity()
     {
         Intent intent = new Intent(this, PreferencesActivity.class);
-        intent.putExtra("widgetId", mWidgetId);
+        intent.putExtra(PreferencesActivity.EXTRA_WIDGET_ID, mWidgetId);
         startActivity(intent);
     }
 
@@ -311,7 +313,7 @@ public class WeatherActivity
                 else
                 {
                     Intent intent = new Intent(this, LocationManageActivity.class);
-                    intent.putExtra("widgetId", mWidgetId);
+                    intent.putExtra(LocationManageActivity.EXTRA_WIDGET_ID, mWidgetId);
                     startActivity(intent);
                 }
 
