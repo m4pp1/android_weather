@@ -192,13 +192,13 @@ public class LocationEdit
             }
         }
         else
-            Toast.makeText(this, "No name specified", Toast.LENGTH_SHORT).show(); // TODO: LOC
+            Toast.makeText(this, R.string.loc_error_save_with_no_name, Toast.LENGTH_SHORT).show();
 
         return false;
     }
 
     //
-    // find
+    // find (current location, using LocationRequest helper)
     //
 
     void OnFindClicked()
@@ -232,8 +232,11 @@ public class LocationEdit
 
     public void CancelFind()
     {
-        mLocationRequest.Cancel();
-        mLocationRequest = null;
+        if (mLocationRequest != null) // guard as both NegativeButton and OnCancelListener call this
+        {
+            mLocationRequest.Cancel();
+            mLocationRequest = null;
+        }
         CloseAlert();
     }
 
@@ -257,12 +260,12 @@ public class LocationEdit
         }
         else if (errorOrNull != LocationRequest.Callback.ErrorCancelled)
         {
-            Toast.makeText(this, "Failed to acquire location: " + errorOrNull, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.loc_error_acquiring_location) + errorOrNull, Toast.LENGTH_SHORT).show();
         }
     }
 
     //
-    // show
+    // show (on google maps)
     //
 
     private void OnShowClicked()
@@ -350,7 +353,7 @@ public class LocationEdit
         m_Dialog = null;
     }
 
-    class PlusCodeDialogClass extends Dialog implements View.OnClickListener
+    static class PlusCodeDialogClass extends Dialog implements View.OnClickListener
     {
         public PlusCodeDialogClass(LocationEdit activity, String initialPlusCode)
         {
@@ -567,13 +570,13 @@ public class LocationEdit
             return null;
         }
 
-        class Result
+        static class Result
         {
             String mLat, mLon;
             String mName;
         };
 
-        class Adapter extends ArrayAdapter<Result>
+        static class Adapter extends ArrayAdapter<Result>
         {
             public Adapter(
                     Context applicationContext,
@@ -611,24 +614,24 @@ public class LocationEdit
         void showResults()
         {
             if (mResults.size() == 0)
-                Toast.makeText(mActivity, "Search returned no results", Toast.LENGTH_LONG).show(); // TODO: LOC
+                Toast.makeText(mActivity, R.string.loc_error_search_returned_no_results, Toast.LENGTH_LONG).show();
 
             mResultsListView.setAdapter(mListViewAdapter);
             mListViewAdapter.notifyDataSetChanged();
         }
 
-        LocationEdit mActivity;
-        String mInitialPlusCode;
-        String mCountryCode;
+        final LocationEdit mActivity;
+        final String mInitialPlusCode;
+        final ArrayList<Result> mResults = new ArrayList<>();//ArrayList<String> mResults = new ArrayList<>();
 
-        ArrayList<Result> mResults = new ArrayList<>();//ArrayList<String> mResults = new ArrayList<>();
         Adapter mListViewAdapter;
-        int mResultSelection = -1;
-
         TextView mNameEdit;
         Button mAddCountryButton, mResolveButton;
         ListView mResultsListView;
         Button mOkButton, mCancelButton;
+
+        String mCountryCode;
+        int mResultSelection = -1;
     }
 
     private void PlusCodeResolved(String name, String lat, String lon)
@@ -639,7 +642,7 @@ public class LocationEdit
     }
 
     //
-    // delete
+    // delete (this location)
     //
 
     private void OnDeleteClicked()
@@ -665,11 +668,15 @@ public class LocationEdit
                 }
             }
 
-            Toast.makeText(this, "Failed to find this location", Toast.LENGTH_SHORT).show(); // TODO: LOC
+            Toast.makeText(this, R.string.loc_error_delete_failed, Toast.LENGTH_SHORT).show();
         });
         builder.setNegativeButton(android.R.string.no, (dialog, which) -> { });
         builder.create().show();
     }
+
+    //
+    //
+    //
 
     String mGUID;
     EditText mNameEdit, mLatEdit, mLonEdit;

@@ -64,6 +64,7 @@ public class LocationManage
 
     void UpdateListView()
     {
+        // duplicate locations, adding 'mAddLocationDummy' at the end (our 'add new' item)
         mLocationsCopy = new ArrayList<LocationData>();
 
         ArrayList<LocationData> existingLocations = LocationData.GetMutableLocations(this);
@@ -72,10 +73,12 @@ public class LocationManage
         mAddLocationDummy = new LocationData(getString(R.string.loc_add_button), 0, 0, null);
         mLocationsCopy.add(mAddLocationDummy);
 
+        // build ui
         mAdapter = new Adapter(this, R.layout.weather_location_manage_row, mLocationsCopy);
         mListView.setAdapter(mAdapter);
     }
 
+    // AdapterView.OnItemClickListener
     public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
     {
         LocationData location = mAdapter.getItem(position);
@@ -107,12 +110,13 @@ public class LocationManage
         startActivity(intent);
     }
 
-    int mWidgetId;
-    ArrayList<LocationData> mLocationsCopy;
-    LocationData mAddLocationDummy;
+    private int mWidgetId;
 
-    ListView mListView;
-    Adapter mAdapter;
+    private ArrayList<LocationData> mLocationsCopy;
+    private LocationData mAddLocationDummy;
+
+    private ListView mListView;
+    private Adapter mAdapter;
 
     class Adapter extends ArrayAdapter<LocationData>
     {

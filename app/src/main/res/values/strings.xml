@@ -44,7 +44,7 @@
     <string name="loc_select_confirm_delete_prompt">Really delete location?</string>
 
     <!-- weather location find popup -->
-    <string name="loc_find_finding_label">Finding location...</string>
+    <string name="loc_find_finding_label">Requesting current location...</string>
     <string name="loc_find_cancel_button">Cancel</string>
 
     <!-- weather location edit -->
@@ -58,6 +58,10 @@
     <string name="loc_show_button">Show</string>
     <string name="loc_save_button">Save</string>
     <string name="loc_delete_button">Delete location</string>
+    <string name="loc_error_save_with_no_name">No name specified</string>
+    <string name="loc_error_acquiring_location">Failed to acquire location: </string>
+    <string name="loc_error_search_returned_no_results">Search returned no results</string>
+    <string name="loc_error_delete_failed">Failed to find this location</string>
 
     <!-- pluscode overlay -->
     <string name="plus_lookup_heading">Plus code</string>
