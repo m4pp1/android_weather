@@ -39,8 +39,7 @@
 
     <!-- weather location manage -->
     <string name="loc_manage_heading">Manage locations</string>
-    <string name="loc_add_button">Add</string>
-    <string name="loc_edit_button">Edit</string>
+    <string name="loc_add_button">Add new location</string>
 
     <string name="loc_select_confirm_delete_prompt">Really delete location?</string>
 

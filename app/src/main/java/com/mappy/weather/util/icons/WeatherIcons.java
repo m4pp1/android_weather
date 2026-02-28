@@ -24,8 +24,12 @@ public class WeatherIcons
             mNight = night;
         }
 
-        @Override public boolean equals(Object other)
+        @Override
+        public boolean equals(Object other)
         {
+            if (getClass() != other.getClass())
+                return false;
+
             Key otherKey = (Key)other;
             return
                 mCode  == otherKey.mCode &&
@@ -61,7 +65,6 @@ public class WeatherIcons
     // mappings from filenames observed in descriptions.json
     // to cc0 icons from https://github.com/amedia/meteo-icons
     // performed by hand
-
     static class SVG
     {
         enum Icon
@@ -76,7 +79,7 @@ public class WeatherIcons
             Fog,
         };
 
-        static int mDayIcons[] =
+        static int[] mDayIcons =
         {
             R.drawable.weather_d_01, // Clear
             R.drawable.weather_d_03, // PartlyCloudy
@@ -88,7 +91,7 @@ public class WeatherIcons
             R.drawable.weather_d_15, // Fog
         };
 
-        static int mNightIcons[] =
+        static int[] mNightIcons =
         {
             R.drawable.weather_n_01, // Clear
             R.drawable.weather_n_03, // PartlyCloudy
@@ -103,9 +106,9 @@ public class WeatherIcons
         public static HashMap<Key, Condition> DownloadWeatherIcons()
         {
             HashMap<Key, Condition> conditions = new HashMap<>();
-            HashMap<Integer, Icon> map = BuildHashMap();
 
-            for(Map.Entry<Integer, Icon> entry : map.entrySet())
+            HashMap<Integer, Icon> wmoToOpenMeteoIcon = BuildWMOToOpenMeteoIcon();
+            for(Map.Entry<Integer, Icon> entry : wmoToOpenMeteoIcon.entrySet())
             {
                 int code = entry.getKey();
                 Icon icon = entry.getValue();
@@ -123,15 +126,14 @@ public class WeatherIcons
             return conditions;
         };
 
-        // See "Build mapping table for SVG version" above
-        static HashMap<Integer, Icon> BuildHashMap()
+        static HashMap<Integer, Icon> BuildWMOToOpenMeteoIcon()
         {
-            HashMap<Integer, Icon> map = new HashMap<Integer, Icon>();
+            HashMap<Integer, Icon> map = new HashMap<>();
 
-            map.put(0, Icon.Clear); // Sunny
-            map.put(1, Icon.Clear); // Mainly Sunny
-            map.put(2, Icon.PartlyCloudy); // Partly Cloudy
-            map.put(3, Icon.FullyCloud); // Cloudy
+            map.put( 0, Icon.Clear); // Sunny
+            map.put( 1, Icon.Clear); // Mainly Sunny
+            map.put( 2, Icon.PartlyCloudy); // Partly Cloudy
+            map.put( 3, Icon.FullyCloud); // Cloudy
             map.put(45, Icon.Fog); // Foggy
             map.put(48, Icon.Fog); // Rime Fog
             map.put(51, Icon.Showers); // Light Drizzle

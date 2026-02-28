@@ -484,9 +484,9 @@ public class Configure
         return dateNow;
     }
 
-    class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
+    static class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
     {
-        class ViewHolder extends RecyclerView.ViewHolder
+        static class ViewHolder extends RecyclerView.ViewHolder
         {
             LinearLayout headerView;
             LinearLayout middleView;
