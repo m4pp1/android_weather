@@ -30,9 +30,7 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    public static final String EXTRA_WIDGET_ID = "widgetId";
-
-    public static int Layout = R.layout.widget_days;
+    public static final int Layout = R.layout.widget_days;
 
     static class Leecher
     {
