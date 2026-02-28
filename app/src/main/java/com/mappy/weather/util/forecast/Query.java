@@ -39,7 +39,7 @@ public class Query
     static public boolean DownloadTo(Context context, float lat, float lon, String filename)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
-        int numDays = Preferences.GetInt(context, "numDays", Preferences.DefaultNumDays);
+        int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         String params = BuildParams(lat, lon, numDays);
         String json = DownloadForecast(context, urlPath, params);
 

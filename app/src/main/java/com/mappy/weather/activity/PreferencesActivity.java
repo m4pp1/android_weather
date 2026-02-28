@@ -49,7 +49,7 @@ public class PreferencesActivity extends AppCompatActivity
         super.onResume();
 
         mNumDaysEdit = findViewById(R.id.weather_cfg_days);
-        int numDays = Preferences.GetInt(this, "numDays", com.mappy.weather.common.Preferences.DefaultNumDays);
+        int numDays = Preferences.GetInt(this, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         mNumDaysEdit.setText(String.valueOf(numDays));
     }
 
@@ -77,7 +77,7 @@ public class PreferencesActivity extends AppCompatActivity
         }
 
         // config write
-        Preferences.SetInt(this, "numDays", numDays);
+        Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
 
         return true;
     }
@@ -88,7 +88,7 @@ public class PreferencesActivity extends AppCompatActivity
             mCache.RefreshWorker();
     }
 
-    int mWidgetId;
-    Cache mCache;
-    EditText mNumDaysEdit;
+    private int mWidgetId;
+    private Cache mCache;
+    private EditText mNumDaysEdit;
 }

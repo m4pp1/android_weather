@@ -86,16 +86,13 @@ public class LocationData implements Serializable
     static ArrayList<LocationData> mLocations = null;
     static HashMap<Integer, String> mMap = null;
 
-    private final static String LocationsKey = "Locations";
-    private final static String MapKey = "WidgetToLocation";
-
     private final static LocationData MountainView = new LocationData("Mountain View", 37.42f, -122.08f, "INVALID");
 
     static void Load(Context context)
     {
         if (mMap == null || mLocations == null)
         {
-            String locationsJson = Preferences.GetString(context, LocationsKey, "");
+            String locationsJson = Preferences.GetString(context, Preferences.KEY_LOCATIONS, "");
             mLocations = new Gson().fromJson(locationsJson, getLocationsType());
             if (mLocations == null)
             {
@@ -103,7 +100,7 @@ public class LocationData implements Serializable
                 mLocations.add(MountainView);
             }
 
-            String mapJson = Preferences.GetString(context, MapKey, "");
+            String mapJson = Preferences.GetString(context, Preferences.KEY_WIDGET_ID_TO_LOCATION_MAP, "");
             mMap = new Gson().fromJson(mapJson, getMapType());
             if (mMap == null)
             {
@@ -116,10 +113,10 @@ public class LocationData implements Serializable
     {
         // possible abstraction fail, it would be nice if these two changes were atomic
         String locationsJson = new Gson().toJson(mLocations, getLocationsType());
-        Preferences.SetString(context, LocationsKey, locationsJson);
+        Preferences.SetString(context, Preferences.KEY_LOCATIONS, locationsJson);
 
         String mapJson = new Gson().toJson(mMap, getMapType());
-        Preferences.SetString(context, MapKey, mapJson);
+        Preferences.SetString(context, Preferences.KEY_WIDGET_ID_TO_LOCATION_MAP, mapJson);
     }
 
     private static Type getLocationsType()

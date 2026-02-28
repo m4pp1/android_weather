@@ -49,5 +49,15 @@ public class Preferences
         editor.apply();
     }
 
+    // i always try to avoid putting these here and they sneak back in because
+    // you need to store the default somewhere,
+    // so just lean into it and add them all here
+
+    public final static String KEY_NUM_DAYS = "numDays";
     public static int DefaultNumDays = 2;
+
+    public final static String KEY_LOCATIONS = "Locations";
+    public final static String KEY_WIDGET_ID_TO_LOCATION_MAP = "WidgetToLocation";
+
+    public final static String KEY_DEBUG = "debug";
 }

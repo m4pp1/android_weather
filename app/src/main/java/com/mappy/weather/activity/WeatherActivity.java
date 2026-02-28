@@ -36,6 +36,7 @@ import com.mappy.weather.common.Alarm;
 import com.mappy.weather.common.CheckableLinearLayout;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Record;
 import com.mappy.weather.util.location.LocationData;
@@ -329,13 +330,13 @@ public class WeatherActivity
 
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
-        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, "debug", false);
+        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
         debugsCheckBox.setChecked(debugs);
         debugsCheckBox.setOnCheckedChangeListener(
             (buttonView, isChecked) ->
             {
                 ShowDebugs(isChecked);
-                com.mappy.weather.common.Preferences.SetBool(this, "debug", isChecked);
+                com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
             });
         ShowDebugs(debugsCheckBox.isChecked());
 
