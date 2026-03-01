@@ -702,7 +702,10 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
                 mRecords = Record.ReadArrayFromString(jsonString);
 
-                FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
+                if (mRecords != null)
+                    FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
+                else
+                    FLogger.Log(TAG, "LoadCache: read NULL records");
             }
             catch(Exception e)
             {
