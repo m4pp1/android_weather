@@ -112,7 +112,7 @@ public class WeatherWidget
                     view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
                     view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
 
-                    boolean day = record.IsDay();
+                    boolean day = record.mIsDay;
 
                     WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
                     WeatherIcons.Condition condition = conditions.get(key);

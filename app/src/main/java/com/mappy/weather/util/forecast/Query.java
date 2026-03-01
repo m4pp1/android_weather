@@ -25,6 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
 public class Query
@@ -127,6 +128,8 @@ public class Query
 
     // OpenMeteo statistics
 
+    static final boolean IsDayFromForecast = true;
+
     enum Stat
     {
         Time,
@@ -137,6 +140,7 @@ public class Query
         WindSpeed,
         WMOCode,
         CloudCover,
+        IsDay,
 
         Num
     };
@@ -150,6 +154,7 @@ public class Query
         "wind_speed_10m",            // WindSpeed
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
         "cloud_cover",               // CloudCover
+        "is_day",                    // IsDay (docs only list this as working on current, but seems ok)
     };
 
     static String BuildQueryParams(float latitude, float longitude, int numDays)
@@ -312,6 +317,7 @@ public class Query
                     JSONArray windSpeed     = stats[Stat.WindSpeed.ordinal()];
                     JSONArray code          = stats[Stat.WMOCode.ordinal()];
                     JSONArray cloudCover    = stats[Stat.CloudCover.ordinal()];
+                    JSONArray isDay         = stats[Stat.IsDay.ordinal()];
 
                     Record[] records = new Record[numRecords];
                     for(int recordIndex = 0; recordIndex < numRecords; ++recordIndex)
@@ -327,6 +333,16 @@ public class Query
                         record.mWindSpeed    = windSpeed.getDouble(recordIndex);
                         record.mWMOCode      = code.getInt(recordIndex);
                         record.mCloudCover   = cloudCover.getInt(recordIndex);
+
+                        if (IsDayFromForecast)
+                            record.mIsDay = (isDay.getInt(recordIndex) == 1);
+                        else
+                        {
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.setTimeInMillis(record.mDate.getTime());
+                            int hour = calendar.get(Calendar.HOUR_OF_DAY);
+                            record.mIsDay = (hour >= 8 && hour < 20);
+                        }
 
                         records[recordIndex] = record;
                     }

@@ -571,7 +571,7 @@ public class WeatherActivity
             {
                 Record record = row.mRecord;
 
-                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
+                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.mIsDay);
                 WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");

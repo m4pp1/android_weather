@@ -18,14 +18,15 @@ public class Record implements Serializable
 
     // when adding new fields, just make sure they are initialized (eg. int mCloudCover=100)
     // and gson should still be able to load them
-    public Date   mDate;
-    public int    mRainChance;
-    public double mRainMM;
-    public double mTempActual;
-    public double mTempFeelsLike;
-    public double mWindSpeed;
-    public int    mWMOCode;
-    public int    mCloudCover;
+    public Date    mDate;
+    public int     mRainChance;
+    public double  mRainMM;
+    public double  mTempActual;
+    public double  mTempFeelsLike;
+    public double  mWindSpeed;
+    public int     mWMOCode;
+    public int     mCloudCover;
+    public boolean mIsDay;
 
     private static Type getCacheType()
     {
@@ -52,13 +53,5 @@ public class Record implements Serializable
         String cacheJson = gson.toJson(cache, getCacheType());
         //throw new JSONException("toys out of pram");
         return cacheJson;
-    }
-
-    public boolean IsDay()
-    {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(mDate.getTime());
-        int hour = calendar.get(Calendar.HOUR_OF_DAY);
-        return (hour >= 8 && hour < 20);
     }
 }
