@@ -700,9 +700,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 inputStream.close();
 
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
-                JSONObject jsonObject = new JSONObject(jsonString);
-                JSONArray jsonArray = jsonObject.getJSONArray("cache");
-                mRecords = Record.ReadArray(jsonArray);
+                mRecords = Record.ReadArrayFromString(jsonString);
 
                 FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
             }
@@ -719,19 +717,15 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     void SaveCache()
     {
-        JSONArray jsonArray = new JSONArray();
-        Record.WriteArray(mRecords, jsonArray);
-
         String niceString = null;
         try
         {
-            JSONObject jsonMain = new JSONObject();
-            jsonMain.put("cache", jsonArray);
-            niceString = jsonMain.toString(4);
+            niceString = Record.WriteArrayToString(mRecords);
         }
         catch (JSONException e)
         {
             e.printStackTrace();
+            return;
         }
 
         File file = new File(mCacheFilename);

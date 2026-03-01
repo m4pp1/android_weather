@@ -136,6 +136,7 @@ public class Query
         RainChance,
         WindSpeed,
         WMOCode,
+        CloudCover,
 
         Num
     };
@@ -148,6 +149,7 @@ public class Query
         "precipitation_probability", // RainChance (0..100)
         "wind_speed_10m",            // WindSpeed
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
+        "cloud_cover",               // CloudCover
     };
 
     static String BuildQueryParams(float latitude, float longitude, int numDays)
@@ -309,6 +311,7 @@ public class Query
                     JSONArray rainMM        = stats[Stat.RainMM.ordinal()];
                     JSONArray windSpeed     = stats[Stat.WindSpeed.ordinal()];
                     JSONArray code          = stats[Stat.WMOCode.ordinal()];
+                    JSONArray cloudCover    = stats[Stat.CloudCover.ordinal()];
 
                     Record[] records = new Record[numRecords];
                     for(int recordIndex = 0; recordIndex < numRecords; ++recordIndex)
@@ -323,6 +326,7 @@ public class Query
                         record.mRainMM       = rainMM.getDouble(recordIndex);
                         record.mWindSpeed    = windSpeed.getDouble(recordIndex);
                         record.mWMOCode      = code.getInt(recordIndex);
+                        record.mCloudCover   = cloudCover.getInt(recordIndex);
 
                         records[recordIndex] = record;
                     }

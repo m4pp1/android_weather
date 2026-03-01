@@ -22,13 +22,16 @@ public class Record
     public double mTempFeelsLike;
     public double mWindSpeed;
     public int mWMOCode;
+    public int mCloudCover;
 
     // very deliberately don't handle exceptions here
-    public static Record[] ReadArray(JSONArray jsonArray) throws JSONException
+    public static Record[] ReadArrayFromString(String jsonString) throws JSONException
     {
+        JSONObject jsonObject = new JSONObject(jsonString);
+
+        JSONArray jsonArray = jsonObject.getJSONArray("cache");
         int numRecords = jsonArray.length();
         Record[] records = new Record[numRecords];
-
         for(int i = 0; i < numRecords; ++i)
         {
             JSONObject object = jsonArray.getJSONObject(i); // throws
@@ -36,12 +39,12 @@ public class Record
             if (record.Read(object))
                 records[i] = record;
         }
-
         return records;
     }
 
-    public static void WriteArray(Record[] records, JSONArray jsonArray)
+    public static String WriteArrayToString(Record[] records) throws JSONException
     {
+        JSONArray jsonArray = new JSONArray();
         for(Record record : records)
         {
             JSONObject jsonRecord = new JSONObject();
@@ -49,6 +52,10 @@ public class Record
 
             jsonArray.put(jsonRecord);
         }
+
+        JSONObject jsonMain = new JSONObject();
+        jsonMain.put("cache", jsonArray);
+        return jsonMain.toString(4);
     }
 
     public boolean IsDay()
@@ -72,6 +79,10 @@ public class Record
             mTempFeelsLike  = jsonObject.getDouble("tempFeelsLike");
             mWindSpeed      = jsonObject.getDouble("windSpeed");
             mWMOCode        = jsonObject.getInt("wmoCode");
+            if (jsonObject.has("cloudCover"))
+                mCloudCover = jsonObject.getInt("cloudCover");
+            else
+                mCloudCover = 0;
 
             return true;
         }
@@ -99,6 +110,7 @@ public class Record
             jsonObject.put("tempFeelsLike", mTempFeelsLike);
             jsonObject.put("windSpeed",     mWindSpeed);
             jsonObject.put("wmoCode",       mWMOCode);
+            jsonObject.put("cloudCover",    mCloudCover);
         }
         catch (JSONException e)
         {
