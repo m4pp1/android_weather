@@ -297,7 +297,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
             // download
             ListenableWorker.Result result;
             String filename = getApplicationContext().getCacheDir() + "/" + name + ".tmp";
-            boolean success = Query.DownloadTo(getApplicationContext(), lat, lon, filename);
+            boolean success = Query.DownloadForecastToTempFile(getApplicationContext(), lat, lon, filename);
             if (success)
             {
                 Data.Builder builder = new Data.Builder();
@@ -560,7 +560,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         // decode results
         Record[] records;
         if (filename != null)
-            records = Query.LoadRecords(context, filename);
+            records = Query.CreateRecordsFromTempFile(context, filename);
         else
             records = null;
 
@@ -702,21 +702,9 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
                 JSONObject jsonObject = new JSONObject(jsonString);
                 JSONArray jsonArray = jsonObject.getJSONArray("cache");
-                int numRecords = jsonArray.length();
+                mRecords = Record.ReadArray(jsonArray);
 
-                if (numRecords > 0)
-                {
-                    mRecords = new Record[numRecords];
-                    for(int i = 0; i < numRecords; ++i)
-                    {
-                        JSONObject object = jsonArray.getJSONObject(i);
-                        Record record = new Record();
-                        record.Read(object);
-                        mRecords[i] = record;
-                    }
-                }
-
-                FLogger.Log(TAG, "LoadCache: read " + numRecords + " records");
+                FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
             }
             catch(Exception e)
             {
@@ -732,13 +720,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
     void SaveCache()
     {
         JSONArray jsonArray = new JSONArray();
-        for(Record record : mRecords)
-        {
-            JSONObject jsonRecord = new JSONObject();
-            record.Write(jsonRecord);
-
-            jsonArray.put(jsonRecord);
-        }
+        Record.WriteArray(mRecords, jsonArray);
 
         String niceString = null;
         try

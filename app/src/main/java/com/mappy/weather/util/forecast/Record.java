@@ -1,8 +1,9 @@
-// disc/memory representation of an individual one-hour forecast record
+// *our* disk/memory representation of an individual one-hour forecast record
 package com.mappy.weather.util.forecast;
 
 import android.util.Log;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -22,6 +23,34 @@ public class Record
     public double mWindSpeed;
     public int mWMOCode;
 
+    // very deliberately don't handle exceptions here
+    public static Record[] ReadArray(JSONArray jsonArray) throws JSONException
+    {
+        int numRecords = jsonArray.length();
+        Record[] records = new Record[numRecords];
+
+        for(int i = 0; i < numRecords; ++i)
+        {
+            JSONObject object = jsonArray.getJSONObject(i); // throws
+            Record record = new Record();
+            if (record.Read(object))
+                records[i] = record;
+        }
+
+        return records;
+    }
+
+    public static void WriteArray(Record[] records, JSONArray jsonArray)
+    {
+        for(Record record : records)
+        {
+            JSONObject jsonRecord = new JSONObject();
+            record.Write(jsonRecord);
+
+            jsonArray.put(jsonRecord);
+        }
+    }
+
     public boolean IsDay()
     {
         Calendar calendar = Calendar.getInstance();
@@ -30,7 +59,7 @@ public class Record
         return (hour >= 8 && hour < 20);
     }
 
-    public boolean Read(JSONObject jsonObject)
+    private boolean Read(JSONObject jsonObject)
     {
         try
         {
@@ -54,7 +83,7 @@ public class Record
         return false;
     }
 
-    public void Write(JSONObject jsonObject)
+    private void Write(JSONObject jsonObject)
     {
         try
         {

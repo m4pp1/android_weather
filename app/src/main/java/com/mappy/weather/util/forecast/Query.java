@@ -1,5 +1,4 @@
-// request a forecast and helper methods to load/save it.
-// iirc the data we actually load/save serialized here is json (rather than Records[] which Cache load/saves)
+// (currently) OpenMeteo query logic
 package com.mappy.weather.util.forecast;
 
 import static android.content.Context.POWER_SERVICE;
@@ -36,22 +35,25 @@ public class Query
     // public interface
     //
 
-    static public boolean DownloadTo(Context context, float lat, float lon, String filename)
+    // download the forecast to a temporary file, we'll do this on the worker thread
+    static public boolean DownloadForecastToTempFile(Context context, float lat, float lon, String filename)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
-        String params = BuildParams(lat, lon, numDays);
-        String json = DownloadForecast(context, urlPath, params);
+        String params = BuildQueryParams(lat, lon, numDays);
+        String json = DownloadForecastToString(context, urlPath, params);
 
         if (json == null)
             return false;
 
-        return SaveFile(context, filename, json);
+        return SaveStringToFile(filename, json);
     }
 
-    static public Record[] LoadRecords(Context context, String filename)
+    // create Record[]s from the temporary file, we'll do this on the main thread
+    // to ensure all reading and writing of cache files happens on the main thread
+    static public Record[] CreateRecordsFromTempFile(Context context, String filename)
     {
-        String json = LoadAndDeleteFile(context, filename);
+        String json = LoadToStringAndDeleteFile(filename);
 
         if (json == null)
             return null;
@@ -63,7 +65,7 @@ public class Query
     // private interface
     //
 
-    static private boolean SaveFile(Context context, String filename, String text)
+    static private boolean SaveStringToFile(String filename, String text)
     {
         try
         {
@@ -95,7 +97,7 @@ public class Query
         return false;
     }
 
-    static private String LoadAndDeleteFile(Context context, String filename)
+    static private String LoadToStringAndDeleteFile(String filename)
     {
         try
         {
@@ -123,6 +125,8 @@ public class Query
         return null;
     }
 
+    // OpenMeteo statistics
+
     enum Stat
     {
         Time,
@@ -146,7 +150,7 @@ public class Query
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    static String BuildParams(float latitude, float longitude, int numDays)
+    static String BuildQueryParams(float latitude, float longitude, int numDays)
     {
         numDays++; // add an extra day to straddle midnight
 
@@ -165,7 +169,7 @@ public class Query
     }
 
     static final boolean mNeedsWakeLock = true;
-    static String DownloadForecast(Context context, String urlPath, String params)
+    static String DownloadForecastToString(Context context, String urlPath, String params)
     {
         String result = null;
 
@@ -249,6 +253,7 @@ public class Query
         return result;
     }
 
+    // convert open-meteo forecast json into our neutral Record[] format
     static Record[] BuildRecords(String jsonString)
     {
         try
@@ -266,6 +271,8 @@ public class Query
             JSONObject hourly = root.getJSONObject("hourly");
             if (hourly != null)
             {
+                // build stats[Stat.Num], each array element holds all the samples for that state,
+                // eg. stat[RainMM] is an array holding the rain value for each sample
                 JSONArray[] stats = new JSONArray[Stat.Num.ordinal()];
                 boolean ok = false;
                 int numRecords = 0;
@@ -294,6 +301,7 @@ public class Query
 
                 if (ok)
                 {
+                    // convert those arrays into Record[] data
                     JSONArray time          = stats[Stat.Time.ordinal()];
                     JSONArray temp          = stats[Stat.TempActual.ordinal()];
                     JSONArray tempFeelsLike = stats[Stat.TempFeelsLike.ordinal()];
