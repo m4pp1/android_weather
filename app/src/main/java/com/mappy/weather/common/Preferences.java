@@ -60,4 +60,12 @@ public class Preferences
     public final static String KEY_WIDGET_ID_TO_LOCATION_MAP = "WidgetToLocation";
 
     public final static String KEY_DEBUG = "debug";
+
+    public final static String KEY_LAST_COLUMN = "LastColumn";
+    public final static int LastColumn_WindSpeed = 0;
+    public final static int LastColumn_CloudCover = 1;
+    static public int GetLastColumn(Context context)
+    {
+        return GetInt(context, KEY_LAST_COLUMN, LastColumn_WindSpeed);
+    }
 }

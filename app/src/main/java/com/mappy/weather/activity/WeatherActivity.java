@@ -253,7 +253,7 @@ public class WeatherActivity
             listView.setLayoutManager(layoutManager);
             //listView.setHasFixedSize(true); << optimisation, if assets permit
 
-            mWeatherAdapter = new WeatherRecordAdapter(mRecords, listView);
+            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, listView);
             listView.setAdapter(mWeatherAdapter);
             ScrollToNow();
         }
@@ -534,9 +534,11 @@ public class WeatherActivity
         }
 
         public WeatherRecordAdapter(
+                Context context,
                 ArrayList<Row> records,
                 RecyclerView listView)
         {
+            mContext = context;
             mRecords = records;
             mListView = listView;
         }
@@ -578,7 +580,11 @@ public class WeatherActivity
                 holder.rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
                 holder.rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
                 holder.tempActualTextView.setText(Double.toString(record.mTempActual) + "°");
-                holder.windSpeedTextView.setText(Double.toString(record.mWindSpeed));
+                if (Preferences.GetLastColumn(mContext) == Preferences.LastColumn_CloudCover)
+                    holder.windSpeedTextView.setText(Integer.toString(record.mCloudCover) + "%");
+                else
+                    holder.windSpeedTextView.setText(Double.toString(record.mWindSpeed));
+
                 if (condition == null)
                 {
                     FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
@@ -601,42 +607,46 @@ public class WeatherActivity
             }
         }
 
-        ArrayList<Row> mRecords;
-        RecyclerView mListView;
+        final Context mContext;
+        final ArrayList<Row> mRecords;
+        final RecyclerView mListView;
     };
 
-        public void setColumnHeaders(LinearLayout linearLayout)
-        {
-            LinearLayout headerView   = linearLayout.findViewById(R.id.row_top);
-            LinearLayout middleView   = linearLayout.findViewById(R.id.row_mid);
-            LinearLayout footerView   = linearLayout.findViewById(R.id.row_bot);
-            headerView.setVisibility(View.GONE);
-            middleView.setVisibility(View.VISIBLE);
-            footerView.setVisibility(View.GONE);
+    public void setColumnHeaders(LinearLayout linearLayout)
+    {
+        LinearLayout headerView   = linearLayout.findViewById(R.id.row_top);
+        LinearLayout middleView   = linearLayout.findViewById(R.id.row_mid);
+        LinearLayout footerView   = linearLayout.findViewById(R.id.row_bot);
+        headerView.setVisibility(View.GONE);
+        middleView.setVisibility(View.VISIBLE);
+        footerView.setVisibility(View.GONE);
 
-            //int backgroundColor = getResources().getColor(R.color.colorBorder);
-            //linearLayout.setBackgroundColor(backgroundColor);
+        //int backgroundColor = getResources().getColor(R.color.colorBorder);
+        //linearLayout.setBackgroundColor(backgroundColor);
 
-            TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
-            headerTextView.setVisibility(View.GONE);
+        TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
+        headerTextView.setVisibility(View.GONE);
 
-            TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
-            time.setText("Time");
+        TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
+        time.setText("Time");
 
-            TextView rainChance = linearLayout.findViewById(R.id.weatherrow_col_rain_chance);
-            rainChance.setText("Rain\n%");
+        TextView rainChance = linearLayout.findViewById(R.id.weatherrow_col_rain_chance);
+        rainChance.setText("Rain\n%");
 
-            TextView rainMM = linearLayout.findViewById(R.id.weatherrow_col_rain_mm);
-            rainMM.setText("Rain\nmm");
+        TextView rainMM = linearLayout.findViewById(R.id.weatherrow_col_rain_mm);
+        rainMM.setText("Rain\nmm");
 
-            ImageView icon = linearLayout.findViewById(R.id.weatherrow_col_icon);
-            icon.setImageResource(R.drawable.weather_d_01);
-            icon.setVisibility(View.INVISIBLE); // INVISIBLE but not GONE
+        ImageView icon = linearLayout.findViewById(R.id.weatherrow_col_icon);
+        icon.setImageResource(R.drawable.weather_d_01);
+        icon.setVisibility(View.INVISIBLE); // INVISIBLE but not GONE
 
-            TextView tempActual = linearLayout.findViewById(R.id.weatherrow_col_temp_actual);
-            tempActual.setText("Temp\n°C");
+        TextView tempActual = linearLayout.findViewById(R.id.weatherrow_col_temp_actual);
+        tempActual.setText("Temp\n°C");
 
-            TextView windSpeed = linearLayout.findViewById(R.id.weatherrow_col_windspeed);
+        TextView windSpeed = linearLayout.findViewById(R.id.weatherrow_col_windspeed);
+        if (Preferences.GetLastColumn(this) == Preferences.LastColumn_CloudCover)
+            windSpeed.setText("Cloud\n%");
+        else
             windSpeed.setText("Wind\nkm/h");
-        }
+    }
 }
