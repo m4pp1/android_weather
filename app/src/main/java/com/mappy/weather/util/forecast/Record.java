@@ -38,10 +38,11 @@ public class Record implements Serializable
 
     static public class Element
     {
-        public Element(Type type, String name)
+        public Element(Type type, String name, String text)
         {
             mType = type;
             mName = name;
+            mText = text;
         }
         public enum Type
         {
@@ -54,16 +55,17 @@ public class Record implements Serializable
         };
         public Type   mType;
         public String mName;
+        public String mText; // TODO: localise
     };
 
-    static public final Element ELEMENT_DATE            = new Element(Element.Type.Date,         "Date");
-    static public final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance");
-    static public final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM");
-    static public final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual");
-    static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike");
-    static public final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed");
-    static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight");
-    static public final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover");
+    static public final Element ELEMENT_DATE            = new Element(Element.Type.Date,         "Date",          "Time");
+    static public final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance",    "Rain\n%");
+    static public final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM",        "Rain\nmm");
+    static public final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual",    "Temp\n°C");
+    static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike", "Temp\n°C");
+    static public final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed",     "Wind\nkm/h");
+    static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight",  "");
+    static public final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover",    "Cloud\n%");
 
     static final Element[] mElements = new Element[]
     {
