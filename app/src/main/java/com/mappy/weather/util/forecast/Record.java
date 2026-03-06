@@ -45,7 +45,7 @@ public class Record implements Serializable
         }
         public enum Type
         {
-            DateHour,
+            Date,
             IntPercent,
             DoubleTemp,
             DoubleSpeed,
@@ -56,14 +56,14 @@ public class Record implements Serializable
         public String mName;
     };
 
-    static final Element ELEMENT_DATE            = new Element(Element.Type.DateHour,     "Time");
-    static final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance");
-    static final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM");
-    static final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual");
-    static final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike");
-    static final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed");
-    static final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight");
-    static final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover");
+    static public final Element ELEMENT_DATE            = new Element(Element.Type.Date,         "Date");
+    static public final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance");
+    static public final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM");
+    static public final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual");
+    static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike");
+    static public final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed");
+    static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight");
+    static public final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover");
 
     static final Element[] mElements = new Element[]
     {
@@ -78,7 +78,15 @@ public class Record implements Serializable
     };
     static public Element[] GetElements() { return mElements; }
 
-    int GetElementInt(Element element)
+    public Date GetDate(Element element)
+    {
+        if (element == ELEMENT_DATE)
+            return mDate;
+        else
+            throw new IllegalArgumentException();
+    }
+
+    public int GetElementInt(Element element)
     {
         if (element == ELEMENT_RAIN_CHANCE)
             return mRainChance;
@@ -88,7 +96,7 @@ public class Record implements Serializable
             throw new IllegalArgumentException();
     }
 
-    double GetElementDouble(Element element)
+    public double GetElementDouble(Element element)
     {
         if (element == ELEMENT_RAIN_MM)
             return mRainMM;
@@ -102,13 +110,13 @@ public class Record implements Serializable
             throw new IllegalArgumentException();
     }
 
-    static class CodeAndNight
+    public static class CodeAndNight
     {
-        CodeAndNight(int wmoCode, boolean isNight) { mWMOCode = wmoCode; mIsNight = isNight; }
-        int     mWMOCode;
-        boolean mIsNight;
+        public CodeAndNight(int wmoCode, boolean isNight) { mWMOCode = wmoCode; mIsNight = isNight; }
+        public int     mWMOCode;
+        public boolean mIsNight;
     };
-    CodeAndNight GetElementCodeAndNight(Element element)
+    public CodeAndNight GetElementCodeAndNight(Element element)
     {
         if (element == ELEMENT_CODE_AND_NIGHT)
             return new CodeAndNight(mWMOCode, !mIsDay);

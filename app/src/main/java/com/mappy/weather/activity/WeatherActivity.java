@@ -493,6 +493,114 @@ public class WeatherActivity
         return dateNow;
     }
 
+    static Record.Element[] mColumns =
+    {
+        Record.ELEMENT_DATE,
+        Record.ELEMENT_RAIN_CHANCE,
+        Record.ELEMENT_RAIN_MM,
+        Record.ELEMENT_CODE_AND_NIGHT,
+        Record.ELEMENT_TEMP_ACTUAL,
+        Record.ELEMENT_WIND_SPEED,
+    };
+
+    static class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.ViewHolder>
+    {
+        static class ViewHolder extends RecyclerView.ViewHolder
+        {
+            ViewHolder(View view)
+            {
+                super(view);
+
+                textView  = view.findViewById(R.id.weather_element_text);
+                imageView = view.findViewById(R.id.weather_element_icon);
+            }
+
+            TextView  textView;
+            ImageView imageView;
+        }
+
+        public WeatherElementAdapter(Record record)
+        {
+            mRecord = record;
+        }
+
+        @NonNull
+        @Override
+        public WeatherElementAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
+        {
+            LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+            View view = layoutInflater.inflate(R.layout.weather_element, parent, false);
+
+            return new WeatherElementAdapter.ViewHolder(view);
+        }
+
+        @Override
+        public int getItemCount()
+        {
+            return mColumns.length;
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull WeatherElementAdapter.ViewHolder holder, int position)
+        {
+            Record.Element element = mColumns[position];
+            boolean isText = (element.mType != Record.Element.Type.CodeAndNight);
+            holder.textView.setVisibility( isText ? View.VISIBLE : View.GONE );
+            holder.imageView.setVisibility(isText ? View.GONE : View.VISIBLE );
+
+            switch(element.mType)
+            {
+                case Date:
+                    {
+                        Date value = mRecord.GetDate(element);
+                        SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+                        holder.textView.setText(shortDateFormat.format(value));
+                    }
+                    break;
+                case IntPercent:
+                    {
+                        int value = mRecord.GetElementInt(element);
+                        holder.textView.setText(Integer.toString(value) + "%");
+                    }
+                    break;
+                case DoubleTemp:
+                    {
+                        double value = mRecord.GetElementDouble(element);
+                        holder.textView.setText(Double.toString(value) + "°");
+                    }
+                    break;
+                case DoubleSpeed:
+                    {
+                        double value = mRecord.GetElementDouble(element);
+                        holder.textView.setText(Double.toString(value));
+                    }
+                    break;
+                case DoubleMM:
+                    {
+                        double value = mRecord.GetElementDouble(element);
+                        holder.textView.setText((value > 0) ? Double.toString(value) : "-");
+                    }
+                    break;
+                case CodeAndNight:
+                    {
+                        Record.CodeAndNight codeAndNight = mRecord.GetElementCodeAndNight(element);
+                        WeatherIcons.Key key = new WeatherIcons.Key(codeAndNight.mWMOCode, codeAndNight.mIsNight);
+                        WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
+                        if (condition == null)
+                        {
+                            FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
+                            holder.imageView.setImageResource(R.drawable.widget_preview);
+                        }
+                        else
+                            holder.imageView.setImageResource(condition.mResource);
+                    }
+                    break;
+            }
+        }
+
+        Record mRecord;
+    }
+
     static class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
     {
         static class ViewHolder extends RecyclerView.ViewHolder
@@ -506,14 +614,9 @@ public class WeatherActivity
 
             // middleView
             CheckableLinearLayout checkable;
-            TextView timeTextView;
-            TextView rainChanceTextView;
-            TextView rainMMTextView;
-            ImageView iconImageView;
-            TextView tempActualTextView;
-            TextView windSpeedTextView;
+            RecyclerView elementsView;
 
-            public ViewHolder(@NonNull View itemView)
+            public ViewHolder(@NonNull View itemView, Record.Element[] columns)
             {
                 super(itemView);
 
@@ -524,12 +627,11 @@ public class WeatherActivity
                 headerTextView       = itemView.findViewById(R.id.row_top_text);
 
                 checkable            = itemView.findViewById(R.id.row_mid_selected);
-                timeTextView         = itemView.findViewById(R.id.weatherrow_col_time);
-                rainChanceTextView   = itemView.findViewById(R.id.weatherrow_col_rain_chance);
-                rainMMTextView       = itemView.findViewById(R.id.weatherrow_col_rain_mm);
-                iconImageView        = itemView.findViewById(R.id.weatherrow_col_icon);
-                tempActualTextView   = itemView.findViewById(R.id.weatherrow_col_temp_actual);
-                windSpeedTextView    = itemView.findViewById(R.id.weatherrow_col_windspeed);
+
+                elementsView         = itemView.findViewById(R.id.weatherrow_elements);
+                LinearLayoutManager layoutManager = new LinearLayoutManager(itemView.getContext());
+                layoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
+                elementsView.setLayoutManager(layoutManager);
             }
         }
 
@@ -554,8 +656,8 @@ public class WeatherActivity
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
-            View view=layoutInflater.inflate(R.layout.weather_config_row,parent,false);
-            ViewHolder viewHolder = new ViewHolder(view);
+            View view = layoutInflater.inflate(R.layout.weather_config_row, parent, false);
+            ViewHolder viewHolder = new ViewHolder(view, mColumns);
             return viewHolder;
         }
 
@@ -571,27 +673,10 @@ public class WeatherActivity
             {
                 Record record = row.mRecord;
 
-                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.mIsDay);
-                WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
-
-                SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
-                holder.timeTextView.setText(shortDateFormat.format(record.mDate));
-
-                holder.rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
-                holder.rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
-                holder.tempActualTextView.setText(Double.toString(record.mTempActual) + "°");
-                if (Preferences.GetLastColumn(mContext) == Preferences.LastColumn_CloudCover)
-                    holder.windSpeedTextView.setText(Integer.toString(record.mCloudCover) + "%");
-                else
-                    holder.windSpeedTextView.setText(Double.toString(record.mWindSpeed));
-
-                if (condition == null)
-                {
-                    FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
-                    holder.iconImageView.setImageResource(R.drawable.widget_preview);
-                }
-                else
-                    holder.iconImageView.setImageResource(condition.mResource);
+                // feels a bit weird, but i think it's right
+                RecyclerView recyclerView = holder.elementsView;
+                WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(record);
+                recyclerView.setAdapter(weatherElementAdapter);
 
                 // row highlight
                 Date date = GetAlignedDate();
@@ -627,7 +712,8 @@ public class WeatherActivity
         TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
         headerTextView.setVisibility(View.GONE);
 
-        TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
+        // TODO: fix column headings. same issue, they are variable
+        /*TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
         time.setText("Time");
 
         TextView rainChance = linearLayout.findViewById(R.id.weatherrow_col_rain_chance);
@@ -647,6 +733,6 @@ public class WeatherActivity
         if (Preferences.GetLastColumn(this) == Preferences.LastColumn_CloudCover)
             windSpeed.setText("Cloud\n%");
         else
-            windSpeed.setText("Wind\nkm/h");
+            windSpeed.setText("Wind\nkm/h");*/
     }
 }

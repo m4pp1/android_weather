@@ -60,58 +60,15 @@
                 android:layout_width="4dp"
                 android:layout_height="match_parent" />
 
-            <TextView
-                android:id="@+id/weatherrow_col_time"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="@string/weather_dummy_time"
-                android:textColor="?android:attr/textColorPrimary" />
-
-            <TextView
-                android:id="@+id/weatherrow_col_rain_chance"
-                android:layout_width="30dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="@string/weather_dummy_rain_chance"
-                android:textColor="?android:attr/textColorPrimary" />
-
-            <TextView
-                android:id="@+id/weatherrow_col_rain_mm"
-                android:layout_width="30dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="@string/weather_dummy_rain_mm"
-                android:textColor="?android:attr/textColorPrimary" />
-
-            <ImageView
-                android:id="@+id/weatherrow_col_icon"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/weatherrow_elements"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:scaleType="center"
-                app:srcCompat="@drawable/weather_d_01" />
-
-            <TextView
-                android:id="@+id/weatherrow_col_temp_actual"
-                android:layout_width="30dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="@string/weather_dummy_temp"
-                android:textColor="?android:attr/textColorPrimary" />
-
-            <TextView
-                android:id="@+id/weatherrow_col_windspeed"
-                android:layout_width="30dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="@string/weather_dummy_windspeed"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:spanCount="5"
+                tools:listitem="@layout/weather_element"
+                tools:orientation="horizontal" />
 
             <Space
                 android:layout_width="4dp"
