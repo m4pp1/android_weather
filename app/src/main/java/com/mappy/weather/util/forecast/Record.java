@@ -16,8 +16,12 @@ public class Record implements Serializable
 {
     private static final String TAG = "Weather.Forecast.Record";
 
+    //
+    // data
     // when adding new fields, just make sure they are initialized (eg. int mCloudCover=100)
     // and gson should still be able to load them
+    //
+
     public Date    mDate;
     public int     mRainChance;
     public double  mRainMM;
@@ -27,6 +31,94 @@ public class Record implements Serializable
     public int     mWMOCode;
     public int     mCloudCover;
     public boolean mIsDay;
+
+    //
+    // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
+    //
+
+    static public class Element
+    {
+        public Element(Type type, String name)
+        {
+            mType = type;
+            mName = name;
+        }
+        public enum Type
+        {
+            DateHour,
+            IntPercent,
+            DoubleTemp,
+            DoubleSpeed,
+            DoubleMM,
+            CodeAndNight,
+        };
+        public Type   mType;
+        public String mName;
+    };
+
+    static final Element ELEMENT_DATE            = new Element(Element.Type.DateHour,     "Time");
+    static final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance");
+    static final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM");
+    static final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual");
+    static final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike");
+    static final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed");
+    static final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight");
+    static final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover");
+
+    static final Element[] mElements = new Element[]
+    {
+        ELEMENT_DATE,
+        ELEMENT_RAIN_CHANCE,
+        ELEMENT_RAIN_MM,
+        ELEMENT_TEMP_ACTUAL,
+        ELEMENT_TEMP_FEELS_LIKE,
+        ELEMENT_WIND_SPEED,
+        ELEMENT_CODE_AND_NIGHT,
+        ELEMENT_CLOUD_COVER,
+    };
+    static public Element[] GetElements() { return mElements; }
+
+    int GetElementInt(Element element)
+    {
+        if (element == ELEMENT_RAIN_CHANCE)
+            return mRainChance;
+        else if (element == ELEMENT_CLOUD_COVER)
+            return mCloudCover;
+        else
+            throw new IllegalArgumentException();
+    }
+
+    double GetElementDouble(Element element)
+    {
+        if (element == ELEMENT_RAIN_MM)
+            return mRainMM;
+        else if (element == ELEMENT_TEMP_ACTUAL)
+            return mTempActual;
+        else if (element == ELEMENT_TEMP_FEELS_LIKE)
+            return mTempFeelsLike;
+        else if (element == ELEMENT_WIND_SPEED)
+            return mWindSpeed;
+        else
+            throw new IllegalArgumentException();
+    }
+
+    static class CodeAndNight
+    {
+        CodeAndNight(int wmoCode, boolean isNight) { mWMOCode = wmoCode; mIsNight = isNight; }
+        int     mWMOCode;
+        boolean mIsNight;
+    };
+    CodeAndNight GetElementCodeAndNight(Element element)
+    {
+        if (element == ELEMENT_CODE_AND_NIGHT)
+            return new CodeAndNight(mWMOCode, !mIsDay);
+        else
+            throw new IllegalArgumentException();
+    }
+
+    //
+    // serialization to array
+    //
 
     private static Type getCacheType()
     {
