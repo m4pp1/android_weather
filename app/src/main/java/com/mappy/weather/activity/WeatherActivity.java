@@ -519,8 +519,9 @@ public class WeatherActivity
             ImageView imageView;
         }
 
-        public WeatherElementAdapter(Record record)
+        public WeatherElementAdapter(Record.Element[] columns, Record record)
         {
+            mColumns = columns;
             mRecord = record;
         }
 
@@ -598,6 +599,7 @@ public class WeatherActivity
             }
         }
 
+        Record.Element[] mColumns;
         Record mRecord;
     }
 
@@ -643,6 +645,11 @@ public class WeatherActivity
             mContext = context;
             mRecords = records;
             mListView = listView;
+
+            // TODO: better ;P
+            mColumns = WeatherActivity.mColumns.clone();
+            if (Preferences.GetLastColumn(context) == Preferences.LastColumn_CloudCover)
+                mColumns[mColumns.length-1] = Record.ELEMENT_CLOUD_COVER;
         }
 
         @Override
@@ -675,7 +682,7 @@ public class WeatherActivity
 
                 // feels a bit weird, but i think it's right
                 RecyclerView recyclerView = holder.elementsView;
-                WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(record);
+                WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns, record);
                 recyclerView.setAdapter(weatherElementAdapter);
 
                 // row highlight
@@ -693,6 +700,7 @@ public class WeatherActivity
         }
 
         final Context mContext;
+        final Record.Element[] mColumns;
         final ArrayList<Row> mRecords;
         final RecyclerView mListView;
     };
