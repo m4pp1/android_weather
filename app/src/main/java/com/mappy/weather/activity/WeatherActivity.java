@@ -620,6 +620,47 @@ public class WeatherActivity
         Record mRecord;
     }
 
+    // wanting a RecyclerView which has children which fill the widget's area presents problems.
+    // - if you set match_parent (aka fill_parent), then the first element
+    //   fills all the available area, the Recycler realises all the space is filled
+    //   and doesn't bother trying to create any more elements as there's no space for them
+    // - wrap_content does add all the child widgets, but they don't fill the area.
+    //   i've seen some people workaround this by increasing the size of the RecyclerView after,
+    //   eg. implementing a LinearLayoutManager.onMeasure which calls setMeasuredDimension()
+    //   with a width from mParent.getMeasuredWidth(), but this is consistenly 0
+    // - the other suggestion is to in either your adapters onBindViewHolder or onCreateViewHolder
+    //   to read parent.getMeasuredWidth() and divide it by your column count.
+    //   however this is also frequently 0
+    // - the solution here is essentially this one: https://stackoverflow.com/a/76720109
+    //   which also gave only one column, but i noticed the method is called per column
+    //   (ie. the LayoutParams vary), so we need to divide the (valid!) number by
+    //   the column count to get equal width columns.
+    //   in my case, the column count won't be available until later, so we add a method
+    // - use android studio's "layout inspector", it's very helpful!
+    static class MyLinearLayoutManager extends LinearLayoutManager
+    {
+        public MyLinearLayoutManager(Context context, View parent)
+        {
+            super(context);
+            mParent = parent;
+        }
+
+        void SetNumColumns(int numColumns)
+        {
+            mNumColumns = numColumns;
+        }
+
+        @Override
+        public boolean checkLayoutParams(RecyclerView.LayoutParams lp)
+        {
+            lp.width = getWidth() / mNumColumns;
+            return true;
+        }
+
+        View mParent;
+        int mNumColumns = 1;
+    }
+
     static class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
     {
         static class ViewHolder extends RecyclerView.ViewHolder
@@ -636,6 +677,7 @@ public class WeatherActivity
             RecyclerView elementsView;
 
             WeatherElementAdapter weatherElementAdapter;
+            MyLinearLayoutManager linearLayoutManager;
 
             public ViewHolder(@NonNull View itemView, Record.Element[] columns)
             {
@@ -650,6 +692,11 @@ public class WeatherActivity
                 checkable            = itemView.findViewById(R.id.row_mid_selected);
 
                 elementsView         = itemView.findViewById(R.id.weatherrow_elements);
+
+                linearLayoutManager = new MyLinearLayoutManager(itemView.getContext(), itemView);
+                linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
+                linearLayoutManager.setMeasurementCacheEnabled(false);
+                elementsView.setLayoutManager(linearLayoutManager);
 
                 weatherElementAdapter = new WeatherElementAdapter(columns);
                 elementsView.setAdapter(weatherElementAdapter);
@@ -702,6 +749,8 @@ public class WeatherActivity
                 // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
                 holder.weatherElementAdapter.setRecord(record);
 
+                holder.linearLayoutManager.SetNumColumns(mColumns.length);
+
                 // row highlight
                 Date date = GetAlignedDate();
                 boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
@@ -738,7 +787,14 @@ public class WeatherActivity
         headerTextView.setVisibility(View.GONE);
 
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns);
+
+        MyLinearLayoutManager linearLayoutManager = new MyLinearLayoutManager(recyclerView.getContext(), recyclerView);
+        linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
+        linearLayoutManager.setMeasurementCacheEnabled(false);
+        linearLayoutManager.SetNumColumns(mColumns.length);
+        recyclerView.setLayoutManager(linearLayoutManager);
+
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns/*, null*/);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }
