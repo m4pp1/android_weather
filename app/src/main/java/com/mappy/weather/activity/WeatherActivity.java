@@ -242,6 +242,8 @@ public class WeatherActivity
                         bot.mRecord = null;
                         mRecords.add(bot);
                     }
+
+                    //break; // debug HACK
                 }
             }
 
@@ -519,10 +521,9 @@ public class WeatherActivity
             ImageView imageView;
         }
 
-        public WeatherElementAdapter(Record.Element[] columns, Record record)
+        public WeatherElementAdapter(Record.Element[] columns)
         {
             mColumns = columns;
-            mRecord = record;
         }
 
         @NonNull
@@ -531,7 +532,6 @@ public class WeatherActivity
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
             View view = layoutInflater.inflate(R.layout.weather_element, parent, false);
-
             return new WeatherElementAdapter.ViewHolder(view);
         }
 
@@ -539,6 +539,11 @@ public class WeatherActivity
         public int getItemCount()
         {
             return mColumns.length;
+        }
+
+        public void setRecord(Record record)
+        {
+            mRecord = record;
         }
 
         @Override
@@ -630,6 +635,8 @@ public class WeatherActivity
             CheckableLinearLayout checkable;
             RecyclerView elementsView;
 
+            WeatherElementAdapter weatherElementAdapter;
+
             public ViewHolder(@NonNull View itemView, Record.Element[] columns)
             {
                 super(itemView);
@@ -643,9 +650,9 @@ public class WeatherActivity
                 checkable            = itemView.findViewById(R.id.row_mid_selected);
 
                 elementsView         = itemView.findViewById(R.id.weatherrow_elements);
-                LinearLayoutManager layoutManager = new LinearLayoutManager(itemView.getContext());
-                layoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-                elementsView.setLayoutManager(layoutManager);
+
+                weatherElementAdapter = new WeatherElementAdapter(columns);
+                elementsView.setAdapter(weatherElementAdapter);
             }
         }
 
@@ -692,10 +699,8 @@ public class WeatherActivity
             {
                 Record record = row.mRecord;
 
-                // feels like this shouldn't be dynamic and should be mainly done during setup instead?
-                RecyclerView recyclerView = holder.elementsView;
-                WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns, record);
-                recyclerView.setAdapter(weatherElementAdapter);
+                // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
+                holder.weatherElementAdapter.setRecord(record);
 
                 // row highlight
                 Date date = GetAlignedDate();
@@ -733,7 +738,7 @@ public class WeatherActivity
         headerTextView.setVisibility(View.GONE);
 
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns, null);
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }
