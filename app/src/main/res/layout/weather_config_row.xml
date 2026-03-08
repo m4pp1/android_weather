@@ -67,9 +67,8 @@
                 android:layout_weight="1"
                 android:orientation="horizontal"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:spanCount="5"
-                tools:listitem="@layout/weather_element"
-                tools:orientation="horizontal" />
+                tools:itemCount="2"
+                tools:listitem="@layout/weather_element" />
 
             <Space
                 android:layout_width="4dp"
