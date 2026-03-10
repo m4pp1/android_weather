@@ -755,6 +755,11 @@ public class WeatherActivity
             {
                 Record record = row.mRecord;
 
+                // hack for broken ordering once we start scrolling.
+                // afaics this shouldn't be necessary
+                holder.weatherElementAdapter = new WeatherElementAdapter(mColumns);
+                holder.elementsView.setAdapter(holder.weatherElementAdapter);
+
                 // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
                 holder.weatherElementAdapter.setRecord(record);
 
