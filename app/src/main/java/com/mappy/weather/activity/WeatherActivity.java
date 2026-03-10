@@ -513,10 +513,12 @@ public class WeatherActivity
             {
                 super(view);
 
+                textWrapper = view.findViewById(R.id.text_wrapper);
                 textView  = view.findViewById(R.id.weather_element_text);
                 imageView = view.findViewById(R.id.weather_element_icon);
             }
 
+            ViewGroup textWrapper;
             TextView  textView;
             ImageView imageView;
         }
@@ -553,12 +555,19 @@ public class WeatherActivity
             boolean isText = true;
 
             if (mRecord == null)
+            {
                 holder.textView.setText(element.mText);
+
+                // since text is multiple lines, it isn't as important that it's vertically centred
+                // but it is important that it isn't clipped
+                ViewGroup.LayoutParams params = holder.textView.getLayoutParams();
+                params.height = (int)holder.textView.getResources().getDimension(R.dimen.heading_text_h);
+            }
             else
                 isText = SetHolderFromRecord(holder, element);
 
-            holder.textView.setVisibility( isText ? View.VISIBLE : View.GONE);
-            holder.imageView.setVisibility(isText ? View.GONE : View.VISIBLE);
+            holder.textWrapper.setVisibility(isText ? View.VISIBLE : View.GONE);
+            holder.imageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
         boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Record.Element element)
