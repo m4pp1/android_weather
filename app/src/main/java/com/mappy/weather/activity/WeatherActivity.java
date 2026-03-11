@@ -6,6 +6,7 @@ package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -45,6 +46,7 @@ import com.mappy.weather.widget.WeatherWidget;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -54,6 +56,10 @@ public class WeatherActivity
 {
     private static final String TAG = "Weather.Configure";
     private static final boolean CreateWorker = false; // should be true, except when debugging Worker issues
+
+    static final int MENU_ID_MANAGE_LOCATIONS = -1;
+    static final int MENU_ID_LOCATIONS_BASE = 0;
+    static final int MENU_ID_ELEMENTS_BASE = 100;
 
     //
     // public
@@ -275,7 +281,7 @@ public class WeatherActivity
             SubMenu subMenu = subMenuItem.getSubMenu();
             subMenu.clear();
 
-            int index = 0;
+            int index = MENU_ID_LOCATIONS_BASE;
             for(LocationData location : LocationData.GetMutableLocations(this))
             {
                 MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
@@ -283,19 +289,46 @@ public class WeatherActivity
             }
 
             {
-                MenuItem item = subMenu.add(0, -1, Menu.NONE, R.string.weather_cfg_appdrawer_manage_locations);
+                MenuItem item = subMenu.add(0, MENU_ID_MANAGE_LOCATIONS, Menu.NONE, R.string.weather_cfg_appdrawer_manage_locations);
                 item.setIcon(android.R.drawable.ic_menu_edit);
+            }
+        }
+
+        subMenuItem = menu.findItem(R.id.action_nav_elements_submenu);
+        if (subMenuItem != null)
+        {
+            SubMenu subMenu = subMenuItem.getSubMenu();
+            subMenu.clear();
+
+            int index = MENU_ID_ELEMENTS_BASE;
+            for(Record.Element element : Record.GetElements())
+            {
+                MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
+
+                boolean checked = IsColumnEnabled(element);
+                item.setIcon(
+                    checked ?
+                    android.R.drawable.star_on :
+                    android.R.drawable.star_off);
             }
         }
 
         navigationView.setNavigationItemSelectedListener( menuItem ->
             {
                 int id = menuItem.getItemId();
+                boolean close = true;
+
                 if (id == R.id.actions_nav_app_preferences)
                 {
                     StartPreferencesActivity();
                 }
-                else if (id != -1)
+                else if (id == MENU_ID_MANAGE_LOCATIONS)
+                {
+                    Intent intent = new Intent(this, LocationManageActivity.class);
+                    intent.putExtra(LocationManageActivity.EXTRA_WIDGET_ID, mWidgetId);
+                    startActivity(intent);
+                }
+                else if (id < MENU_ID_ELEMENTS_BASE)
                 {
                     LocationData location = mLocations.get(id);
 
@@ -312,14 +345,26 @@ public class WeatherActivity
                     RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
                     CompletedOnMainThread();
                 }
-                else
+                else if (id - MENU_ID_ELEMENTS_BASE < Record.GetElements().length)
                 {
-                    Intent intent = new Intent(this, LocationManageActivity.class);
-                    intent.putExtra(LocationManageActivity.EXTRA_WIDGET_ID, mWidgetId);
-                    startActivity(intent);
+                    Record.Element element = Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
+                    boolean checked = IsColumnEnabled(element);
+                    checked = !checked;
+                    SetColumnEnabled(element, checked);
+
+                    mWeatherAdapter.RefreshColumns();
+                    setColumnHeaders(findViewById(R.id.weather_cfg_header));
+
+                    menuItem.setIcon(
+                            checked ?
+                                    android.R.drawable.star_on :
+                                    android.R.drawable.star_off);
+
+                    close = false;
                 }
 
-                mDrawer.closeDrawer(GravityCompat.START);
+                if (close)
+                    mDrawer.closeDrawer(GravityCompat.START);
 
                 return true;
             });
@@ -504,6 +549,31 @@ public class WeatherActivity
         Record.ELEMENT_TEMP_ACTUAL,
         Record.ELEMENT_WIND_SPEED,
     };
+    static boolean IsColumnEnabled(Record.Element searchElement)
+    {
+        for(Record.Element testElement : mColumns)
+            if (testElement == searchElement)
+                return true;
+        return false;
+    }
+    static void SetColumnEnabled(Record.Element changeElement, boolean enable)
+    {
+        ArrayList<Record.Element> newColumns = new ArrayList<>();
+
+        for(Record.Element iterElement : Record.GetElements())
+        {
+            boolean enabled = IsColumnEnabled(iterElement);
+
+            if (iterElement == changeElement)
+                enabled = enable;
+
+            if (enabled)
+                newColumns.add(iterElement);
+        }
+
+        mColumns = new Record.Element[newColumns.size()];
+        newColumns.toArray(mColumns);
+    }
 
     static class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.ViewHolder>
     {
@@ -727,6 +797,12 @@ public class WeatherActivity
                 mColumns[mColumns.length-1] = Record.ELEMENT_CLOUD_COVER;
         }
 
+        public void RefreshColumns()
+        {
+            mColumns = WeatherActivity.mColumns.clone();
+            notifyDataSetChanged();
+        }
+
         @Override
         public int getItemCount()
         {
@@ -780,7 +856,7 @@ public class WeatherActivity
         }
 
         final Context mContext;
-        final Record.Element[] mColumns;
+        Record.Element[] mColumns;
         final ArrayList<Row> mRecords;
         final RecyclerView mListView;
     };

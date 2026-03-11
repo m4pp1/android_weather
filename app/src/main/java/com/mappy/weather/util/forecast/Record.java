@@ -62,9 +62,9 @@ public class Record implements Serializable
     static public final Element ELEMENT_RAIN_CHANCE     = new Element(Element.Type.IntPercent,   "RainChance",    "Rain\n%");
     static public final Element ELEMENT_RAIN_MM         = new Element(Element.Type.DoubleMM,     "RainMM",        "Rain\nmm");
     static public final Element ELEMENT_TEMP_ACTUAL     = new Element(Element.Type.DoubleTemp,   "TempActual",    "Temp\n°C");
-    static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike", "Temp\n°C");
+    static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp,   "TempFeelsLike", "Feels\n°C");
     static public final Element ELEMENT_WIND_SPEED      = new Element(Element.Type.DoubleSpeed,  "WindSpeed",     "Wind\nkm/h");
-    static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight",  "");
+    static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight",  "Code");
     static public final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover",    "Cloud\n%");
 
     static final Element[] mElements = new Element[]

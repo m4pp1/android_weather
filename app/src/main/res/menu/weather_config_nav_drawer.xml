@@ -11,6 +11,16 @@
         </menu>
     </item>
 
+    <item
+        android:id="@+id/action_nav_elements_submenu"
+        android:title="Elements">
+
+        <menu>
+            <item
+                android:title="dummy" />
+        </menu>
+    </item>
+
     <item android:title="Settings">
         <menu>
             <item
