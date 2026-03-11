@@ -261,7 +261,8 @@ public class WeatherActivity
             listView.setLayoutManager(layoutManager);
             //listView.setHasFixedSize(true); << optimisation, if assets permit
 
-            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, listView);
+            LoadEnabledColumns();
+            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, listView, mEnabledColumns);
             listView.setAdapter(mWeatherAdapter);
             ScrollToNow();
         }
@@ -352,7 +353,7 @@ public class WeatherActivity
                     checked = !checked;
                     SetColumnEnabled(element, checked);
 
-                    mWeatherAdapter.RefreshColumns();
+                    mWeatherAdapter.RefreshColumns(mEnabledColumns);
                     setColumnHeaders(findViewById(R.id.weather_cfg_header));
 
                     menuItem.setIcon(
@@ -540,7 +541,8 @@ public class WeatherActivity
         return dateNow;
     }
 
-    static Record.Element[] mColumns =
+    // column management
+    static Record.Element[] mDefaultColumns =
     {
         Record.ELEMENT_DATE,
         Record.ELEMENT_RAIN_CHANCE,
@@ -549,14 +551,39 @@ public class WeatherActivity
         Record.ELEMENT_TEMP_ACTUAL,
         Record.ELEMENT_WIND_SPEED,
     };
-    static boolean IsColumnEnabled(Record.Element searchElement)
+    Record.Element[] mEnabledColumns;
+    void LoadEnabledColumns()
     {
-        for(Record.Element testElement : mColumns)
+        ArrayList<Record.Element> enabledElements = new ArrayList<>();
+
+        Record.Element[] allElements = Record.GetElements();
+        for(String columnName : Preferences.GetColumns(this))
+        {
+            for(Record.Element element : allElements)
+                if (element.mName.equals(columnName))
+                    enabledElements.add(element);
+        }
+
+        if (enabledElements.size() > 0)
+        {
+            mEnabledColumns = new Record.Element[enabledElements.size()];
+            enabledElements.toArray(mEnabledColumns);
+        }
+        else
+        {
+            mEnabledColumns = mDefaultColumns.clone();
+            if (Preferences.GetLastColumn(this) == Preferences.LastColumn_CloudCover)
+                mEnabledColumns[mEnabledColumns.length-1] = Record.ELEMENT_CLOUD_COVER;
+        }
+    }
+    boolean IsColumnEnabled(Record.Element searchElement)
+    {
+        for(Record.Element testElement : mEnabledColumns)
             if (testElement == searchElement)
                 return true;
         return false;
     }
-    static void SetColumnEnabled(Record.Element changeElement, boolean enable)
+    void SetColumnEnabled(Record.Element changeElement, boolean enable)
     {
         ArrayList<Record.Element> newColumns = new ArrayList<>();
 
@@ -571,8 +598,14 @@ public class WeatherActivity
                 newColumns.add(iterElement);
         }
 
-        mColumns = new Record.Element[newColumns.size()];
-        newColumns.toArray(mColumns);
+        mEnabledColumns = new Record.Element[newColumns.size()];
+        newColumns.toArray(mEnabledColumns);
+
+        // this is quite slow :(
+        ArrayList<String> enabledColumnNames = new ArrayList<>();
+        for(Record.Element element : mEnabledColumns)
+            enabledColumnNames.add(element.mName);
+        Preferences.SetColumns(this, enabledColumnNames);
     }
 
     static class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.ViewHolder>
@@ -785,21 +818,18 @@ public class WeatherActivity
         public WeatherRecordAdapter(
                 Context context,
                 ArrayList<Row> records,
-                RecyclerView listView)
+                RecyclerView listView,
+                Record.Element[] columns)
         {
             mContext = context;
             mRecords = records;
             mListView = listView;
-
-            // TODO: better ;P
-            mColumns = WeatherActivity.mColumns.clone();
-            if (Preferences.GetLastColumn(context) == Preferences.LastColumn_CloudCover)
-                mColumns[mColumns.length-1] = Record.ELEMENT_CLOUD_COVER;
+            mColumns = columns;
         }
 
-        public void RefreshColumns()
+        public void RefreshColumns(Record.Element[] columns)
         {
-            mColumns = WeatherActivity.mColumns.clone();
+            mColumns = columns;
             notifyDataSetChanged();
         }
 
@@ -881,10 +911,10 @@ public class WeatherActivity
         MyLinearLayoutManager linearLayoutManager = new MyLinearLayoutManager(recyclerView.getContext(), recyclerView);
         linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
         linearLayoutManager.setMeasurementCacheEnabled(false);
-        linearLayoutManager.SetNumColumns(mColumns.length);
+        linearLayoutManager.SetNumColumns(mEnabledColumns.length);
         recyclerView.setLayoutManager(linearLayoutManager);
 
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mColumns/*, null*/);
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns/*, null*/);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }

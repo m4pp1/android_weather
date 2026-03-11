@@ -67,15 +67,16 @@ public class Record implements Serializable
     static public final Element ELEMENT_CODE_AND_NIGHT  = new Element(Element.Type.CodeAndNight, "CodeAndNight",  "Code");
     static public final Element ELEMENT_CLOUD_COVER     = new Element(Element.Type.IntPercent,   "CloudCover",    "Cloud\n%");
 
+    // order here is as we will see columns in ui
     static final Element[] mElements = new Element[]
     {
         ELEMENT_DATE,
         ELEMENT_RAIN_CHANCE,
         ELEMENT_RAIN_MM,
+        ELEMENT_CODE_AND_NIGHT,
         ELEMENT_TEMP_ACTUAL,
         ELEMENT_TEMP_FEELS_LIKE,
         ELEMENT_WIND_SPEED,
-        ELEMENT_CODE_AND_NIGHT,
         ELEMENT_CLOUD_COVER,
     };
     static public Element[] GetElements() { return mElements; }

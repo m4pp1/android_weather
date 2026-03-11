@@ -2,11 +2,18 @@ package com.mappy.weather.common;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.mappy.weather.R;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public class Preferences
 {
+    private static final String TAG = "Common.Preferences";
+
     public static SharedPreferences Get(Context context)
     {
         String key = context.getString(R.string.prefs_name);
@@ -67,5 +74,30 @@ public class Preferences
     static public int GetLastColumn(Context context)
     {
         return GetInt(context, KEY_LAST_COLUMN, LastColumn_WindSpeed);
+    }
+
+    // annoyingly we can't use putStringSet() as it stores as a HashSet<>, ie. unordered set
+    private static final String KEY_COLUMNS = "COLUMNS";
+    static public List<String> GetColumns(Context context)
+    {
+        List<String> columns = new ArrayList<>();
+        try
+        {
+            String value = Get(context).getString(Preferences.KEY_COLUMNS, null);
+            columns = Arrays.asList(value.split(","));
+        }
+        catch(Exception e)
+        {
+            Log.d(TAG, "Exception reading " + Preferences.KEY_COLUMNS + ": " + e.toString());
+        }
+        return columns;
+    }
+    static public void SetColumns(Context context, List<String> columns)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.remove(Preferences.KEY_COLUMNS);
+        String value = String.join(",", columns);
+        editor.putString(Preferences.KEY_COLUMNS, value);
+        editor.apply();
     }
 }
