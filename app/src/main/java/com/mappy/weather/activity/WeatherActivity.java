@@ -807,7 +807,7 @@ public class WeatherActivity
 
                 linearLayoutManager = new MyLinearLayoutManager(itemView.getContext(), itemView);
                 linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-                linearLayoutManager.setMeasurementCacheEnabled(false);
+                elementsView.setHasFixedSize(true);
                 elementsView.setLayoutManager(linearLayoutManager);
 
                 weatherElementAdapter = new WeatherElementAdapter(columns);
@@ -906,9 +906,9 @@ public class WeatherActivity
 
         MyLinearLayoutManager linearLayoutManager = new MyLinearLayoutManager(recyclerView.getContext(), recyclerView);
         linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-        linearLayoutManager.setMeasurementCacheEnabled(false);
         linearLayoutManager.SetNumColumns(mEnabledColumns.length);
         recyclerView.setLayoutManager(linearLayoutManager);
+        recyclerView.setHasFixedSize(true);
 
         WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns/*, null*/);
         recyclerView.setAdapter(weatherElementAdapter);
