@@ -305,10 +305,7 @@ public class WeatherActivity
                 MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
 
                 boolean checked = IsColumnEnabled(element);
-                item.setIcon(
-                    checked ?
-                    android.R.drawable.star_on :
-                    android.R.drawable.star_off);
+                SetMenuItemIcon(item, checked);
             }
         }
 
@@ -354,10 +351,7 @@ public class WeatherActivity
                     mWeatherAdapter.RefreshColumns(mEnabledColumns);
                     setColumnHeaders(findViewById(R.id.weather_cfg_header));
 
-                    menuItem.setIcon(
-                            checked ?
-                                    android.R.drawable.star_on :
-                                    android.R.drawable.star_off);
+                    SetMenuItemIcon(menuItem, checked);
 
                     close = false;
                 }
@@ -578,6 +572,13 @@ public class WeatherActivity
             if (testElement == searchElement)
                 return true;
         return false;
+    }
+    void SetMenuItemIcon(MenuItem item, boolean checked)
+    {
+        item.setIcon(
+            checked ?
+            R.mipmap.ic_menu_check_on :
+            R.mipmap.ic_menu_check_off);
     }
     void SetColumnEnabled(Record.Element changeElement, boolean enable)
     {
