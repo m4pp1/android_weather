@@ -570,8 +570,6 @@ public class WeatherActivity
         else
         {
             mEnabledColumns = mDefaultColumns.clone();
-            if (Preferences.GetLastColumn(this) == Preferences.LastColumn_CloudCover)
-                mEnabledColumns[mEnabledColumns.length-1] = Record.ELEMENT_CLOUD_COVER;
         }
     }
     boolean IsColumnEnabled(Record.Element searchElement)

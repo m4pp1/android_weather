@@ -42,27 +42,6 @@
                     android:inputType="numberDecimal" />
             </TableRow>
 
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" >
-
-                <TextView
-                    android:id="@+id/label_lastcol"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:paddingRight="@dimen/label_vs_edit_padding"
-                    android:text="@string/prefs_lastcol_label" />
-
-                <Spinner
-                    android:id="@+id/weather_cfg_lastcol"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:entries="@array/prefs_lastcol_entries" />
-
-            </TableRow>
-
         </TableLayout>
 
         <Button

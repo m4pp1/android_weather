@@ -54,10 +54,6 @@ public class PreferencesActivity extends AppCompatActivity
         mNumDaysEdit = findViewById(R.id.weather_cfg_days);
         int numDays = Preferences.GetInt(this, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         mNumDaysEdit.setText(String.valueOf(numDays));
-
-        mLastColSpinner = findViewById(R.id.weather_cfg_lastcol);
-        int lastColumn = Preferences.GetLastColumn(this);
-        mLastColSpinner.setSelection(lastColumn);
     }
 
     @Override
@@ -82,11 +78,8 @@ public class PreferencesActivity extends AppCompatActivity
             return false;
         }
 
-        int lastCol = mLastColSpinner.getSelectedItemPosition();
-
         // config write
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
-        Preferences.SetInt(this, Preferences.KEY_LAST_COLUMN, lastCol);
 
         return true;
     }
@@ -100,5 +93,4 @@ public class PreferencesActivity extends AppCompatActivity
     private int mWidgetId;
     private Cache mCache;
     private EditText mNumDaysEdit;
-    private Spinner mLastColSpinner;
 }

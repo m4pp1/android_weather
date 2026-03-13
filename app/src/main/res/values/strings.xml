@@ -73,11 +73,6 @@
     <!-- preferences -->
     <string name="prefs_header">Global preferences</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
-    <string name="prefs_lastcol_label">Last column:</string>
-    <string-array name="prefs_lastcol_entries">
-        <item>Wind speed</item>
-        <item>Cloud cover</item>
-    </string-array>
 
     <!-- generic -->
     <string name="action_save">Save</string>

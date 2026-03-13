@@ -68,14 +68,6 @@ public class Preferences
 
     public final static String KEY_DEBUG = "debug";
 
-    public final static String KEY_LAST_COLUMN = "LastColumn";
-    public final static int LastColumn_WindSpeed = 0;
-    public final static int LastColumn_CloudCover = 1;
-    static public int GetLastColumn(Context context)
-    {
-        return GetInt(context, KEY_LAST_COLUMN, LastColumn_WindSpeed);
-    }
-
     // annoyingly we can't use putStringSet() as it stores as a HashSet<>, ie. unordered set
     private static final String KEY_COLUMNS = "COLUMNS";
     static public List<String> GetColumns(Context context)
