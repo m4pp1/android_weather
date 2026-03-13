@@ -643,7 +643,12 @@ public class WeatherActivity
             return mColumns.length;
         }
 
-        public void setRecord(Record record)
+        public void SetColumns(Record.Element[] columns)
+        {
+            mColumns = columns;
+        }
+
+        public void SetRecord(Record record)
         {
             mRecord = record;
         }
@@ -865,11 +870,12 @@ public class WeatherActivity
             {
                 Record record = row.mRecord;
 
-                // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
-                holder.mElementAdapter.setRecord(record);
-                holder.mElementAdapter.notifyDataSetChanged();
-
+                holder.mElementAdapter.SetColumns(mColumns);
                 holder.mElementLinearLayoutManager.SetNumColumns(mColumns.length);
+
+                // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
+                holder.mElementAdapter.SetRecord(record);
+                holder.mElementAdapter.notifyDataSetChanged();
 
                 // row highlight
                 Date date = GetAlignedDate();
