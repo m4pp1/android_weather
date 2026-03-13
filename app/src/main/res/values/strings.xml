@@ -72,6 +72,7 @@
 
     <!-- preferences -->
     <string name="prefs_header">Global preferences</string>
+    <string name="prefs_fetch_frequency_label">Fetch frequency (hours):</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
 
     <!-- generic -->

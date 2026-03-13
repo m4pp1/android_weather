@@ -61,7 +61,10 @@ public class Preferences
     // so just lean into it and add them all here
 
     public final static String KEY_NUM_DAYS = "numDays";
-    public static int DefaultNumDays = 2;
+    public final static int DefaultNumDays = 2;
+
+    public final static String KEY_FETCH_FREQUENCY_HOURS = "fetchFrequencyHours";
+    public final static int DefaultFetchFrequencyHours = 4;
 
     public final static String KEY_LOCATIONS = "Locations";
     public final static String KEY_WIDGET_ID_TO_LOCATION_MAP = "WidgetToLocation";

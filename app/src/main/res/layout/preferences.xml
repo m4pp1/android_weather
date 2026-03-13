@@ -26,6 +26,27 @@
                 android:layout_height="match_parent">
 
                 <TextView
+                    android:id="@+id/label_frequency"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:paddingRight="@dimen/label_vs_edit_padding"
+                    android:text="@string/prefs_fetch_frequency_label" />
+
+                <EditText
+                    android:id="@+id/weather_cfg_frequency"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ems="10"
+                    android:inputType="numberDecimal" />
+            </TableRow>
+
+            <TableRow
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
                     android:id="@+id/label_days"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"

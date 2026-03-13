@@ -54,6 +54,10 @@ public class PreferencesActivity extends AppCompatActivity
         mNumDaysEdit = findViewById(R.id.weather_cfg_days);
         int numDays = Preferences.GetInt(this, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         mNumDaysEdit.setText(String.valueOf(numDays));
+
+        mFetchFrequencyEdit = findViewById(R.id.weather_cfg_frequency);
+        int numHours = Preferences.GetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+        mFetchFrequencyEdit.setText(String.valueOf(numHours));
     }
 
     @Override
@@ -67,19 +71,37 @@ public class PreferencesActivity extends AppCompatActivity
     {
         // read to locals
         int numDays;
-        String text = mNumDaysEdit.getText().toString();
-        try
         {
-            numDays = Integer.parseInt(text);
+            String text = mNumDaysEdit.getText().toString();
+            try
+            {
+                numDays = Integer.parseInt(text);
+            }
+            catch (NumberFormatException e)
+            {
+                Toast.makeText(this, "Failed parsing numDays integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
+                return false;
+            }
         }
-        catch (NumberFormatException e)
+
+        //
+        int fetchFrequencyHours;
         {
-            Toast.makeText(this, "Failed parsing numDays integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
-            return false;
+            String text = mFetchFrequencyEdit.getText().toString();
+            try
+            {
+                fetchFrequencyHours = Integer.parseInt(text);
+            }
+            catch (NumberFormatException e)
+            {
+                Toast.makeText(this, "Failed parsing numHours integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
+                return false;
+            }
         }
 
         // config write
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
+        Preferences.SetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, fetchFrequencyHours);
 
         return true;
     }
@@ -93,4 +115,5 @@ public class PreferencesActivity extends AppCompatActivity
     private int mWidgetId;
     private Cache mCache;
     private EditText mNumDaysEdit;
+    private EditText mFetchFrequencyEdit;
 }

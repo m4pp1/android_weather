@@ -39,11 +39,10 @@ import androidx.work.impl.utils.futures.SettableFuture;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.location.LocationData;
 
-import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -225,6 +224,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         public static final String KEY_IN_LAT = "Lat";
         public static final String KEY_IN_LON = "Lon";
         public static final String KEY_IN_TAG = "Tag";
+        public static final String KEY_IN_REFRESH_HOURS = "RefreshHours";
 
         public static final String KEY_OUT_FILENAME = "NewData";
 
@@ -279,7 +279,8 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
             long oneMinute = 60 * 1000;
             long oneHour = 60 * oneMinute;
-            long tooLong = DebugFrequentUpdates ? oneMinute : 4 * oneHour;
+            long numHours = inputData.getInt(KEY_IN_REFRESH_HOURS, Preferences.DefaultFetchFrequencyHours);
+            long tooLong = DebugFrequentUpdates ? oneMinute : numHours * oneHour;
 
             return (timeSinceLastRead > tooLong);
         }
@@ -470,12 +471,14 @@ public class Cache implements LifecycleOwner, AutoCloseable
             }
 
             // what
+            int numHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
             Data.Builder builder = new Data.Builder();
             builder.putString(RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
             builder.putBoolean(RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
             builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
             builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
             builder.putString(RefreshWorker.KEY_IN_TAG, tag);
+            builder.putInt(RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);
 
             Class workerClass =
                 (delayMs == 0) ?
@@ -755,7 +758,8 @@ public class Cache implements LifecycleOwner, AutoCloseable
         if (mRecords != null && mRecords.length >= 1)
         {
             Calendar now = Calendar.getInstance();
-            now.add(Calendar.HOUR_OF_DAY, 8);
+            int fetchHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+            now.add(Calendar.HOUR_OF_DAY, fetchHours);
 
             Date nowDate = new Date();
             nowDate.setTime(now.getTimeInMillis());
