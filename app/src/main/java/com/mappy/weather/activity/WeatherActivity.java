@@ -825,6 +825,15 @@ public class WeatherActivity
             mRecords = records;
             mListView = listView;
             mColumns = columns;
+
+            setHasStableIds(true);
+        }
+
+        // for setHasStableIds()
+        @Override
+        public long getItemId(int position)
+        {
+            return position;
         }
 
         public void RefreshColumns(Record.Element[] columns)
