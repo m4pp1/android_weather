@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -680,8 +681,7 @@ public class WeatherActivity
                 case Date:
                 {
                     Date value = mRecord.GetDate(element);
-                    SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
-                    holder.textView.setText(shortDateFormat.format(value));
+                    holder.textView.setText(mShortDateFormat.format(value));
                 }
                 break;
                 case IntPercent:
@@ -728,6 +728,7 @@ public class WeatherActivity
             return isText;
         }
 
+        final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH:mm");
         Record.Element[] mColumns;
         Record mRecord;
     }
