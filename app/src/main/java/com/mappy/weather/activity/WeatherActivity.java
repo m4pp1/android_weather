@@ -6,9 +6,7 @@ package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -47,7 +45,6 @@ import com.mappy.weather.widget.WeatherWidget;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -602,11 +599,10 @@ public class WeatherActivity
         mEnabledColumns = new Record.Element[newColumns.size()];
         newColumns.toArray(mEnabledColumns);
 
-        // this is quite slow :(
         ArrayList<String> enabledColumnNames = new ArrayList<>();
         for(Record.Element element : mEnabledColumns)
             enabledColumnNames.add(element.mName);
-        Preferences.SetColumns(this, enabledColumnNames);
+        Preferences.SetColumns(this, enabledColumnNames); // this is quite slow :(
     }
 
     static class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.ViewHolder>
@@ -617,14 +613,14 @@ public class WeatherActivity
             {
                 super(view);
 
-                textWrapper = view.findViewById(R.id.text_wrapper);
-                textView  = view.findViewById(R.id.weather_element_text);
-                imageView = view.findViewById(R.id.weather_element_icon);
+                mTextWrapper = view.findViewById(R.id.text_wrapper);
+                mTextView = view.findViewById(R.id.weather_element_text);
+                mImageView = view.findViewById(R.id.weather_element_icon);
             }
 
-            ViewGroup textWrapper;
-            TextView  textView;
-            ImageView imageView;
+            ViewGroup mTextWrapper;
+            TextView mTextView;
+            ImageView mImageView;
         }
 
         public WeatherElementAdapter(Record.Element[] columns)
@@ -660,18 +656,18 @@ public class WeatherActivity
 
             if (mRecord == null)
             {
-                holder.textView.setText(element.mText);
+                holder.mTextView.setText(element.mText);
 
                 // since text is multiple lines, it isn't as important that it's vertically centred
                 // but it is important that it isn't clipped
-                ViewGroup.LayoutParams params = holder.textView.getLayoutParams();
-                params.height = (int)holder.textView.getResources().getDimension(R.dimen.heading_text_h);
+                ViewGroup.LayoutParams params = holder.mTextView.getLayoutParams();
+                params.height = (int)holder.mTextView.getResources().getDimension(R.dimen.heading_text_h);
             }
             else
                 isText = SetHolderFromRecord(holder, element);
 
-            holder.textWrapper.setVisibility(isText ? View.VISIBLE : View.GONE);
-            holder.imageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
+            holder.mTextWrapper.setVisibility(isText ? View.VISIBLE : View.GONE);
+            holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
         boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Record.Element element)
@@ -681,31 +677,31 @@ public class WeatherActivity
                 case Date:
                 {
                     Date value = mRecord.GetDate(element);
-                    holder.textView.setText(mShortDateFormat.format(value));
+                    holder.mTextView.setText(mShortDateFormat.format(value));
                 }
                 break;
                 case IntPercent:
                 {
                     int value = mRecord.GetElementInt(element);
-                    holder.textView.setText(Integer.toString(value) + "%");
+                    holder.mTextView.setText(Integer.toString(value) + "%");
                 }
                 break;
                 case DoubleTemp:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.textView.setText(Double.toString(value) + "°");
+                    holder.mTextView.setText(Double.toString(value) + "°");
                 }
                 break;
                 case DoubleSpeed:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.textView.setText(Double.toString(value));
+                    holder.mTextView.setText(Double.toString(value));
                 }
                 break;
                 case DoubleMM:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.textView.setText((value > 0) ? Double.toString(value) : "-");
+                    holder.mTextView.setText((value > 0) ? Double.toString(value) : "-");
                 }
                 break;
                 case CodeAndNight:
@@ -716,10 +712,10 @@ public class WeatherActivity
                     if (condition == null)
                     {
                         FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
-                        holder.imageView.setImageResource(R.drawable.widget_preview);
+                        holder.mImageView.setImageResource(R.drawable.widget_preview);
                     }
                     else
-                        holder.imageView.setImageResource(condition.mResource);
+                        holder.mImageView.setImageResource(condition.mResource);
                 }
                 break;
             }
@@ -755,7 +751,6 @@ public class WeatherActivity
         public MyLinearLayoutManager(Context context, View parent)
         {
             super(context);
-            mParent = parent;
         }
 
         void SetNumColumns(int numColumns)
@@ -770,7 +765,6 @@ public class WeatherActivity
             return true;
         }
 
-        View mParent;
         int mNumColumns = 1;
     }
 
@@ -778,41 +772,41 @@ public class WeatherActivity
     {
         static class ViewHolder extends RecyclerView.ViewHolder
         {
-            LinearLayout headerView;
-            LinearLayout middleView;
-            LinearLayout footerView;
+            LinearLayout mHeaderView;
+            LinearLayout mMiddleView;
+            LinearLayout mFooterView;
 
             // headerView
-            TextView headerTextView;
+            TextView mHeaderTextView;
 
             // middleView
-            CheckableLinearLayout checkable;
-            RecyclerView elementsView;
+            CheckableLinearLayout mCheckable;
 
-            WeatherElementAdapter weatherElementAdapter;
-            MyLinearLayoutManager linearLayoutManager;
+            RecyclerView          mElementsView;
+            WeatherElementAdapter mElementAdapter;
+            MyLinearLayoutManager mElementLinearLayoutManager;
 
             public ViewHolder(@NonNull View itemView, Record.Element[] columns)
             {
                 super(itemView);
 
-                headerView           = itemView.findViewById(R.id.row_top);
-                middleView           = itemView.findViewById(R.id.row_mid);
-                footerView           = itemView.findViewById(R.id.row_bot);
+                mHeaderView = itemView.findViewById(R.id.row_top);
+                mMiddleView = itemView.findViewById(R.id.row_mid);
+                mFooterView = itemView.findViewById(R.id.row_bot);
 
-                headerTextView       = itemView.findViewById(R.id.row_top_text);
+                mHeaderTextView = itemView.findViewById(R.id.row_top_text);
 
-                checkable            = itemView.findViewById(R.id.row_mid_selected);
+                mCheckable = itemView.findViewById(R.id.row_mid_selected);
 
-                elementsView         = itemView.findViewById(R.id.weatherrow_elements);
+                mElementsView = itemView.findViewById(R.id.weatherrow_elements);
 
-                linearLayoutManager = new MyLinearLayoutManager(itemView.getContext(), itemView);
-                linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-                elementsView.setHasFixedSize(true);
-                elementsView.setLayoutManager(linearLayoutManager);
+                mElementLinearLayoutManager = new MyLinearLayoutManager(itemView.getContext(), itemView);
+                mElementLinearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
+                mElementsView.setHasFixedSize(true);
+                mElementsView.setLayoutManager(mElementLinearLayoutManager);
 
-                weatherElementAdapter = new WeatherElementAdapter(columns);
-                elementsView.setAdapter(weatherElementAdapter);
+                mElementAdapter = new WeatherElementAdapter(columns);
+                mElementsView.setAdapter(mElementAdapter);
             }
         }
 
@@ -863,31 +857,31 @@ public class WeatherActivity
         public void onBindViewHolder(@NonNull ViewHolder holder, int position)
         {
             Row row = mRecords.get(position);
-            holder.headerView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
-            holder.middleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
-            holder.footerView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
+            holder.mHeaderView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
+            holder.mMiddleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
+            holder.mFooterView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
 
             if (row.mType == Row.Type.Mid)
             {
                 Record record = row.mRecord;
 
                 // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
-                holder.weatherElementAdapter.setRecord(record);
-                holder.weatherElementAdapter.notifyDataSetChanged();
+                holder.mElementAdapter.setRecord(record);
+                holder.mElementAdapter.notifyDataSetChanged();
 
-                holder.linearLayoutManager.SetNumColumns(mColumns.length);
+                holder.mElementLinearLayoutManager.SetNumColumns(mColumns.length);
 
                 // row highlight
                 Date date = GetAlignedDate();
                 boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
-                holder.checkable.setChecked(now);
+                holder.mCheckable.setChecked(now);
             }
             else if (row.mType == Row.Type.Top)
             {
                 Record record = mRecords.get(position + 1).mRecord;
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
-                holder.headerTextView.setText(shortDateFormat.format(record.mDate));
+                holder.mHeaderTextView.setText(shortDateFormat.format(record.mDate));
             }
         }
 
