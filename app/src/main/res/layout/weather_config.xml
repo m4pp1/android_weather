@@ -30,8 +30,7 @@
             android:layout_height="wrap_content"
             android:background="@color/colorPrimary"
             android:orientation="vertical"
-            android:paddingLeft="@dimen/blob_outer_padding"
-            android:paddingRight="@dimen/blob_outer_padding">
+            android:padding="@dimen/blob_outer_padding">
 
             <include
                 android:id="@+id/weather_cfg_header"
