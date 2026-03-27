@@ -372,9 +372,8 @@ public class WeatherActivity
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
         setColumnHeaders(linearLayout);
 
-        LinearLayout headerTopText = linearLayout.findViewById(R.id.row_mid);
         int color = getResources().getColor(R.color.colorPrimary, getTheme());
-        headerTopText.setBackgroundColor(color);
+        linearLayout.setBackgroundColor(color);
 
         // debug
         CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
@@ -774,23 +773,7 @@ public class WeatherActivity
 
     static class WeatherRecordAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     {
-        static class ViewHolder_All extends RecyclerView.ViewHolder
-        {
-            LinearLayout mHeaderView;
-            LinearLayout mMiddleView;
-            LinearLayout mFooterView;
-
-            public ViewHolder_All(@NonNull View itemView)
-            {
-                super(itemView);
-
-                mHeaderView = itemView.findViewById(R.id.row_top);
-                mMiddleView = itemView.findViewById(R.id.row_mid);
-                mFooterView = itemView.findViewById(R.id.row_bot);
-            }
-        }
-
-        static class ViewHolder_Top extends ViewHolder_All
+        static class ViewHolder_Top extends RecyclerView.ViewHolder
         {
             TextView mHeaderTextView;
 
@@ -802,7 +785,7 @@ public class WeatherActivity
             }
         }
 
-        static class ViewHolder_Bot extends ViewHolder_All
+        static class ViewHolder_Bot extends RecyclerView.ViewHolder
         {
             public ViewHolder_Bot(@NonNull View itemView)
             {
@@ -810,7 +793,7 @@ public class WeatherActivity
             }
         }
 
-        static class ViewHolder_Mid extends ViewHolder_All
+        static class ViewHolder_Mid extends RecyclerView.ViewHolder
         {
             CheckableLinearLayout mCheckable;
 
@@ -880,14 +863,22 @@ public class WeatherActivity
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
-            View view = layoutInflater.inflate(R.layout.weather_config_row, parent, false);
 
             if (viewType == Row.Type.Top.ordinal())
+            {
+                View view = layoutInflater.inflate(R.layout.weather_config_row_top, parent, false);
                 return new ViewHolder_Top(view);
+            }
             else if (viewType == Row.Type.Mid.ordinal())
+            {
+                View view = layoutInflater.inflate(R.layout.weather_config_row_mid, parent, false);
                 return new ViewHolder_Mid(view, mColumns);
+            }
             else if (viewType == Row.Type.Bot.ordinal())
-                return new ViewHolder_Top(view);
+            {
+                View view = layoutInflater.inflate(R.layout.weather_config_row_bot, parent, false);
+                return new ViewHolder_Bot(view);
+            }
             else
                 return null;
         }
@@ -897,11 +888,6 @@ public class WeatherActivity
         {
             Row row = mRecords.get(position);
             final int itemType = getItemViewType(position);
-
-            ViewHolder_All all = (ViewHolder_All)baseHolder;
-            all.mHeaderView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
-            all.mMiddleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
-            all.mFooterView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
 
             if (itemType == Row.Type.Mid.ordinal())
             {
@@ -938,18 +924,11 @@ public class WeatherActivity
 
     public void setColumnHeaders(LinearLayout linearLayout)
     {
-        LinearLayout headerView   = linearLayout.findViewById(R.id.row_top);
-        LinearLayout middleView   = linearLayout.findViewById(R.id.row_mid);
-        LinearLayout footerView   = linearLayout.findViewById(R.id.row_bot);
-        headerView.setVisibility(View.GONE);
-        middleView.setVisibility(View.VISIBLE);
-        footerView.setVisibility(View.GONE);
-
         //int backgroundColor = getResources().getColor(R.color.colorBorder);
         //linearLayout.setBackgroundColor(backgroundColor);
 
-        TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
-        headerTextView.setVisibility(View.GONE);
+        //TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
+        //headerTextView.setVisibility(View.GONE);
 
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:background="@drawable/config_row_mid"
+    android:orientation="horizontal">
+
+    <Space
+        android:layout_width="4dp"
+        android:layout_height="match_parent" />
+
+    <com.mappy.weather.common.CheckableLinearLayout
+        android:id="@+id/row_mid_selected"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Space
+            android:layout_width="4dp"
+            android:layout_height="match_parent" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/weatherrow_elements"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="2"
+            tools:listitem="@layout/weather_element" />
+
+        <Space
+            android:layout_width="4dp"
+            android:layout_height="match_parent" />
+
+    </com.mappy.weather.common.CheckableLinearLayout>
+
+    <Space
+        android:layout_width="4dp"
+        android:layout_height="match_parent" />
+
+</LinearLayout>

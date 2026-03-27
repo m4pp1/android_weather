@@ -35,7 +35,7 @@
 
             <include
                 android:id="@+id/weather_cfg_header"
-                layout="@layout/weather_config_row"
+                layout="@layout/weather_config_row_mid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
@@ -52,7 +52,7 @@
             android:padding="@dimen/blob_outer_padding"
             android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical"
-            tools:listitem="@layout/weather_config_row">
+            tools:listitem="@layout/weather_config_row_mid">
 
         </androidx.recyclerview.widget.RecyclerView>
 
