@@ -875,12 +875,6 @@ public class WeatherActivity
             return position;
         }
 
-        public void RefreshColumns(Record.Element[] columns)
-        {
-            mColumns = columns;
-            notifyDataSetChanged();
-        }
-
         @Override
         public int getItemCount()
         {
@@ -924,6 +918,12 @@ public class WeatherActivity
             Row row = mRecords.get(position);
             Record record = row.mRecord;
             holder.Bind(row.mRecord, mColumns);
+        }
+
+        public void RefreshColumns(Record.Element[] columns)
+        {
+            mColumns = columns;
+            notifyDataSetChanged();
         }
 
         final Context mContext;
