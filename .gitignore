@@ -11,6 +11,7 @@ local.properties
 *.log
 
 # Android Studio generated files and folders
+app/release/output-metadata.json
 captures/
 .externalNativeBuild/
 .cxx/
@@ -35,4 +36,5 @@ google-services.json
 *.hprof
 
 # mappy
-*.bat
+push.bat
+#*.bat
