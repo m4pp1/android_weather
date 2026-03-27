@@ -772,33 +772,55 @@ public class WeatherActivity
         int mNumColumns = 1;
     }
 
-    static class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder>
+    static class WeatherRecordAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     {
-        static class ViewHolder extends RecyclerView.ViewHolder
+        static class ViewHolder_All extends RecyclerView.ViewHolder
         {
             LinearLayout mHeaderView;
             LinearLayout mMiddleView;
             LinearLayout mFooterView;
 
-            // headerView
-            TextView mHeaderTextView;
-
-            // middleView
-            CheckableLinearLayout mCheckable;
-
-            RecyclerView          mElementsView;
-            WeatherElementAdapter mElementAdapter;
-            MyLinearLayoutManager mElementLinearLayoutManager;
-
-            public ViewHolder(@NonNull View itemView, Record.Element[] columns)
+            public ViewHolder_All(@NonNull View itemView)
             {
                 super(itemView);
 
                 mHeaderView = itemView.findViewById(R.id.row_top);
                 mMiddleView = itemView.findViewById(R.id.row_mid);
                 mFooterView = itemView.findViewById(R.id.row_bot);
+            }
+        }
+
+        static class ViewHolder_Top extends ViewHolder_All
+        {
+            TextView mHeaderTextView;
+
+            public ViewHolder_Top(@NonNull View itemView)
+            {
+                super(itemView);
 
                 mHeaderTextView = itemView.findViewById(R.id.row_top_text);
+            }
+        }
+
+        static class ViewHolder_Bot extends ViewHolder_All
+        {
+            public ViewHolder_Bot(@NonNull View itemView)
+            {
+                super(itemView);
+            }
+        }
+
+        static class ViewHolder_Mid extends ViewHolder_All
+        {
+            CheckableLinearLayout mCheckable;
+
+            RecyclerView          mElementsView;
+            WeatherElementAdapter mElementAdapter;
+            MyLinearLayoutManager mElementLinearLayoutManager;
+
+            public ViewHolder_Mid(@NonNull View itemView, Record.Element[] columns)
+            {
+                super(itemView);
 
                 mCheckable = itemView.findViewById(R.id.row_mid_selected);
 
@@ -847,26 +869,43 @@ public class WeatherActivity
             return mRecords.size();
         }
 
+        @Override
+        public int getItemViewType(int position)
+        {
+            return mRecords.get(position).mType.ordinal();
+        }
+
         @NonNull
         @Override
-        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
             View view = layoutInflater.inflate(R.layout.weather_config_row, parent, false);
-            ViewHolder viewHolder = new ViewHolder(view, mColumns);
-            return viewHolder;
+
+            if (viewType == Row.Type.Top.ordinal())
+                return new ViewHolder_Top(view);
+            else if (viewType == Row.Type.Mid.ordinal())
+                return new ViewHolder_Mid(view, mColumns);
+            else if (viewType == Row.Type.Bot.ordinal())
+                return new ViewHolder_Top(view);
+            else
+                return null;
         }
 
         @Override
-        public void onBindViewHolder(@NonNull ViewHolder holder, int position)
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder baseHolder, int position)
         {
             Row row = mRecords.get(position);
-            holder.mHeaderView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
-            holder.mMiddleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
-            holder.mFooterView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
+            final int itemType = getItemViewType(position);
 
-            if (row.mType == Row.Type.Mid)
+            ViewHolder_All all = (ViewHolder_All)baseHolder;
+            all.mHeaderView.setVisibility(row.mType == Row.Type.Top ? View.VISIBLE : View.GONE);
+            all.mMiddleView.setVisibility(row.mType == Row.Type.Mid ? View.VISIBLE : View.GONE);
+            all.mFooterView.setVisibility(row.mType == Row.Type.Bot ? View.VISIBLE : View.GONE);
+
+            if (itemType == Row.Type.Mid.ordinal())
             {
+                ViewHolder_Mid holder = (ViewHolder_Mid)baseHolder;
                 Record record = row.mRecord;
 
                 holder.mElementAdapter.SetColumns(mColumns);
@@ -881,9 +920,10 @@ public class WeatherActivity
                 boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
                 holder.mCheckable.setChecked(now);
             }
-            else if (row.mType == Row.Type.Top)
+            else if (itemType == Row.Type.Top.ordinal())
             {
-                Record record = mRecords.get(position + 1).mRecord;
+                ViewHolder_Top holder = (ViewHolder_Top)baseHolder;
+                Record record = mRecords.get(position + 1).mRecord; // our row doesn't have a record, so read the next one
 
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
                 holder.mHeaderTextView.setText(shortDateFormat.format(record.mDate));
