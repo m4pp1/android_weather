@@ -226,7 +226,7 @@ public class WeatherActivity
                     {
                         Row top = new Row();
                         top.mType = Row.Type.Top;
-                        top.mRecord = null;
+                        top.mRecord = record;
                         mRecords.add(top);
                     }
 
@@ -771,9 +771,21 @@ public class WeatherActivity
         int mNumColumns = 1;
     }
 
-    static class WeatherRecordAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
+    static class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.ViewHolder_Base>
     {
-        static class ViewHolder_Top extends RecyclerView.ViewHolder
+        static class ViewHolder_Base extends RecyclerView.ViewHolder
+        {
+            public ViewHolder_Base(@NonNull View itemView)
+            {
+                super(itemView);
+            }
+
+            public void Bind(Record record, Record.Element[] columns)
+            {
+            }
+        }
+
+        static class ViewHolder_Top extends ViewHolder_Base
         {
             TextView mHeaderTextView;
 
@@ -783,17 +795,16 @@ public class WeatherActivity
 
                 mHeaderTextView = itemView.findViewById(R.id.row_top_text);
             }
-        }
 
-        static class ViewHolder_Bot extends RecyclerView.ViewHolder
-        {
-            public ViewHolder_Bot(@NonNull View itemView)
+            @Override
+            public void Bind(Record record, Record.Element[] columns)
             {
-                super(itemView);
+                SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
+                mHeaderTextView.setText(shortDateFormat.format(record.mDate));
             }
         }
 
-        static class ViewHolder_Mid extends RecyclerView.ViewHolder
+        static class ViewHolder_Mid extends ViewHolder_Base
         {
             CheckableLinearLayout mCheckable;
 
@@ -816,6 +827,30 @@ public class WeatherActivity
 
                 mElementAdapter = new WeatherElementAdapter(columns);
                 mElementsView.setAdapter(mElementAdapter);
+            }
+
+            @Override
+            public void Bind(Record record, Record.Element[] columns)
+            {
+                mElementAdapter.SetColumns(columns);
+                mElementLinearLayoutManager.SetNumColumns(columns.length);
+
+                // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
+                mElementAdapter.SetRecord(record);
+                mElementAdapter.notifyDataSetChanged();
+
+                // row highlight
+                Date date = GetAlignedDate();
+                boolean now = (record != null) && record.mDate.equals(date);
+                mCheckable.setChecked(now);
+            }
+        }
+
+        static class ViewHolder_Bot extends ViewHolder_Base
+        {
+            public ViewHolder_Bot(@NonNull View itemView)
+            {
+                super(itemView);
             }
         }
 
@@ -860,7 +895,7 @@ public class WeatherActivity
 
         @NonNull
         @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
+        public ViewHolder_Base onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
 
@@ -884,36 +919,11 @@ public class WeatherActivity
         }
 
         @Override
-        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder baseHolder, int position)
+        public void onBindViewHolder(@NonNull ViewHolder_Base holder, int position)
         {
             Row row = mRecords.get(position);
-            final int itemType = getItemViewType(position);
-
-            if (itemType == Row.Type.Mid.ordinal())
-            {
-                ViewHolder_Mid holder = (ViewHolder_Mid)baseHolder;
-                Record record = row.mRecord;
-
-                holder.mElementAdapter.SetColumns(mColumns);
-                holder.mElementLinearLayoutManager.SetNumColumns(mColumns.length);
-
-                // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
-                holder.mElementAdapter.SetRecord(record);
-                holder.mElementAdapter.notifyDataSetChanged();
-
-                // row highlight
-                Date date = GetAlignedDate();
-                boolean now = (row.mRecord != null) && row.mRecord.mDate.equals(date);
-                holder.mCheckable.setChecked(now);
-            }
-            else if (itemType == Row.Type.Top.ordinal())
-            {
-                ViewHolder_Top holder = (ViewHolder_Top)baseHolder;
-                Record record = mRecords.get(position + 1).mRecord; // our row doesn't have a record, so read the next one
-
-                SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
-                holder.mHeaderTextView.setText(shortDateFormat.format(record.mDate));
-            }
+            Record record = row.mRecord;
+            holder.Bind(row.mRecord, mColumns);
         }
 
         final Context mContext;
