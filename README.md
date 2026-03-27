@@ -6,6 +6,7 @@ status
 
 * really just made for my own use as a hobby project
 * code is messy. support not guaranteed
+* i haven't decided on a licensing model, so uh.. be cool (mail me)
 
 
 
@@ -52,6 +53,4 @@ implementation notes
 * cute thing about these alarms is they aren't called when your device is asleep. this can be a mixed blessing when you have an erratic data service
 * needsCacheUpdate() will also decide whether we need to download new data from our weather server (see Query.java)
 * i had a tonne of problems geting the alarms to work, hence loglib
-
-
 
