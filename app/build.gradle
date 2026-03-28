@@ -5,7 +5,28 @@ repositories { // thanks https://docs.gradle.org/current/samples/sample_building
     mavenCentral()
 }
 
+// tangentially, to recover passwords cached in android studio: https://stackoverflow.com/a/70313152
+
+// https://developer.android.com/studio/publish/app-signing#secure-shared-keystore
+// - (i've stripped their comments)
+// - move key details out of build.gradle and into keystore.properties
+//   which we'll .gitignore (remember to use \\ style pathing on windows)
+// - we then reference the fetched data in signingConfigs below
+//   rather than having to inline it directly
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+
 android {
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file(keystoreProperties['storeFile'])
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+
     // https://apilevels.com/
     def min_sdk_version = 23; // won't install on devices below this (my lowest requirement is my tablet on 28)
     def compile_build_sdk_version = 31; // available apis. for good api callstacks, virtual device api level should match this
@@ -25,6 +46,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
     sourceSets { main { java.srcDirs = ['src/main/java', 'src/main/java/common'] } }
