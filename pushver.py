@@ -8,7 +8,7 @@ with open('nextver.txt', 'r') as file:
     file_content = file.read()
 #print(file_content)
 
-run("git pull github master")
+run("git pull github main")
 run("git tag " + file_content)
 run("git push github")
 run("git push github --tags")
