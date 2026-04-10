@@ -5,28 +5,46 @@ repositories { // thanks https://docs.gradle.org/current/samples/sample_building
     mavenCentral()
 }
 
-// tangentially, to recover passwords cached in android studio: https://stackoverflow.com/a/70313152
+// dynamically build signing flavors, based on https://stackoverflow.com/a/36294908
+// note that i've gone in the slightly weird direction of making signed and unsigned Flavors
+// so i can consistently develop in either signed or unsigned and just switch build Config,
+// rather than just having the Release versions signed. otherwise you get an error on install
+// about a signing key mismatch when switching configs and have to uninstall
+class SignedFlavor {
+    public String flavorName
+    public String keyAlias, keyPassword, storeFile, storePassword
+}
+def ArrayList<SignedFlavor> signedFlavors = new ArrayList<>();
 
-// https://developer.android.com/studio/publish/app-signing#secure-shared-keystore
-// - (i've stripped their comments)
-// - move key details out of build.gradle and into keystore.properties
-//   which we'll .gitignore (remember to use \\ style pathing on windows)
-// - we then reference the fetched data in signingConfigs below
-//   rather than having to inline it directly
+// if keystore exists, create signed flavor
+// you can confirm signing is behaving as expected with
+// - gradlew signingReport
+// - "C:\Program Files\Android\Android Studio\jre\bin\keytool.exe" --printcert -jarfile PATHED_APK_FILE
 def keystorePropertiesFile = rootProject.file("keystore.properties")
-def keystoreProperties = new Properties()
-keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+try (FileInputStream stream = new FileInputStream(keystorePropertiesFile)) // using 'try' ensures stream is .close()d
+{
+    def keystoreProperties = new Properties()
+    keystoreProperties.load(stream)
+
+    // https://developer.android.com/studio/publish/app-signing#secure-shared-keystore
+    // - (i've stripped their comments)
+    // - move key details out of build.gradle and into keystore.properties
+    //   which we'll .gitignore (remember to use \\ style pathing on windows)
+    // - we then reference the fetched data in signingConfigs below
+    //   rather than having to inline it directly
+    // tangentially, to recover passwords cached in android studio: https://stackoverflow.com/a/70313152
+    SignedFlavor flavor = new SignedFlavor();
+    flavor.flavorName = "signed"
+    flavor.keyAlias = keystoreProperties['keyAlias'];
+    flavor.keyPassword = keystoreProperties['keyPassword'];
+    flavor.storeFile = keystoreProperties['storeFile'];
+    flavor.storePassword = keystoreProperties['storePassword'];
+    signedFlavors.add(flavor)
+} catch (Exception e) {
+    System.out.println( keystorePropertiesFile.name + " open failed, will not generate 'signed' build flavors: " + e.getCause());
+}
 
 android {
-    signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile file(keystoreProperties['storeFile'])
-            storePassword keystoreProperties['storePassword']
-        }
-    }
-
     // https://apilevels.com/
     def min_sdk_version = 23; // won't install on devices below this (my lowest requirement is my tablet on 28)
     def compile_build_sdk_version = 31; // available apis. for good api callstacks, virtual device api level should match this
@@ -38,20 +56,53 @@ android {
         minSdkVersion min_sdk_version
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion compile_build_sdk_version
+
         versionCode 1
         versionName "1.0"
+
+        setProperty("archivesBaseName", applicationId)
+
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
+
     buildTypes {
         debug {
-            signingConfig signingConfigs.release
+            // must specify this or flavors won't let you set one
+            signingConfig null
         }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
         }
     }
+
+    // https://developer.android.com/build/build-variants
+    flavorDimensions "signing"
+    productFlavors {
+        // default unsigned flavor
+        unsigned {
+            dimension "signing"
+        }
+
+        // add signing flavours
+        // this is probably quite clumsy, my gradle-fu is weak
+        // you have to be explicit about key/values, gradle won't just let you embed blocks of text
+        signedFlavors.forEach { SignedFlavor f ->
+            "$f.flavorName" {
+                dimension "signing"
+                signingConfigs {
+                    both {
+                        keyAlias "$f.keyAlias"
+                        keyPassword "$f.keyPassword"
+                        storeFile file("$f.storeFile")
+                        storePassword "$f.storePassword"
+                    }
+                }
+                signingConfig signingConfigs.both
+            }
+        }
+    }
+
     sourceSets { main { java.srcDirs = ['src/main/java', 'src/main/java/common'] } }
     namespace 'com.mappy.weather'
 }

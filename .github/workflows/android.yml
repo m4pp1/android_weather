@@ -64,7 +64,7 @@ jobs:
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      run: ./gradlew assembleRelease # previous param: build
+      run: ./gradlew assembleSignedRelease # previous param: build
 
     # https://medium.com/@anangpambudi101/build-apk-automatically-with-github-action-49373c25d9d0
     # log & publish whatever we built
