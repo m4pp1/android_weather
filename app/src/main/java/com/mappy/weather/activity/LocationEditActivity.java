@@ -95,8 +95,8 @@ public class LocationEditActivity
         Button findButton = findViewById(R.id.loc_find_button);
         findButton.setOnClickListener(v -> { OnFindClicked(); });
 
-        Button pasteButton = findViewById(R.id.loc_paste_button);
-        pasteButton.setOnClickListener(v-> { OnPasteClicked(); });
+        Button pasteButton = findViewById(R.id.loc_search_button);
+        pasteButton.setOnClickListener(v-> { OnSearchClicked(); });
 
         Button showButton = findViewById(R.id.loc_show_button);
         showButton.setOnClickListener(v-> { OnShowClicked(); });
@@ -298,27 +298,14 @@ public class LocationEditActivity
     }
 
     //
-    // paste pluscode
+    // search
     //
 
-    private void OnPasteClicked()
+    private void OnSearchClicked()
     {
         try
         {
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            ClipData clipData = clipboard.getPrimaryClip();
-            String plusCode = "";
-
-            // if clipboard data available, paste
-            // if not, we'd like to open the ui regardless
-            if (clipData != null)
-            {
-                ClipData.Item item = clipData.getItemAt(0);
-                plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
-                plusCode = plusCode.replaceAll("\n", ""); // remove trailing \n
-            }
-
-            mDialog = new PlusCodeDialogClass(this, plusCode);
+            mDialog = new SearchDialogClass(this);
             mDialog.setOnDismissListener(this);
             mDialog.show();
         }
@@ -330,7 +317,7 @@ public class LocationEditActivity
 
     // unless we keep a pointer to the dialog,
     // changing theme with the dialog open reports it as leaked
-    PlusCodeDialogClass mDialog;
+    SearchDialogClass mDialog;
 
     @Override
     protected void onDestroy()
@@ -353,13 +340,15 @@ public class LocationEditActivity
         mDialog = null;
     }
 
-    static class PlusCodeDialogClass extends Dialog implements View.OnClickListener
+    // ultimately it maybe be clearer to the user
+    // if split the results out onto a separate popup
+    // and they can 'back' to search if necessary
+    static class SearchDialogClass extends Dialog implements View.OnClickListener
     {
-        public PlusCodeDialogClass(LocationEditActivity activity, String initialPlusCode)
+        public SearchDialogClass(LocationEditActivity activity)
         {
             super(activity);
             mActivity = activity;
-            mInitialPlusCode = initialPlusCode;
         }
 
         @Override
@@ -367,10 +356,10 @@ public class LocationEditActivity
         {
             super.onCreate(savedInstancedState);
             requestWindowFeature(Window.FEATURE_NO_TITLE);
-            setContentView(R.layout.weather_pluscode_resolve);
+            setContentView(R.layout.weather_location_search_popup);
 
             Toolbar toolbar = findViewById(R.id.weather_toolbar);
-            toolbar.setTitle(R.string.plus_lookup_heading);
+            toolbar.setTitle(R.string.search_lookup_heading);
 
             // google maps plus codes don't include a country in certain circumstances i can't determine
             // - doesn't seem to relate to where emulator device thinks you are (eg. adb emu geo fix X Y)
@@ -395,16 +384,17 @@ public class LocationEditActivity
             Locale currentLocale = Locale.getDefault();
             mCountryCode = currentLocale.getCountry();
 
-            mNameEdit = findViewById(R.id.plus_edit);
-            mNameEdit.setText(mInitialPlusCode);
+            mNameEdit = findViewById(R.id.search_edit);
 
-            mAddCountryButton = findViewById(R.id.plus_add_country);
+            mPasteButton = findViewById(R.id.search_paste);
+            mPasteButton.setOnClickListener(this);
+            mAddCountryButton = findViewById(R.id.search_add_country);
             mAddCountryButton.setText(mAddCountryButton.getText() + mCountryCode);
             mAddCountryButton.setOnClickListener(this);
-            mResolveButton = findViewById(R.id.plus_resolve);
+            mResolveButton = findViewById(R.id.search_resolve);
             mResolveButton.setOnClickListener(this);
 
-            mResultsListView = findViewById(R.id.plus_results);
+            mResultsListView = findViewById(R.id.search_results);
             mListViewAdapter = new Adapter(
                     mActivity,
                     R.layout.weather_location_manage_row,
@@ -425,9 +415,9 @@ public class LocationEditActivity
                     });
             mResultsListView.setAdapter(mListViewAdapter);
 
-            mOkButton = findViewById(R.id.plus_ok);
+            mOkButton = findViewById(R.id.search_ok);
             mOkButton.setOnClickListener(this);
-            mCancelButton = findViewById(R.id.plus_cancel);
+            mCancelButton = findViewById(R.id.search_cancel);
             mCancelButton.setOnClickListener(this);
 
             updateOkEnabled();
@@ -436,20 +426,36 @@ public class LocationEditActivity
         @Override
         public void onClick(View v)
         {
-            if (v == mAddCountryButton)
+            if (v == mPasteButton)
+            {
+                ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(CLIPBOARD_SERVICE);
+                ClipData clipData = clipboard.getPrimaryClip();
+
+                // if clipboard data available, paste
+                // if not, we'd like to open the ui regardless
+                if (clipData != null)
+                {
+                    ClipData.Item item = clipData.getItemAt(0);
+                    String text = item.getText().toString();
+                    text = text.replaceAll("\n", ""); // remove trailing \n
+
+                    mNameEdit.setText(text);
+                }
+            }
+            else if (v == mAddCountryButton)
             {
                 mNameEdit.setText(mNameEdit.getText() + ", " + mCountryCode);
             }
             else if (v == mResolveButton)
             {
-                String plusCode = mNameEdit.getText().toString();
+                String text = mNameEdit.getText().toString();
 
                 new Thread(new Runnable() {
                     @Override
                     public void run()
                     {
                         // on a child thread...
-                        createResults(plusCode);
+                        createResults(text);
 
                         mActivity.runOnUiThread(new Runnable()
                             {
@@ -469,7 +475,7 @@ public class LocationEditActivity
                 assert(isValidSelection());
 
                 Result result = mResults.get(index);
-                mActivity.PlusCodeResolved(result.mName, result.mLat, result.mLon);
+                mActivity.SearchResolved(result.mName, result.mLat, result.mLon);
                 dismiss();
             }
             else if (v == mCancelButton)
@@ -489,7 +495,7 @@ public class LocationEditActivity
             mOkButton.setEnabled(isValidSelection());
         }
 
-        void createResults(String plusCode)
+        void createResults(String searchText)
         {
             mResults.clear();
 
@@ -508,9 +514,10 @@ public class LocationEditActivity
                 //   - acquired from: https://www.geoapify.com/tools/geocoding-online/
                 //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
                 //   - signup link is further down the page
+                // - addendum: this is actually pretty good at searching for things which aren't plus codes
                 String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
-                String urlEncodedPlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
-                String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodedPlusCode + "&format=json&apiKey=" + apiKey;
+                String urlEncodedSearchText = URLEncoder.encode(searchText, StandardCharsets.UTF_8.toString());
+                String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodedSearchText + "&format=json&apiKey=" + apiKey;
                 String jsonString = Download.Download(url, null); // note: we don't get a failure reason
 
                 String error = null;
@@ -535,11 +542,11 @@ public class LocationEditActivity
                 }
 
                 if (error != null)
-                    FLogger.Log(TAG, error + " createResults(" + plusCode + ") failed");
+                    FLogger.Log(TAG, error + " createResults(" + searchText + ") failed");
             }
             catch(UnsupportedEncodingException | JSONException error)
             {
-                FLogger.Log(TAG, error + " createResults(" + plusCode + ") failed");
+                FLogger.Log(TAG, error + " createResults(" + searchText + ") failed");
             }
         }
 
@@ -623,12 +630,11 @@ public class LocationEditActivity
         }
 
         final LocationEditActivity mActivity;
-        final String mInitialPlusCode;
         final ArrayList<Result> mResults = new ArrayList<>();//ArrayList<String> mResults = new ArrayList<>();
 
         Adapter mListViewAdapter;
         TextView mNameEdit;
-        Button mAddCountryButton, mResolveButton;
+        Button mPasteButton, mAddCountryButton, mResolveButton;
         ListView mResultsListView;
         Button mOkButton, mCancelButton;
 
@@ -636,7 +642,7 @@ public class LocationEditActivity
         int mResultSelection = -1;
     }
 
-    private void PlusCodeResolved(String name, String lat, String lon)
+    private void SearchResolved(String name, String lat, String lon)
     {
         mNameEdit.setText(name);
         mLatEdit.setText(lat);

@@ -102,10 +102,10 @@
                     android:text="@string/loc_find_button" />
 
                 <Button
-                    android:id="@+id/loc_paste_button"
+                    android:id="@+id/loc_search_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/loc_paste_button" />
+                    android:text="@string/loc_search_button" />
 
                 <Button
                     android:id="@+id/loc_show_button"

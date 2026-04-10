@@ -55,7 +55,7 @@
     <string name="loc_lat_label">Latitude</string>
     <string name="loc_lon_label">Longitude</string>
     <string name="loc_find_button">Current</string>
-    <string name="loc_paste_button">PlusCode</string>
+    <string name="loc_search_button">Search</string>
     <string name="loc_show_button">Show</string>
     <string name="loc_save_button">Save</string>
     <string name="loc_delete_button">Delete location</string>
@@ -64,11 +64,14 @@
     <string name="loc_error_search_returned_no_results">Search returned no results</string>
     <string name="loc_error_delete_failed">Failed to find this location</string>
 
-    <!-- pluscode overlay -->
-    <string name="plus_lookup_heading">Plus code</string>
-    <string name="plus_add_country_prefix_button">Add: </string>
-    <string name="plus_lookup_button">Resolve</string>
-    <string name="plus_results_heading">Results</string>
+    <!-- search overlay -->
+    <string name="search_lookup_heading">Search by name</string>
+    <string name="search_search_heading">Input</string>
+    <string name="search_text_hint">Location name or Plus Code</string>
+    <string name="search_paste_button">Paste</string>
+    <string name="search_add_country_prefix_button">Add: </string>
+    <string name="search_lookup_button">Search</string>
+    <string name="search_results_heading">Output</string>
 
     <!-- preferences -->
     <string name="prefs_header">Global preferences</string>
