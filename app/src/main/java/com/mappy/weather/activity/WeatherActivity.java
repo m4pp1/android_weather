@@ -6,6 +6,7 @@ package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -272,6 +273,21 @@ public class WeatherActivity
         // location selection, via drawer
         mLocations = LocationData.GetMutableLocations(this);
         NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
+
+        {
+            View header = navigationView.getHeaderView(0);
+            TextView version = header.findViewById(R.id.nav_version);
+
+            try
+            {
+                PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                version.setText("v" + packageInfo.versionName);
+            }
+            catch (Exception ignored)
+            {
+            }
+        }
+
         Menu menu = navigationView.getMenu();
 
         MenuItem subMenuItem = menu.findItem(R.id.action_nav_locations_submenu);
