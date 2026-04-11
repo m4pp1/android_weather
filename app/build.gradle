@@ -68,7 +68,7 @@ System.out.println( "Version Name=" + appVersionString + " Code=" + appVersionCo
 
 android {
     // https://apilevels.com/
-    def min_sdk_version = 23; // won't install on devices below this (my lowest requirement is my tablet on 28)
+    def min_sdk_version = 26; // won't install on devices below this (my lowest requirement is my tablet on 28)
     def compile_build_sdk_version = 31; // available apis. for good api callstacks, virtual device api level should match this
 
     compileSdkVersion compile_build_sdk_version
