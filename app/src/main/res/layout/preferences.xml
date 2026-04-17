@@ -63,9 +63,30 @@
                     android:inputType="numberDecimal" />
             </TableRow>
 
-        </TableLayout>
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-        <Button
+            <TextView
+                android:id="@+id/label_widget_display_hours"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:paddingRight="@dimen/label_vs_edit_padding"
+                android:text="@string/prefs_widget_display_hours_label" />
+
+            <EditText
+                android:id="@+id/edit_widget_display_hours"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ems="10"
+                android:inputType="numberDecimal" />
+        </TableRow>
+
+    </TableLayout>
+
+    <Button
             android:id="@+id/action_prefs_save"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

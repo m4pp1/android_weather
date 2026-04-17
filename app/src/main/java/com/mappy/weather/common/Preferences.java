@@ -95,4 +95,7 @@ public class Preferences
         editor.putString(Preferences.KEY_COLUMNS, value);
         editor.apply();
     }
+
+    public final static String KEY_NUM_HOURS_ON_WIDGET = "numHoursOnWidget";
+    public final static int DefaultNumHoursOnWidget = 8;
 }

@@ -16,6 +16,7 @@ import androidx.work.WorkInfo;
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
 import com.mappy.weather.activity.WeatherActivity;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Record;
 import com.mappy.weather.util.icons.WeatherIcons;
@@ -32,132 +33,119 @@ public class WeatherWidget
 
     public static final int Layout = R.layout.widget_hours;
 
-    static class Leecher
+    static void PopulateWidget(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
     {
-        Context mContext;
-        AppWidgetManager mAppWidgetManager;
-        int mID;
-        Cache mCache;
+        FLogger.Log(TAG, "PopulateWidget");
 
-        RemoteViews mMainView;
-        static int MaxHours = 8;
-        RemoteViews[] mHourViews = new RemoteViews[MaxHours];
+        int MaxHours = Preferences.GetInt(context, Preferences.KEY_NUM_HOURS_ON_WIDGET, Preferences.DefaultNumHoursOnWidget);
+        RemoteViews[] hourViews = new RemoteViews[MaxHours];
 
-        public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
+        String packageName = context.getPackageName();
+        RemoteViews mainView;
+        mainView = new RemoteViews(packageName, R.layout.widget);
+        mainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+
+        int parentId = R.id.widget_layout;
+        for(int i = 0; i < MaxHours; ++i)
         {
-            FLogger.Log(TAG, "Leecher ctor");
-
-            mContext = context;
-            mAppWidgetManager = appWidgetManager;
-            mID = id;
-            mCache = cache;
-
-            String packageName = context.getPackageName();
-            mMainView = new RemoteViews(packageName, R.layout.widget);
-            mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
-
-            int parentId = R.id.widget_layout;
-            for(int i = 0; i < MaxHours; ++i)
-            {
-                RemoteViews hourView = new RemoteViews(packageName, R.layout.widget_hour);
-                mMainView.addView(parentId, hourView);
-                mHourViews[i] = hourView;
-            }
-
-            // SetClickIntent()
-            Intent intent = new Intent(context, WeatherActivity.class);
-            intent.putExtra(WeatherActivity.EXTRA_WIDGET_ID, id);
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
-
-            // apparently extreme evil
-            StrictMode.ThreadPolicy policy = new StrictMode
-                    .ThreadPolicy.Builder().permitAll().build();
-            StrictMode.setThreadPolicy(policy);
-
-            // synchronously last good data
-            Record[] records = mCache.GetCachedRecords();
-            FLogger.Log(TAG, "Got forecast");
-
-            // fetch icons
-            HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
-            FLogger.Log(TAG, "Got icons");
-
-            // update ui
-            Calendar calendarNow = Calendar.getInstance();
-            calendarNow.set(Calendar.MINUTE, 0);
-            calendarNow.set(Calendar.SECOND, 0);
-            calendarNow.set(Calendar.MILLISECOND, 0);
-
-            boolean gotData = (records != null && conditions != null);
-            if (!gotData)
-            {
-                FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
-            }
-
-            SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
-            for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
-            {
-                RemoteViews view = mHourViews[hourIndex];
-
-                Date dateNow = new Date();
-                dateNow.setTime(calendarNow.getTimeInMillis());
-                String shortTime = shortDateFormat.format(dateNow);
-                view.setTextViewText(R.id.rep_time, shortTime);
-
-                Record record = gotData ? GetRecordForDate(dateNow, records) : null;
-                int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
-                if (record != null)
-                {
-                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
-                    view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
-
-                    boolean day = record.mIsDay;
-
-                    WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
-                    WeatherIcons.Condition condition = conditions.get(key);
-                    if (condition != null)
-                        icon = condition.mResource;
-                }
-                else
-                {
-                    view.setTextViewText(R.id.rep_rain, "0%");
-                    view.setTextViewText(R.id.rep_temp, "0C");
-                }
-
-                view.setImageViewResource(R.id.rep_icon_svg, icon);
-
-                calendarNow.add(Calendar.HOUR_OF_DAY, 1);
-            }
-
-            FLogger.Log(TAG, "Trigger Android update");
-            mAppWidgetManager.updateAppWidget(mID, mMainView);
-
-            /*
-             * disabling: this is causing endless loops when
-             * - time/date is wrong
-             * - no data connection
-             * the Cache ctor already causes a refresh when there is no timer set
-             * so i'm going to see how reliable that alone is.
-             * it's possible there are still cases we need to catch,
-             * if so, we need to find a less aggressive approach
-             *
-            // when all work is done, check if we need to force a refresh
-            // (which will call us again when its done)
-            if (cache.NeedsForecast())
-                cache.RefreshWorker();
-             */
+            RemoteViews hourView = new RemoteViews(packageName, R.layout.widget_hour);
+            mainView.addView(parentId, hourView);
+            hourViews[i] = hourView;
         }
 
-        Record GetRecordForDate(Date date, Record[] records)
-        {
-            for(Record record : records)
-                if (record.mDate.equals(date))
-                    return record;
+        // SetClickIntent()
+        Intent intent = new Intent(context, WeatherActivity.class);
+        intent.putExtra(WeatherActivity.EXTRA_WIDGET_ID, id);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        mainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
 
-            return null;
+        // apparently extreme evil
+        StrictMode.ThreadPolicy policy = new StrictMode
+                .ThreadPolicy.Builder().permitAll().build();
+        StrictMode.setThreadPolicy(policy);
+
+        // synchronously last good data
+        Record[] records = cache.GetCachedRecords();
+        FLogger.Log(TAG, "Got forecast");
+
+        // fetch icons
+        HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
+        FLogger.Log(TAG, "Got icons");
+
+        // update ui
+        Calendar calendarNow = Calendar.getInstance();
+        calendarNow.set(Calendar.MINUTE, 0);
+        calendarNow.set(Calendar.SECOND, 0);
+        calendarNow.set(Calendar.MILLISECOND, 0);
+
+        boolean gotData = (records != null && conditions != null);
+        if (!gotData)
+        {
+            FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
         }
-    };
+
+        SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+        for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
+        {
+            RemoteViews view = hourViews[hourIndex];
+
+            Date dateNow = new Date();
+            dateNow.setTime(calendarNow.getTimeInMillis());
+            String shortTime = shortDateFormat.format(dateNow);
+            view.setTextViewText(R.id.rep_time, shortTime);
+
+            Record record = gotData ? GetRecordForDate(dateNow, records) : null;
+            int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
+            if (record != null)
+            {
+                view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
+                view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
+
+                boolean day = record.mIsDay;
+
+                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
+                WeatherIcons.Condition condition = conditions.get(key);
+                if (condition != null)
+                    icon = condition.mResource;
+            }
+            else
+            {
+                view.setTextViewText(R.id.rep_rain, "0%");
+                view.setTextViewText(R.id.rep_temp, "0C");
+            }
+
+            view.setImageViewResource(R.id.rep_icon_svg, icon);
+
+            calendarNow.add(Calendar.HOUR_OF_DAY, 1);
+        }
+
+        FLogger.Log(TAG, "Trigger Android update");
+        appWidgetManager.updateAppWidget(id, mainView);
+
+        /*
+         * disabling: this is causing endless loops when
+         * - time/date is wrong
+         * - no data connection
+         * the Cache ctor already causes a refresh when there is no timer set
+         * so i'm going to see how reliable that alone is.
+         * it's possible there are still cases we need to catch,
+         * if so, we need to find a less aggressive approach
+         *
+        // when all work is done, check if we need to force a refresh
+        // (which will call us again when its done)
+        if (cache.NeedsForecast())
+            cache.RefreshWorker();
+         */
+    }
+
+    static Record GetRecordForDate(Date date, Record[] records)
+    {
+        for(Record record : records)
+            if (record.mDate.equals(date))
+                return record;
+
+        return null;
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
@@ -208,7 +196,7 @@ public class WeatherWidget
         cache.Register(mHandler);
 
         // start the widget update process
-        new Leecher(context, appWidgetManager, appWidgetId, cache);
+        PopulateWidget(context, appWidgetManager, appWidgetId, cache);
     }
 
     @Override

@@ -56,8 +56,12 @@ public class PreferencesActivity extends AppCompatActivity
         mNumDaysEdit.setText(String.valueOf(numDays));
 
         mFetchFrequencyEdit = findViewById(R.id.weather_cfg_frequency);
-        int numHours = Preferences.GetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
-        mFetchFrequencyEdit.setText(String.valueOf(numHours));
+        int fetchFreqHours = Preferences.GetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+        mFetchFrequencyEdit.setText(String.valueOf(fetchFreqHours));
+
+        mNumHoursOnWidgetEdit = findViewById(R.id.edit_widget_display_hours);
+        int numHoursOnWidget = Preferences.GetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, Preferences.DefaultNumHoursOnWidget);
+        mNumHoursOnWidgetEdit.setText(String.valueOf(numHoursOnWidget));
     }
 
     @Override
@@ -94,7 +98,22 @@ public class PreferencesActivity extends AppCompatActivity
             }
             catch (NumberFormatException e)
             {
-                Toast.makeText(this, "Failed parsing numHours integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Failed parsing fetchFrequencyHours integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+
+        //
+        int numHoursOnWidget;
+        {
+            String text = mNumHoursOnWidgetEdit.getText().toString();
+            try
+            {
+                numHoursOnWidget = Integer.parseInt(text);
+            }
+            catch (NumberFormatException e)
+            {
+                Toast.makeText(this, "Failed parsing numHoursOnWidget integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
                 return false;
             }
         }
@@ -102,6 +121,7 @@ public class PreferencesActivity extends AppCompatActivity
         // config write
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
         Preferences.SetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, fetchFrequencyHours);
+        Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
 
         return true;
     }
@@ -116,4 +136,5 @@ public class PreferencesActivity extends AppCompatActivity
     private Cache mCache;
     private EditText mNumDaysEdit;
     private EditText mFetchFrequencyEdit;
+    private EditText mNumHoursOnWidgetEdit;
 }
