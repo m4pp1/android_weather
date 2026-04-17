@@ -71,52 +71,34 @@ public class PreferencesActivity extends AppCompatActivity
         return true;
     }
 
+    int GetEditValue(EditText edit, String name)
+    {
+        String text = edit.getText().toString();
+        try
+        {
+            return Integer.parseInt(text);
+        }
+        catch (NumberFormatException e)
+        {
+            Toast.makeText(this, "Failed parsing " + name + " integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
+            return -1;
+        }
+    }
+
     boolean TrySave()
     {
         // read to locals
-        int numDays;
-        {
-            String text = mNumDaysEdit.getText().toString();
-            try
-            {
-                numDays = Integer.parseInt(text);
-            }
-            catch (NumberFormatException e)
-            {
-                Toast.makeText(this, "Failed parsing numDays integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
+        int numDays = GetEditValue(mNumDaysEdit, "numDays");
+        if (numDays < 0)
+            return false;
 
-        //
-        int fetchFrequencyHours;
-        {
-            String text = mFetchFrequencyEdit.getText().toString();
-            try
-            {
-                fetchFrequencyHours = Integer.parseInt(text);
-            }
-            catch (NumberFormatException e)
-            {
-                Toast.makeText(this, "Failed parsing fetchFrequencyHours integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
+        int fetchFrequencyHours = GetEditValue(mFetchFrequencyEdit, "fetchFrequencyHours");
+        if (fetchFrequencyHours < 0)
+            return false;
 
-        //
-        int numHoursOnWidget;
-        {
-            String text = mNumHoursOnWidgetEdit.getText().toString();
-            try
-            {
-                numHoursOnWidget = Integer.parseInt(text);
-            }
-            catch (NumberFormatException e)
-            {
-                Toast.makeText(this, "Failed parsing numHoursOnWidget integer \"" + text + "\"", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
+        int numHoursOnWidget = GetEditValue(mNumHoursOnWidgetEdit, "numHoursOnWidget");
+        if (numHoursOnWidget < 0)
+            return false;
 
         // config write
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
