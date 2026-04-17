@@ -72,15 +72,14 @@ public class WeatherActivity
         super.onCreate(savedInstanceState);
         mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
 
-        setContentView(R.layout.weather_config);
+        setContentView(R.layout.weather_activity);
 
         Toolbar toolbar = findViewById(R.id.weather_toolbar);
-        toolbar.setTitle(R.string.weather_cfg_heading);
         setSupportActionBar(toolbar);
 
         mDrawer = findViewById(R.id.weather_cfg_drawer);
 
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_cfg_appdrawer_open, R.string.weather_cfg_appdrawer_close);
+        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_act_appdrawer_open, R.string.weather_act_appdrawer_close);
         mDrawer.addDrawerListener(toggle);
         toggle.syncState();
     }
@@ -306,7 +305,7 @@ public class WeatherActivity
             }
 
             {
-                MenuItem item = subMenu.add(0, MENU_ID_MANAGE_LOCATIONS, Menu.NONE, R.string.weather_cfg_appdrawer_manage_locations);
+                MenuItem item = subMenu.add(0, MENU_ID_MANAGE_LOCATIONS, Menu.NONE, R.string.weather_act_appdrawer_manage_locations);
                 item.setIcon(android.R.drawable.ic_menu_edit);
             }
         }
@@ -489,7 +488,7 @@ public class WeatherActivity
             Date date = new Date();
             date.setTime(alarmTime.getTimeInMillis());
 
-            text = format.format(date) + " " + this.getString(R.string.weather_approx_suffix);
+            text = format.format(date) + " " + this.getString(R.string.weather_act_approx_suffix);
         }
         textView.setText(text);
     }
@@ -913,17 +912,17 @@ public class WeatherActivity
 
             if (viewType == Row.Type.Top.ordinal())
             {
-                View view = layoutInflater.inflate(R.layout.weather_config_row_top, parent, false);
+                View view = layoutInflater.inflate(R.layout.weather_activity_row_top, parent, false);
                 return new ViewHolder_Top(view);
             }
             else if (viewType == Row.Type.Mid.ordinal())
             {
-                View view = layoutInflater.inflate(R.layout.weather_config_row_mid, parent, false);
+                View view = layoutInflater.inflate(R.layout.weather_activity_row_mid, parent, false);
                 return new ViewHolder_Mid(view, mColumns);
             }
             else if (viewType == Row.Type.Bot.ordinal())
             {
-                View view = layoutInflater.inflate(R.layout.weather_config_row_bot, parent, false);
+                View view = layoutInflater.inflate(R.layout.weather_activity_row_bot, parent, false);
                 return new ViewHolder_Bot(view);
             }
             else

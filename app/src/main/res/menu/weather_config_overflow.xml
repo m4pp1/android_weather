@@ -6,11 +6,11 @@
     <item
         android:id="@+id/action_refresh"
         android:icon="@android:drawable/ic_menu_rotate"
-        android:title="@string/weather_cfg_refresh"
+        android:title="@string/weather_act_refresh"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_now"
         android:icon="@android:drawable/ic_menu_recent_history"
-        android:title="@string/weather_cfg_now"
+        android:title="@string/weather_act_now"
         app:showAsAction="ifRoom" />
 </menu>

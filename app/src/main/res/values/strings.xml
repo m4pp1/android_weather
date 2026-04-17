@@ -10,26 +10,24 @@
     <string name="add_widget">Add widget</string>
     -->
 
-    <!-- weather config -->
-    <string name="weather_cfg_heading">Edit widget</string>
-    <string name="weather_cfg_widget_id">Widget ID:</string>
-    <string name="weather_cfg_worker_label">Worker:</string>
-    <string name="weather_cfg_status_label">-</string>
-    <string name="weather_cfg_force_button">Force</string>
-    <string name="weather_cfg_cancel_button">Cancel</string>
-    <string name="weather_cfg_last_fetch_label">Last fetch:</string>
-    <string name="weather_cfg_location_label">Location:</string>
-    <string name="weather_cfg_location_button">Set</string>
-    <string name="weather_cfg_load_cache">Load cache</string>
-    <string name="weather_cfg_logs">Open logs</string>
-    <string name="weather_cfg_debugs">Show debug info</string>
-    <string name="weather_cfg_menu_settings">Settings</string>
-    <string name="weather_approx_suffix">(approx)</string>
-    <string name="weather_cfg_appdrawer_open">Open drawer</string>
-    <string name="weather_cfg_appdrawer_close">Close drawer</string>
-    <string name="weather_cfg_now">NOW</string>
-    <string name="weather_cfg_refresh">Refresh</string>
-    <string name="weather_cfg_appdrawer_manage_locations">"Manage locations"</string>
+    <!-- weather activity -->
+    <string name="weather_act_debug_widget_id">Widget ID:</string>
+    <string name="weather_act_debug_worker_label">Worker:</string>
+    <string name="weather_act_debug_status_label">-</string>
+    <string name="weather_act_debug_force_button">Force</string>
+    <string name="weather_act_debug_cancel_button">Cancel</string>
+    <string name="weather_act_debug_last_fetch_label">Last fetch:</string>
+    <string name="weather_act_debug_load_cache">Load cache</string>
+    <string name="weather_act_debug_logs">Open logs</string>
+    <string name="weather_act_debug_show">Show debug info</string>
+
+    <string name="weather_act_menu_settings">Settings</string>
+    <string name="weather_act_approx_suffix">(approx)</string>
+    <string name="weather_act_appdrawer_open">Open drawer</string>
+    <string name="weather_act_appdrawer_close">Close drawer</string>
+    <string name="weather_act_now">NOW</string>
+    <string name="weather_act_refresh">Refresh</string>
+    <string name="weather_act_appdrawer_manage_locations">"Manage locations"</string>
 
     <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>

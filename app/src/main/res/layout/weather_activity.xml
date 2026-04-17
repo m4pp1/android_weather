@@ -34,7 +34,7 @@
 
             <include
                 android:id="@+id/weather_cfg_header"
-                layout="@layout/weather_config_row_mid"
+                layout="@layout/weather_activity_row_mid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
@@ -51,7 +51,7 @@
             android:padding="@dimen/blob_outer_padding"
             android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical"
-            tools:listitem="@layout/weather_config_row_mid">
+            tools:listitem="@layout/weather_activity_row_mid">
 
         </androidx.recyclerview.widget.RecyclerView>
 
@@ -69,7 +69,7 @@
                 android:id="@+id/weather_cfg_debugs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/weather_cfg_debugs" />
+                android:text="@string/weather_act_debug_show" />
 
             <LinearLayout
                 android:id="@+id/weather_cfg_debug_group"
@@ -88,7 +88,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         android:gravity="center_vertical"
-                        android:text="@string/weather_cfg_widget_id" />
+                        android:text="@string/weather_act_debug_widget_id" />
 
                     <TextView
                         android:id="@+id/weather_cfg_id"
@@ -110,28 +110,28 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         android:gravity="center_vertical"
-                        android:text="@string/weather_cfg_worker_label" />
+                        android:text="@string/weather_act_debug_worker_label" />
 
                     <TextView
                         android:id="@+id/widget_cfg_widget_stauts"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/weather_cfg_status_label" />
+                        android:text="@string/weather_act_debug_status_label" />
 
                     <Button
                         android:id="@+id/weather_cfg_cancel_button"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/weather_cfg_cancel_button" />
+                        android:text="@string/weather_act_debug_cancel_button" />
 
                     <Button
                         android:id="@+id/weather_cfg_force_button"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/weather_cfg_force_button" />
+                        android:text="@string/weather_act_debug_force_button" />
 
                 </LinearLayout>
 
@@ -145,7 +145,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
-                        android:text="@string/weather_cfg_last_fetch_label" />
+                        android:text="@string/weather_act_debug_last_fetch_label" />
 
                     <TextView
                         android:id="@+id/weather_cfg_last_fetch_text"
@@ -159,13 +159,13 @@
                     android:id="@+id/weather_cfg_load_cache"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/weather_cfg_load_cache" />
+                    android:text="@string/weather_act_debug_load_cache" />
 
                 <Button
                     android:id="@+id/weather_cfg_logs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/weather_cfg_logs" />
+                    android:text="@string/weather_act_debug_logs" />
 
             </LinearLayout>
         </LinearLayout>
@@ -177,6 +177,6 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         app:menu="@menu/weather_config_nav_drawer"
-        app:headerLayout="@layout/weather_config_nav_header"/>
+        app:headerLayout="@layout/weather_activity_nav_header"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>
