@@ -480,7 +480,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
             builder.putString(RefreshWorker.KEY_IN_TAG, tag);
             builder.putInt(RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);
 
-            Class workerClass =
+            Class<? extends ListenableWorker> workerClass =
                 (delayMs == 0) ?
                 Cache.ExpeditedRefreshWorker.class :
                 Cache.RefreshWorker.class;

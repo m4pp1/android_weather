@@ -657,7 +657,7 @@ public class LocationEditActivity
     {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
         builder.setMessage(R.string.loc_select_confirm_delete_prompt);
-        builder.setPositiveButton(android.R.string.yes, (dialog, which) ->
+        builder.setPositiveButton(android.R.string.ok, (dialog, which) ->
         {
             ArrayList<LocationData> locations = LocationData.GetMutableLocations(this);
             for(LocationData location : locations)
@@ -678,7 +678,7 @@ public class LocationEditActivity
 
             Toast.makeText(this, R.string.loc_error_delete_failed, Toast.LENGTH_SHORT).show();
         });
-        builder.setNegativeButton(android.R.string.no, (dialog, which) -> { });
+        builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> { });
         builder.create().show();
     }
 

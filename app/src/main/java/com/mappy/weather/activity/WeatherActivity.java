@@ -159,12 +159,14 @@ public class WeatherActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item)
     {
-        switch(item.getItemId())
+        int menuId = item.getItemId();
+        if (menuId == R.id.action_now)
         {
-        case R.id.action_now:
             ScrollToNow();
             return true;
-        case R.id.action_refresh:
+        }
+        else if (menuId == R.id.action_refresh)
+        {
             LoadCacheClicked();
             return true;
         }

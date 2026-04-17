@@ -18,7 +18,7 @@ allprojects {
     // Note: Some input files use or override a deprecated API.
     // Note: Recompile with -Xlint:deprecation for details.
     tasks.withType(JavaCompile){
-        options.compilerArgs <<"-Xlint:deprecation"
+        options.compilerArgs <<"-Xlint:deprecation" <<"-Xlint:unchecked"
     }
 
     repositories {
