@@ -214,7 +214,7 @@ public class LocationEditActivity
     LocationRequest mLocationRequest;
 
     // PermissionsRequiringActivity.Callback
-    public void OnResult(boolean success)
+    public void OnResult(String[] permissions, boolean success)
     {
         if (success)
         {
@@ -228,6 +228,7 @@ public class LocationEditActivity
             mFindAlert = builder.create();
             mFindAlert.show();
         }
+        // note: PermissionsRequiringActivity has already Toast()ed the failure
     }
 
     public void CancelFind()

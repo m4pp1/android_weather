@@ -62,65 +62,52 @@ public class LocationRequest
 
         SettingsClient client = LocationServices.getSettingsClient(context);
         Task<LocationSettingsResponse> task = client.checkLocationSettings(builder.build());
-        task.addOnSuccessListener(new OnSuccessListener<LocationSettingsResponse>()
-        {
-            @Override
-            public void onSuccess(LocationSettingsResponse locationSettingsResponse)
-            {
-                FusedLocationProviderClient client = LocationServices.getFusedLocationProviderClient(context);
-                Task<android.location.Location> lastLocation = client.getCurrentLocation(PRIORITY_BALANCED_POWER_ACCURACY, mRequestCancel.getToken());
-                lastLocation.addOnSuccessListener(
-                        new OnSuccessListener<android.location.Location>()
-                        {
-                            @Override
-                            public void onSuccess(android.location.Location location)
-                            {
-                                if (location != null)
-                                {
-                                    float lat = (float)location.getLatitude();
-                                    float lon = (float)location.getLongitude();
-                                    callback.OnLocation(lat, lon, null);
-                                }
-                                else
-                                {
-                                    String error = "Got null location";
-                                    FLogger.Log(TAG, error);
-                                    callback.OnLocation(0, 0, error);
-                                }
-                            }
-                        });
-                lastLocation.addOnFailureListener(
-                        new OnFailureListener()
-                        {
-                            @Override
-                            public void onFailure(@NonNull Exception e)
-                            {
-                                String error = "GetCurrentLocation threw: " + e.getMessage();
+        task.addOnSuccessListener(locationSettingsResponse -> CheckLocationSuccess(context, callback, activity));
+        task.addOnFailureListener(e -> CheckLocationFailed(context, callback, activity, e));
+    }
 
-                                FLogger.Log(TAG, error);
-
-                                if (activity != null)
-                                    HandleException(activity, e);
-
-                                callback.OnLocation(0, 0, error);
-                            }
-                        });
-            }
-        });
-        task.addOnFailureListener(new OnFailureListener()
-        {
-            @Override
-            public void onFailure(@NonNull Exception e)
-            {
-                String error = "CheckLocation threw: " + e.getMessage();
+    @SuppressLint("MissingPermission")
+    void CheckLocationSuccess(Context context, Callback callback, Activity activity)
+    {
+        FusedLocationProviderClient client = LocationServices.getFusedLocationProviderClient(context);
+        Task<android.location.Location> lastLocation = client.getCurrentLocation(PRIORITY_BALANCED_POWER_ACCURACY, mRequestCancel.getToken());
+        lastLocation.addOnSuccessListener(
+            location -> {
+                if (location != null)
+                {
+                    float lat = (float)location.getLatitude();
+                    float lon = (float)location.getLongitude();
+                    callback.OnLocation(lat, lon, null);
+                }
+                else
+                {
+                    String error = "Got null location";
+                    FLogger.Log(TAG, error);
+                    callback.OnLocation(0, 0, error);
+                }
+            });
+        lastLocation.addOnFailureListener(
+            e -> {
+                String error = "GetCurrentLocation threw: " + e.getMessage();
 
                 FLogger.Log(TAG, error);
+
                 if (activity != null)
                     HandleException(activity, e);
 
                 callback.OnLocation(0, 0, error);
-            }
-        });
+            });
+    }
+
+    void CheckLocationFailed(Context context, Callback callback, Activity activity, Exception e)
+    {
+        String error = "CheckLocation threw: " + e.getMessage();
+
+        FLogger.Log(TAG, error);
+        if (activity != null)
+            HandleException(activity, e);
+
+        callback.OnLocation(0, 0, error);
     }
 
     public void Cancel()

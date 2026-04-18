@@ -61,7 +61,7 @@ public class InitActivity
     }
 
     // PermissionsRequiringActivity.Callback
-    public void OnResult(boolean success)
+    public void OnResult(String[] permissions, boolean success)
     {
         // probably you would normally want this true,
         // but i'm fine keeping the widget if permissions fail
