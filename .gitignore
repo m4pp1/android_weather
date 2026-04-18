@@ -39,6 +39,9 @@ google-services.json
 #*.bat
 # exclude this for now:
 push.bat
+apk.bat
+send.bat
+
 
 # keystore, see https://developer.android.com/studio/publish/app-signing#secure-shared-keystore
 keystore.properties
