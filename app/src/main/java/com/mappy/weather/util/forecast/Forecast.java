@@ -4,6 +4,7 @@ package com.mappy.weather.util.forecast;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import com.mappy.loglib.FLogger;
 
 import org.json.JSONException;
 
@@ -13,7 +14,9 @@ import java.util.Date;
 
 public class Forecast implements Serializable
 {
-    public static class Record
+    private static final String TAG = "Weather.Forecast";
+
+    public static class Record implements Serializable
     {
         private static final String TAG = "Weather.Forecast.Record";
 
@@ -145,32 +148,41 @@ public class Forecast implements Serializable
     }
 
     //
+    //
+    //
+
+    public Forecast.Record[] mRecords;
+
+    //
     // serialization to array
     //
 
     private static Type getCacheType()
     {
-        return new TypeToken<Cache>() {}.getType();
-    }
-
-    private static class Cache implements Serializable
-    {
-        public Forecast.Record[] mRecords;
+        return new TypeToken<Forecast>() {}.getType();
     }
 
     public static Forecast.Record[] ReadArrayFromString(String jsonString)
     {
-        Cache array = new Gson().fromJson(jsonString, getCacheType());
-        return array.mRecords;
+        try
+        {
+            Forecast array = new Gson().fromJson(jsonString, getCacheType());
+            return array.mRecords;
+        }
+        catch (Exception e)
+        {
+            FLogger.Log(TAG, "Exception decoding json: " + e);
+            return null;
+        }
     }
 
     public static String WriteArrayToString(Forecast.Record[] records) throws JSONException
     {
-        Cache cache = new Cache();
-        cache.mRecords = records;
+        Forecast forecast = new Forecast();
+        forecast.mRecords = records;
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        String cacheJson = gson.toJson(cache, getCacheType());
+        String cacheJson = gson.toJson(forecast, getCacheType());
         //throw new JSONException("toys out of pram");
         return cacheJson;
     }
