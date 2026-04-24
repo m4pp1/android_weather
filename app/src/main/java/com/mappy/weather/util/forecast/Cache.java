@@ -5,9 +5,6 @@
 //   and optionally update our weather data if it is stale
 package com.mappy.weather.util.forecast;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
 import android.os.Handler;
@@ -15,9 +12,7 @@ import android.os.Looper;
 import android.util.Base64;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.NotificationCompat;
 import androidx.work.Data;
-import androidx.work.ForegroundInfo;
 import androidx.work.ListenableWorker;
 import androidx.work.WorkInfo;
 import androidx.work.WorkerParameters;
@@ -482,33 +477,13 @@ public class Cache extends OnTheHourWorker
             return result;
         }
 
-        // https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
-        // - bulk of the implementation from here
-        // - i'm not going to bother adding a cancel action, as the work is trivial
-        //   and also my current cancel behaviour is 'cancel forever' as i only use it in a debug button
-        // https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
-        // - creating the notification channel
-        @Override
-        protected ForegroundInfo createNotification()
+        @Override protected NotificationDetails GetNotificationDetails(Context context)
         {
-            Context context = getApplicationContext();
-            NotificationManager notificationManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
-
-            String channel_id = "notify.forecast.channel";
-            String channel_name = "Notify forecast channel";
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            {
-                NotificationChannel channel = new NotificationChannel(channel_id, channel_name, NotificationManager.IMPORTANCE_HIGH);
-                notificationManager.createNotificationChannel(channel);
-            }
-
-            String text = context.getString(R.string.expedited_download_text);
-            Notification notification = new NotificationCompat.Builder(context, channel_id)
-                    .setContentTitle(text)
-                    .setSmallIcon(android.R.drawable.ic_dialog_alert) // this doesn't display anything, but we need to provide something
-                    .setOngoing(true)
-                    .build();
-            return new ForegroundInfo(1337, notification);
+            NotificationDetails details = new NotificationDetails();
+            details.mChannelID = "notify.forecast.channel";
+            details.mChannelName = "Notify forecast channel";
+            details.mText = context.getString(R.string.expedited_download_text);
+            return details;
         }
     }
 

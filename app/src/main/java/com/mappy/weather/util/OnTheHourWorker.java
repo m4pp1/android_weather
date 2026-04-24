@@ -4,6 +4,9 @@
 package com.mappy.weather.util;
 
 import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.Context;
@@ -13,6 +16,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
@@ -121,6 +125,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         public PotentiallyExpeditedWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
         {
             super(context, workerParams);
+            mContext = context;
 
             Data inputData = getInputData();
             if (inputData.getBoolean(KEY_IS_EXPEDITED, false))
@@ -128,6 +133,15 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         }
 
         boolean mIsExpedited = false;
+        final Context mContext;
+
+        public static class NotificationDetails
+        {
+            public String mChannelID;
+            public String mChannelName;
+            public String mText;
+        }
+        abstract protected NotificationDetails GetNotificationDetails(Context context);
 
         // https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
         // - bulk of the implementation from here
@@ -135,7 +149,25 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         //   and also my current cancel behaviour is 'cancel forever' as i only use it in a debug button
         // https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
         // - creating the notification channel
-        abstract protected ForegroundInfo createNotification();
+        ForegroundInfo createNotification()
+        {
+            NotificationDetails details = GetNotificationDetails(mContext);
+            Context context = getApplicationContext();
+            NotificationManager notificationManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            {
+                NotificationChannel channel = new NotificationChannel(details.mChannelID, details.mChannelName, NotificationManager.IMPORTANCE_HIGH);
+                notificationManager.createNotificationChannel(channel);
+            }
+
+            Notification notification = new NotificationCompat.Builder(context, details.mChannelID)
+                    .setContentTitle(details.mText)
+                    .setSmallIcon(android.R.drawable.ic_dialog_alert) // this doesn't display anything, but we need to provide something
+                    .setOngoing(true)
+                    .build();
+            return new ForegroundInfo(1337, notification);
+        }
 
         // requirement for expedited
         // source: https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
