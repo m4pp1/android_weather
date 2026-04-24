@@ -557,9 +557,9 @@ public class Cache extends OnTheHourWorker
         }
     }
 
-    @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
+    @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
     {
-        FLogger.Log(TAG, "MainThread_ProcessResult()");
+        FLogger.Log(TAG, "Worker_ProcessResult()");
 
         // decompress the worker results into json
         String json = Decompress(output);
@@ -580,7 +580,7 @@ public class Cache extends OnTheHourWorker
             if (records != null)
             {
                 mRecords = records;
-                SaveCache(json); // we already json, so write it out instead of encoding 'records' again
+                SaveCache(json); // we already have json, so write it out instead of encoding 'records' again
             }
 
             // fire forecast complete callbacks

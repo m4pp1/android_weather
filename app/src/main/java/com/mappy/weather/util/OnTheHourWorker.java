@@ -104,7 +104,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
     abstract protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag);
     abstract protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass();
     abstract protected void MainThread_StatusChanged(WorkInfo.State state);
-    abstract protected void MainThread_ProcessResult(Data output, WorkInfo.State state);
+    abstract protected void Worker_ProcessResult(Data output, WorkInfo.State state);
     abstract protected String GetWorkerTag();
 
     //
@@ -305,7 +305,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
                     if (state.isFinished())
                     {
-                        MainThread_ProcessResult(workInfo.getOutputData(), state); // NOTE: as-is you need to requeue
+                        Worker_ProcessResult(workInfo.getOutputData(), state); // NOTE: as-is you need to requeue
 
                         // self-destruct this observer, while we still can
                         // we don't want these stacking up
