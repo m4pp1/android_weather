@@ -213,6 +213,7 @@ public class WeatherActivity
         if (mCache != null)
         {
             Forecast forecast = mCache.GetCachedForecast();
+            mDays = forecast.mDays;
             mRecords = new ArrayList<>();
             if (forecast != null)
             {
@@ -262,7 +263,7 @@ public class WeatherActivity
             //listView.setHasFixedSize(true); << optimisation, if assets permit
 
             LoadEnabledColumns();
-            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, listView, mEnabledColumns);
+            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, mDays, listView, mEnabledColumns);
             listView.setAdapter(mWeatherAdapter);
             ScrollToNow();
         }
@@ -437,6 +438,7 @@ public class WeatherActivity
         Forecast.Record mRecord;
     };
 
+    Forecast.Day[] mDays;
     ArrayList<Row> mRecords;
     WeatherRecordAdapter mWeatherAdapter;
     Cache mCache;
@@ -797,27 +799,40 @@ public class WeatherActivity
                 super(itemView);
             }
 
-            public void Bind(Forecast.Record record, Forecast.Record.Element[] columns)
+            public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record.Element[] columns)
             {
             }
         }
 
         static class ViewHolder_Top extends ViewHolder_Base
         {
+            TextView mSunriseTextView;
             TextView mHeaderTextView;
+            TextView mSunsetTextView;
 
             public ViewHolder_Top(@NonNull View itemView)
             {
                 super(itemView);
 
+                mSunriseTextView = itemView.findViewById(R.id.row_top_sunrise);
                 mHeaderTextView = itemView.findViewById(R.id.row_top_text);
+                mSunsetTextView = itemView.findViewById(R.id.row_top_sunset);
             }
 
             @Override
-            public void Bind(Forecast.Record record, Forecast.Record.Element[] columns)
+            public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record.Element[] columns)
             {
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
                 mHeaderTextView.setText(shortDateFormat.format(record.mDate));
+
+                Forecast.Day day = null;
+                for (Forecast.Day iterDay : days)
+                    if (iterDay.mDate.equals(record.mDate))
+                        day = iterDay;
+
+                SimpleDateFormat veryShortDateFormat = new SimpleDateFormat("HH:mm");
+                mSunriseTextView.setText((day != null) ? veryShortDateFormat.format(day.mSunrise) : "");
+                mSunsetTextView.setText((day != null) ? veryShortDateFormat.format(day.mSunset) : "");
             }
         }
 
@@ -847,7 +862,7 @@ public class WeatherActivity
             }
 
             @Override
-            public void Bind(Forecast.Record record, Forecast.Record.Element[] columns)
+            public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record.Element[] columns)
             {
                 mElementAdapter.SetColumns(columns);
                 mElementLinearLayoutManager.SetNumColumns(columns.length);
@@ -874,11 +889,13 @@ public class WeatherActivity
         public WeatherRecordAdapter(
                 Context context,
                 ArrayList<Row> records,
+                Forecast.Day[] days,
                 RecyclerView listView,
                 Forecast.Record.Element[] columns)
         {
             mContext = context;
             mRecords = records;
+            mDays = days;
             mListView = listView;
             mColumns = columns;
 
@@ -934,7 +951,7 @@ public class WeatherActivity
         {
             Row row = mRecords.get(position);
             Forecast.Record record = row.mRecord;
-            holder.Bind(row.mRecord, mColumns);
+            holder.Bind(mDays, row.mRecord, mColumns);
         }
 
         public void RefreshColumns(Forecast.Record.Element[] columns)
@@ -946,6 +963,7 @@ public class WeatherActivity
         final Context mContext;
         Forecast.Record.Element[] mColumns;
         final ArrayList<Row> mRecords;
+        final Forecast.Day[] mDays;
         final RecyclerView mListView;
     };
 

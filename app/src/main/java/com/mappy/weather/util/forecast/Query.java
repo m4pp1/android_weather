@@ -36,6 +36,7 @@ class Query
     static public Forecast DownloadForecast(Context context, float lat, float lon)
     {
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
+        numDays++; // add an extra day to straddle midnight
 
         Forecast forecast = new Forecast();
         if (!FillDailyForecast(context, lat, lon, numDays, forecast))
@@ -182,8 +183,6 @@ class Query
 
     static String BuildHourlyQueryParams(float latitude, float longitude, int numDays)
     {
-        numDays++; // add an extra day to straddle midnight
-
         String params = "";
         params += "latitude=" + Float.toString(latitude);
         params += "&longitude=" + Float.toString(longitude);
