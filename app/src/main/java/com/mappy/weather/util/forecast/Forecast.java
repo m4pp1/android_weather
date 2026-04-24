@@ -13,38 +13,38 @@ import java.util.Date;
 
 public class Forecast implements Serializable
 {
-    //
-    // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
-    //
-
-    static public class Element
-    {
-        public Element(Type type, String name, String text)
-        {
-            mType = type;
-            mName = name;
-            mText = text;
-        }
-
-        public enum Type
-        {
-            Date,
-            IntPercent,
-            DoubleTemp,
-            DoubleSpeed,
-            DoubleMM,
-            CodeAndNight,
-        }
-
-        ;
-        public Type mType;
-        public String mName;
-        public String mText; // TODO: localise
-    }
-
     public static class Record
     {
         private static final String TAG = "Weather.Forecast.Record";
+
+        //
+        // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
+        //
+
+        static public class Element
+        {
+            public Element(Type type, String name, String text)
+            {
+                mType = type;
+                mName = name;
+                mText = text;
+            }
+
+            public enum Type
+            {
+                Date,
+                IntPercent,
+                DoubleTemp,
+                DoubleSpeed,
+                DoubleMM,
+                CodeAndNight,
+            }
+
+            ;
+            public Type mType;
+            public String mName;
+            public String mText; // TODO: localise
+        }
 
         //
         // data
