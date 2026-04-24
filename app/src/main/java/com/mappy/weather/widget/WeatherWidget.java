@@ -18,7 +18,7 @@ import com.mappy.loglib.FLogger;
 import com.mappy.weather.activity.WeatherActivity;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Cache;
-import com.mappy.weather.util.forecast.Record;
+import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
 import java.text.SimpleDateFormat;
@@ -65,7 +65,7 @@ public class WeatherWidget
         StrictMode.setThreadPolicy(policy);
 
         // synchronously last good data
-        Record[] records = cache.GetCachedRecords();
+        Forecast.Record[] records = cache.GetCachedRecords();
         FLogger.Log(TAG, "Got forecast");
 
         // fetch icons
@@ -94,7 +94,7 @@ public class WeatherWidget
             String shortTime = shortDateFormat.format(dateNow);
             view.setTextViewText(R.id.rep_time, shortTime);
 
-            Record record = gotData ? GetRecordForDate(dateNow, records) : null;
+            Forecast.Record record = gotData ? GetRecordForDate(dateNow, records) : null;
             int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
             if (record != null)
             {
@@ -138,9 +138,9 @@ public class WeatherWidget
          */
     }
 
-    static Record GetRecordForDate(Date date, Record[] records)
+    static Forecast.Record GetRecordForDate(Date date, Forecast.Record[] records)
     {
-        for(Record record : records)
+        for(Forecast.Record record : records)
             if (record.mDate.equals(date))
                 return record;
 
@@ -166,7 +166,7 @@ public class WeatherWidget
     static class CacheChangedHandler implements Cache.Callback
     {
         @Override
-        public void ForecastComplete(Context context, int handle, Record[] records)
+        public void ForecastComplete(Context context, int handle, Forecast.Record[] records)
         {
             if (records != null) // no point updating if there is no data
             {

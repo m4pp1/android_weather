@@ -6,7 +6,6 @@
 package com.mappy.weather.util.forecast;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
@@ -103,7 +102,7 @@ public class Cache extends OnTheHourWorker
     int mWidgetId;
     LocationData mLocation;
     String mCacheFilename;
-    Record[] mRecords;
+    Forecast.Record[] mRecords;
 
     //
     // main lifetime stuff
@@ -143,7 +142,7 @@ public class Cache extends OnTheHourWorker
     public interface Callback
     {
        // receiving updated forecasts
-        void ForecastComplete(Context context, int handle, Record[] records);
+        void ForecastComplete(Context context, int handle, Forecast.Record[] records);
 
         // intended for debugging
         void StatusChanged(Context context, int handle, WorkInfo.State newState);
@@ -176,7 +175,7 @@ public class Cache extends OnTheHourWorker
     }
 
     // Widget refresh: return whatever we have cached, and optionally requeue
-    public Record[] GetCachedRecords()
+    public Forecast.Record[] GetCachedRecords()
     {
         return mRecords;
     }
@@ -231,7 +230,7 @@ public class Cache extends OnTheHourWorker
                 inputStream.close();
 
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
-                mRecords = Record.ReadArrayFromString(jsonString);
+                mRecords = Forecast.ReadArrayFromString(jsonString);
 
                 if (mRecords != null)
                     FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
@@ -447,14 +446,14 @@ public class Cache extends OnTheHourWorker
             // - hashmap write (with locks everywhere) from here: feels dodgy
             // - write to 'room' (android sqlite wrapper) or sharedprefs (no debug vis)
             ListenableWorker.Result result;
-            Record[] records = Query.DownloadForecast(context, lat, lon);
+            Forecast.Record[] records = Query.DownloadForecast(context, lat, lon);
             boolean success = (records != null);
             if (success)
             {
                 String json = null;
                 try
                 {
-                    json = Record.WriteArrayToString(records);
+                    json = Forecast.WriteArrayToString(records);
                 }
                 catch (JSONException e)
                 {
@@ -540,9 +539,9 @@ public class Cache extends OnTheHourWorker
         String json = Decompress(output);
 
         // build records from the json
-        Record[] records;
+        Forecast.Record[] records;
         if (json != null)
-            records = Record.ReadArrayFromString(json);
+            records = Forecast.ReadArrayFromString(json);
         else
             records = null;
 

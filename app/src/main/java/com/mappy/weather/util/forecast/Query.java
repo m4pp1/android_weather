@@ -33,7 +33,7 @@ class Query
     //
 
     // download the forecast to a temporary file, we'll do this on the worker thread
-    static public Record[] DownloadForecast(Context context, float lat, float lon)
+    static public Forecast.Record[] DownloadForecast(Context context, float lat, float lon)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
@@ -185,7 +185,7 @@ class Query
     }
 
     // convert open-meteo forecast json into our neutral Record[] format
-    static Record[] BuildRecords(String jsonString)
+    static Forecast.Record[] BuildRecords(String jsonString)
     {
         try
         {
@@ -243,10 +243,10 @@ class Query
                     JSONArray cloudCover    = stats[Stat.CloudCover.ordinal()];
                     JSONArray isDay         = stats[Stat.IsDay.ordinal()];
 
-                    Record[] records = new Record[numRecords];
+                    Forecast.Record[] records = new Forecast.Record[numRecords];
                     for(int recordIndex = 0; recordIndex < numRecords; ++recordIndex)
                     {
-                        Record record = new Record();
+                        Forecast.Record record = new Forecast.Record();
                         String timeString = time.getString(recordIndex);
 
                         record.mDate         = TimeStringToDate(timeString);

@@ -1,0 +1,177 @@
+// *our* disk/memory representation of an individual one-hour forecast record
+package com.mappy.weather.util.forecast;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+
+import org.json.JSONException;
+
+import java.io.Serializable;
+import java.lang.reflect.Type;
+import java.util.Date;
+
+public class Forecast implements Serializable
+{
+    //
+    // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
+    //
+
+    static public class Element
+    {
+        public Element(Type type, String name, String text)
+        {
+            mType = type;
+            mName = name;
+            mText = text;
+        }
+
+        public enum Type
+        {
+            Date,
+            IntPercent,
+            DoubleTemp,
+            DoubleSpeed,
+            DoubleMM,
+            CodeAndNight,
+        }
+
+        ;
+        public Type mType;
+        public String mName;
+        public String mText; // TODO: localise
+    }
+
+    public static class Record
+    {
+        private static final String TAG = "Weather.Forecast.Record";
+
+        //
+        // data
+        // when adding new fields, just make sure they are initialized (eg. int mCloudCover=100)
+        // and gson should still be able to load them
+        //
+
+        public Date mDate;
+        public int mRainChance;
+        public double mRainMM;
+        public double mTempActual;
+        public double mTempFeelsLike;
+        public double mWindSpeed;
+        public int mWMOCode;
+        public int mCloudCover;
+        public boolean mIsDay;
+
+        static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
+        static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%");
+        static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm");
+        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C");
+        static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C");
+        static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h");
+        static public final Element ELEMENT_CODE_AND_NIGHT = new Element(Element.Type.CodeAndNight, "CodeAndNight", "Code");
+        static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%");
+
+        // order here is as we will see columns in ui
+        static final Element[] mElements = new Element[]
+                {
+                        ELEMENT_DATE,
+                        ELEMENT_RAIN_CHANCE,
+                        ELEMENT_RAIN_MM,
+                        ELEMENT_CODE_AND_NIGHT,
+                        ELEMENT_TEMP_ACTUAL,
+                        ELEMENT_TEMP_FEELS_LIKE,
+                        ELEMENT_WIND_SPEED,
+                        ELEMENT_CLOUD_COVER,
+                };
+
+        static public Element[] GetElements()
+        {
+            return mElements;
+        }
+
+        public Date GetDate(Element element)
+        {
+            if (element == ELEMENT_DATE)
+                return mDate;
+            else
+                throw new IllegalArgumentException();
+        }
+
+        public int GetElementInt(Element element)
+        {
+            if (element == ELEMENT_RAIN_CHANCE)
+                return mRainChance;
+            else if (element == ELEMENT_CLOUD_COVER)
+                return mCloudCover;
+            else
+                throw new IllegalArgumentException();
+        }
+
+        public double GetElementDouble(Element element)
+        {
+            if (element == ELEMENT_RAIN_MM)
+                return mRainMM;
+            else if (element == ELEMENT_TEMP_ACTUAL)
+                return mTempActual;
+            else if (element == ELEMENT_TEMP_FEELS_LIKE)
+                return mTempFeelsLike;
+            else if (element == ELEMENT_WIND_SPEED)
+                return mWindSpeed;
+            else
+                throw new IllegalArgumentException();
+        }
+
+        public static class CodeAndNight
+        {
+            public CodeAndNight(int wmoCode, boolean isNight)
+            {
+                mWMOCode = wmoCode;
+                mIsNight = isNight;
+            }
+
+            public int mWMOCode;
+            public boolean mIsNight;
+        }
+
+        ;
+
+        public CodeAndNight GetElementCodeAndNight(Element element)
+        {
+            if (element == ELEMENT_CODE_AND_NIGHT)
+                return new CodeAndNight(mWMOCode, !mIsDay);
+            else
+                throw new IllegalArgumentException();
+        }
+    }
+
+    //
+    // serialization to array
+    //
+
+    private static Type getCacheType()
+    {
+        return new TypeToken<Cache>() {}.getType();
+    }
+
+    private static class Cache implements Serializable
+    {
+        public Forecast.Record[] mRecords;
+    }
+
+    public static Forecast.Record[] ReadArrayFromString(String jsonString)
+    {
+        Cache array = new Gson().fromJson(jsonString, getCacheType());
+        return array.mRecords;
+    }
+
+    public static String WriteArrayToString(Forecast.Record[] records) throws JSONException
+    {
+        Cache cache = new Cache();
+        cache.mRecords = records;
+
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        String cacheJson = gson.toJson(cache, getCacheType());
+        //throw new JSONException("toys out of pram");
+        return cacheJson;
+    }
+}

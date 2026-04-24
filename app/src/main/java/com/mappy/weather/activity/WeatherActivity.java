@@ -39,7 +39,7 @@ import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Cache;
-import com.mappy.weather.util.forecast.Record;
+import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.location.LocationData;
 import com.mappy.weather.util.icons.WeatherIcons;
 import com.mappy.weather.widget.WeatherWidget;
@@ -212,13 +212,13 @@ public class WeatherActivity
 
         if (mCache != null)
         {
-            Record[] records = mCache.GetCachedRecords();
+            Forecast.Record[] records = mCache.GetCachedRecords();
             mRecords = new ArrayList<>();
             if (records != null)
             {
                 for (int i = 0; i < records.length; ++i)
                 {
-                    Record record = records[i];
+                    Forecast.Record record = records[i];
 
                     Calendar calendar = Calendar.getInstance();
                     calendar.setTimeInMillis(record.mDate.getTime());
@@ -317,7 +317,7 @@ public class WeatherActivity
             subMenu.clear();
 
             int index = MENU_ID_ELEMENTS_BASE;
-            for(Record.Element element : Record.GetElements())
+            for(Forecast.Element element : Forecast.Record.GetElements())
             {
                 MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
 
@@ -358,9 +358,9 @@ public class WeatherActivity
                     RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
                     CompletedOnMainThread();
                 }
-                else if (id - MENU_ID_ELEMENTS_BASE < Record.GetElements().length)
+                else if (id - MENU_ID_ELEMENTS_BASE < Forecast.Record.GetElements().length)
                 {
-                    Record.Element element = Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
+                    Forecast.Element element = Forecast.Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
                     boolean checked = IsColumnEnabled(element);
                     checked = !checked;
                     SetColumnEnabled(element, checked);
@@ -434,7 +434,7 @@ public class WeatherActivity
             Bot;
         };
         Type mType;
-        Record mRecord;
+        Forecast.Record mRecord;
     };
 
     ArrayList<Row> mRecords;
@@ -523,7 +523,7 @@ public class WeatherActivity
 
     // forecast.Cache.Callback
     @Override
-    public void ForecastComplete(Context context, int handle, Record[] records)
+    public void ForecastComplete(Context context, int handle, Forecast.Record[] records)
     {
         if (handle == mWidgetId)
             CompletedOnMainThread();
@@ -550,31 +550,31 @@ public class WeatherActivity
     }
 
     // column management
-    static Record.Element[] mDefaultColumns =
+    static Forecast.Element[] mDefaultColumns =
     {
-        Record.ELEMENT_DATE,
-        Record.ELEMENT_RAIN_CHANCE,
-        Record.ELEMENT_RAIN_MM,
-        Record.ELEMENT_CODE_AND_NIGHT,
-        Record.ELEMENT_TEMP_ACTUAL,
-        Record.ELEMENT_WIND_SPEED,
+        Forecast.Record.ELEMENT_DATE,
+        Forecast.Record.ELEMENT_RAIN_CHANCE,
+        Forecast.Record.ELEMENT_RAIN_MM,
+        Forecast.Record.ELEMENT_CODE_AND_NIGHT,
+        Forecast.Record.ELEMENT_TEMP_ACTUAL,
+        Forecast.Record.ELEMENT_WIND_SPEED,
     };
-    Record.Element[] mEnabledColumns;
+    Forecast.Element[] mEnabledColumns;
     void LoadEnabledColumns()
     {
-        ArrayList<Record.Element> enabledElements = new ArrayList<>();
+        ArrayList<Forecast.Element> enabledElements = new ArrayList<>();
 
-        Record.Element[] allElements = Record.GetElements();
+        Forecast.Element[] allElements = Forecast.Record.GetElements();
         for(String columnName : Preferences.GetColumns(this))
         {
-            for(Record.Element element : allElements)
+            for(Forecast.Element element : allElements)
                 if (element.mName.equals(columnName))
                     enabledElements.add(element);
         }
 
         if (enabledElements.size() > 0)
         {
-            mEnabledColumns = new Record.Element[enabledElements.size()];
+            mEnabledColumns = new Forecast.Element[enabledElements.size()];
             enabledElements.toArray(mEnabledColumns);
         }
         else
@@ -582,9 +582,9 @@ public class WeatherActivity
             mEnabledColumns = mDefaultColumns.clone();
         }
     }
-    boolean IsColumnEnabled(Record.Element searchElement)
+    boolean IsColumnEnabled(Forecast.Element searchElement)
     {
-        for(Record.Element testElement : mEnabledColumns)
+        for(Forecast.Element testElement : mEnabledColumns)
             if (testElement == searchElement)
                 return true;
         return false;
@@ -596,11 +596,11 @@ public class WeatherActivity
             R.mipmap.ic_menu_check_on :
             R.mipmap.ic_menu_check_off);
     }
-    void SetColumnEnabled(Record.Element changeElement, boolean enable)
+    void SetColumnEnabled(Forecast.Element changeElement, boolean enable)
     {
-        ArrayList<Record.Element> newColumns = new ArrayList<>();
+        ArrayList<Forecast.Element> newColumns = new ArrayList<>();
 
-        for(Record.Element iterElement : Record.GetElements())
+        for(Forecast.Element iterElement : Forecast.Record.GetElements())
         {
             boolean enabled = IsColumnEnabled(iterElement);
 
@@ -611,11 +611,11 @@ public class WeatherActivity
                 newColumns.add(iterElement);
         }
 
-        mEnabledColumns = new Record.Element[newColumns.size()];
+        mEnabledColumns = new Forecast.Element[newColumns.size()];
         newColumns.toArray(mEnabledColumns);
 
         ArrayList<String> enabledColumnNames = new ArrayList<>();
-        for(Record.Element element : mEnabledColumns)
+        for(Forecast.Element element : mEnabledColumns)
             enabledColumnNames.add(element.mName);
         Preferences.SetColumns(this, enabledColumnNames); // this is quite slow :(
     }
@@ -638,7 +638,7 @@ public class WeatherActivity
             ImageView mImageView;
         }
 
-        public WeatherElementAdapter(Record.Element[] columns)
+        public WeatherElementAdapter(Forecast.Element[] columns)
         {
             mColumns = columns;
         }
@@ -658,12 +658,12 @@ public class WeatherActivity
             return mColumns.length;
         }
 
-        public void SetColumns(Record.Element[] columns)
+        public void SetColumns(Forecast.Element[] columns)
         {
             mColumns = columns;
         }
 
-        public void SetRecord(Record record)
+        public void SetRecord(Forecast.Record record)
         {
             mRecord = record;
         }
@@ -671,7 +671,7 @@ public class WeatherActivity
         @Override
         public void onBindViewHolder(@NonNull WeatherElementAdapter.ViewHolder holder, int position)
         {
-            Record.Element element = mColumns[position];
+            Forecast.Element element = mColumns[position];
             boolean isText = true;
 
             if (mRecord == null)
@@ -690,7 +690,7 @@ public class WeatherActivity
             holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
-        boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Record.Element element)
+        boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Forecast.Element element)
         {
             switch(element.mType)
             {
@@ -726,7 +726,7 @@ public class WeatherActivity
                 break;
                 case CodeAndNight:
                 {
-                    Record.CodeAndNight codeAndNight = mRecord.GetElementCodeAndNight(element);
+                    Forecast.Record.CodeAndNight codeAndNight = mRecord.GetElementCodeAndNight(element);
                     WeatherIcons.Key key = new WeatherIcons.Key(codeAndNight.mWMOCode, codeAndNight.mIsNight);
                     WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
                     if (condition == null)
@@ -740,13 +740,13 @@ public class WeatherActivity
                 break;
             }
 
-            boolean isText = (element.mType != Record.Element.Type.CodeAndNight);
+            boolean isText = (element.mType != Forecast.Element.Type.CodeAndNight);
             return isText;
         }
 
         final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH:mm");
-        Record.Element[] mColumns;
-        Record mRecord;
+        Forecast.Element[] mColumns;
+        Forecast.Record mRecord;
     }
 
     // wanting a RecyclerView which has children which fill the widget's area presents problems.
@@ -797,7 +797,7 @@ public class WeatherActivity
                 super(itemView);
             }
 
-            public void Bind(Record record, Record.Element[] columns)
+            public void Bind(Forecast.Record record, Forecast.Element[] columns)
             {
             }
         }
@@ -814,7 +814,7 @@ public class WeatherActivity
             }
 
             @Override
-            public void Bind(Record record, Record.Element[] columns)
+            public void Bind(Forecast.Record record, Forecast.Element[] columns)
             {
                 SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
                 mHeaderTextView.setText(shortDateFormat.format(record.mDate));
@@ -829,7 +829,7 @@ public class WeatherActivity
             WeatherElementAdapter mElementAdapter;
             MyLinearLayoutManager mElementLinearLayoutManager;
 
-            public ViewHolder_Mid(@NonNull View itemView, Record.Element[] columns)
+            public ViewHolder_Mid(@NonNull View itemView, Forecast.Element[] columns)
             {
                 super(itemView);
 
@@ -847,7 +847,7 @@ public class WeatherActivity
             }
 
             @Override
-            public void Bind(Record record, Record.Element[] columns)
+            public void Bind(Forecast.Record record, Forecast.Element[] columns)
             {
                 mElementAdapter.SetColumns(columns);
                 mElementLinearLayoutManager.SetNumColumns(columns.length);
@@ -875,7 +875,7 @@ public class WeatherActivity
                 Context context,
                 ArrayList<Row> records,
                 RecyclerView listView,
-                Record.Element[] columns)
+                Forecast.Element[] columns)
         {
             mContext = context;
             mRecords = records;
@@ -933,18 +933,18 @@ public class WeatherActivity
         public void onBindViewHolder(@NonNull ViewHolder_Base holder, int position)
         {
             Row row = mRecords.get(position);
-            Record record = row.mRecord;
+            Forecast.Record record = row.mRecord;
             holder.Bind(row.mRecord, mColumns);
         }
 
-        public void RefreshColumns(Record.Element[] columns)
+        public void RefreshColumns(Forecast.Element[] columns)
         {
             mColumns = columns;
             notifyDataSetChanged();
         }
 
         final Context mContext;
-        Record.Element[] mColumns;
+        Forecast.Element[] mColumns;
         final ArrayList<Row> mRecords;
         final RecyclerView mListView;
     };
