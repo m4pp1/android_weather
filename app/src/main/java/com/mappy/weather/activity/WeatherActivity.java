@@ -826,9 +826,12 @@ public class WeatherActivity
                 mHeaderTextView.setText(shortDateFormat.format(record.mDate));
 
                 Forecast.Day day = null;
-                for (Forecast.Day iterDay : days)
-                    if (iterDay.mDate.equals(record.mDate))
-                        day = iterDay;
+                if (days != null)
+                {
+                    for (Forecast.Day iterDay : days)
+                        if (iterDay.mDate.equals(record.mDate))
+                            day = iterDay;
+                }
 
                 SimpleDateFormat veryShortDateFormat = new SimpleDateFormat("HH:mm");
                 mSunriseTextView.setText((day != null) ? veryShortDateFormat.format(day.mSunrise) : "");
