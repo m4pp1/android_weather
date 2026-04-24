@@ -247,7 +247,17 @@ public class Cache extends OnTheHourWorker
 
             FLogger.Log(TAG, "Download forecast");
 
-            // download
+            // download and build Record[]s
+            // - it's slightly redundant to json encode the records here,
+            //   and then decode them out again on the main thread
+            // - but we would have had to at least json encode it
+            //   to write them to the cache, so it's not horrific
+            // - we use Compress()/Decompress() as Worker can only handle 10k of data
+            //   so it can guarantee it can persist it
+            //   see https://medium.com/@mahmoud.selim.mahmoud/workmanager-pitfall-why-you-should-never-pass-large-data-to-a-worker-192194f0ef63
+            // other options available
+            // - hashmap write (with locks everywhere) from here: feels dodgy
+            // - write to 'room' (android sqlite wrapper) or sharedprefs (no debug vis)
             ListenableWorker.Result result;
             Record[] records = Query.DownloadForecast(context, lat, lon);
             boolean success = (records != null);
@@ -412,15 +422,12 @@ public class Cache extends OnTheHourWorker
 
     @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
     {
-        String decompressedJson = Decompress(output);
-        LoadResultsAndCallbackOnMainThread(mContext, decompressedJson, mWidgetId, state);
-    }
+        FLogger.Log(TAG, "MainThread_ProcessResult()");
 
-    void LoadResultsAndCallbackOnMainThread(Context context, String json, int widgetId, WorkInfo.State state)
-    {
-        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()");
+        // decompress the worker results into json
+        String json = Decompress(output);
 
-        // decode results
+        // build records from the json
         Record[] records;
         if (json != null)
             records = Record.ReadArrayFromString(json);
@@ -440,7 +447,7 @@ public class Cache extends OnTheHourWorker
             }
 
             // fire all callbacks
-            FireCallbacks(context, records);
+            FireCallbacks(mContext, records);
 
             // re-queue
             if (state.equals(WorkInfo.State.CANCELLED))
