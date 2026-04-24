@@ -16,6 +16,11 @@ public class Forecast implements Serializable
 {
     private static final String TAG = "Weather.Forecast";
 
+    //
+    // bulk of data will be Record[] type
+    // - it's not really helpful to group these by Day
+    //
+
     public static class Record implements Serializable
     {
         private static final String TAG = "Weather.Forecast.Record";
@@ -148,10 +153,22 @@ public class Forecast implements Serializable
     }
 
     //
-    //
+    // per-Day data type
     //
 
-    public Forecast.Record[] mRecords;
+    public static class Day implements Serializable
+    {
+        public Date mDate;
+        public Date mSunrise;
+        public Date mSunset;
+    }
+
+    //
+    // members
+    //
+
+    public Record[] mRecords;
+    public Day[] mDays;
 
     //
     // serialization to array

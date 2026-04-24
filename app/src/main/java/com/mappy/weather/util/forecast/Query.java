@@ -35,20 +35,119 @@ class Query
     // download the forecast to a temporary file, we'll do this on the worker thread
     static public Forecast DownloadForecast(Context context, float lat, float lon)
     {
-        String urlPath = "https://api.open-meteo.com/v1/forecast";
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
-        String params = BuildQueryParams(lat, lon, numDays);
-        String json = DownloadForecastToString(context, urlPath, params);
 
-        if (json != null)
-            return BuildForecast(json);
-        else
+        Forecast forecast = new Forecast();
+        if (!FillDailyForecast(context, lat, lon, numDays, forecast))
             return null;
+
+        forecast.mRecords = BuildHourlyForecastRecords(context, lat, lon, numDays);
+        if (forecast.mRecords == null)
+            return null;
+
+        return forecast;
     }
 
     //
-    // private interface
     //
+    //
+
+    static final String urlPath = "https://api.open-meteo.com/v1/forecast";
+
+    //
+    // private interface: daily
+    //
+
+    static boolean FillDailyForecast(Context context, float lat, float lon, int numDays, Forecast forecast)
+    {
+        String params = BuildDailyQueryParams(lat, lon, numDays);
+        String jsonString = DownloadForecastToString(context, urlPath, params);
+
+        if (jsonString != null)
+        {
+            try
+            {
+                JSONObject root = new JSONObject(jsonString);
+                JSONObject daily = root.getJSONObject("daily");
+                if (daily != null)
+                {
+                    JSONArray timeArray = daily.getJSONArray("time");
+                    JSONArray sunriseArray = daily.getJSONArray("sunrise");
+                    JSONArray sunsetArray = daily.getJSONArray("sunset");
+
+                    if (timeArray.length() == sunriseArray.length() && timeArray.length() == sunsetArray.length())
+                    {
+                        int numRecords = timeArray.length();
+                        forecast.mDays = new Forecast.Day[numRecords];
+
+                        for (int i = 0; i < numRecords; ++i)
+                        {
+                            Forecast.Day day = new Forecast.Day();
+
+                            day.mDate = SimplerTimeStringToDate(timeArray.getString(i));
+                            day.mSunrise = TimeStringToDate(sunriseArray.getString(i));
+                            day.mSunset = TimeStringToDate(sunsetArray.getString(i));
+
+                            forecast.mDays[i] = day;
+                        }
+
+                        return true;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                FLogger.Log(TAG, "FillDailyForecast: " + e);
+            }
+        }
+
+        return false;
+    }
+
+    static String BuildDailyQueryParams(float lat, float lon, int numDays)
+    {
+        //https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&daily=sunrise,sunset&past_days=0&forecast_days=7
+
+        String params = "";
+        params += "latitude=" + Float.toString(lat);
+        params += "&longitude=" + Float.toString(lon);
+        params += "&forecast_days=" + Integer.toString(numDays);
+        params += "&daily=" + "sunrise,sunset";
+
+        return params;
+    }
+
+    static Date SimplerTimeStringToDate(String time)
+    {
+        Date date = null;
+
+        try
+        {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+            date = format.parse(time);
+        }
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        return date;
+    }
+
+    //
+    // private interface: hourly
+    //
+
+    static Forecast.Record[] BuildHourlyForecastRecords(Context context, float lat, float lon, int numDays)
+    {
+        String params = BuildHourlyQueryParams(lat, lon, numDays);
+        String json = DownloadForecastToString(context, urlPath, params);
+
+        if (json != null)
+            return BuildForecastRecordsFromJson(json);
+        else
+            return null;
+    }
 
     // OpenMeteo statistics
 
@@ -81,22 +180,22 @@ class Query
         "is_day",                    // IsDay (docs only list this as working on current, but seems ok)
     };
 
-    static String BuildQueryParams(float latitude, float longitude, int numDays)
+    static String BuildHourlyQueryParams(float latitude, float longitude, int numDays)
     {
         numDays++; // add an extra day to straddle midnight
 
-        String urlPath = "";
-        urlPath += "latitude=" + Float.toString(latitude);
-        urlPath += "&longitude=" + Float.toString(longitude);
-        urlPath += "&forecast_days=" + Integer.toString(numDays);
+        String params = "";
+        params += "latitude=" + Float.toString(latitude);
+        params += "&longitude=" + Float.toString(longitude);
+        params += "&forecast_days=" + Integer.toString(numDays);
         for(int statIndex = 0; statIndex < Stat.Num.ordinal(); ++statIndex)
             if (statIndex != 0) // time is returned regardless
             {
-                urlPath += "&hourly="; // it accepts a comma-separated list, but it's simpler to format if we repeat hourly=
-                urlPath += StatName[statIndex];
+                params += "&hourly="; // it accepts a comma-separated list, but it's simpler to format if we repeat hourly=
+                params += StatName[statIndex];
             }
 
-        return urlPath;
+        return params;
     }
 
     static final boolean mNeedsWakeLock = true;
@@ -162,7 +261,7 @@ class Query
         }
         catch(Exception e)
         {
-            FLogger.Log(TAG, "DownloadForecast: " + e);
+            FLogger.Log(TAG, "DownloadForecastToString: " + e);
         }
 
         if (mNeedsWakeLock)
@@ -185,7 +284,7 @@ class Query
     }
 
     // convert open-meteo forecast json into our neutral Record[] format
-    static Forecast BuildForecast(String jsonString)
+    static Forecast.Record[] BuildForecastRecordsFromJson(String jsonString)
     {
         try
         {
@@ -271,9 +370,7 @@ class Query
                         records[recordIndex] = record;
                     }
 
-                    Forecast forecast = new Forecast();
-                    forecast.mRecords = records;
-                    return forecast;
+                    return records;
                 }
                 else
                     FLogger.Log(TAG, "BuildRecords: !ok");
