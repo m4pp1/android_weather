@@ -1,3 +1,6 @@
+// goal was to abstract as much as possible worker specific code out of Cache
+// so that can be focussed on application specifics
+// there's still definitely some gunk here
 package com.mappy.weather.util;
 
 import android.annotation.SuppressLint;
@@ -18,7 +21,6 @@ import androidx.lifecycle.Observer;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.ForegroundInfo;
-import androidx.work.ListenableWorker;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.OutOfQuotaPolicy;
 import androidx.work.WorkInfo;
@@ -29,10 +31,6 @@ import androidx.work.impl.utils.futures.SettableFuture;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.mappy.loglib.FLogger;
-import com.mappy.weather.common.Preferences;
-import com.mappy.weather.util.forecast.Cache;
-import com.mappy.weather.util.forecast.Query;
-import com.mappy.weather.util.forecast.Record;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -56,7 +54,11 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         mTAG = tag;
 
         CreateLifecycle();
-        //CreateWorker(createWorker, false, false); << can'd do this yet
+
+        // sadly we can't call CreateWorker() here:
+        // java requires that calling your base ctor is the first thing you do in a ctor,
+        // so derived class hasn't had a chance to initialize yet
+        //CreateWorker(createWorker, false, false);
     }
 
     @Override
@@ -176,7 +178,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         for(JobInfo jobInfo : jobInfos)
         {
             FLogger.Log(mTAG, jobInfo.toString());
-            return true; // note this is just: any job scheduled by our task exists. very placeholder as i can't identify them
+            return true; // note this is just "any job scheduled by our task exists". very placeholder as i can't identify them
         }
         return false;
     }
@@ -195,12 +197,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             if (DebugPreventAllForceRefresh == false)
             {
                 // we were queued by Resurrector, or a manual location change
-                /*
-                if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
-                {
-                    forceRefresh = true;
-                    mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
-                }*/forceRefresh = PreventAllForceRefresh(forceRefresh);
+                forceRefresh = PreventAllForceRefresh(forceRefresh);
             }
 
             // if it's a requeue, there won't be a job anyway, so skip logic
@@ -254,21 +251,10 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
             // what
             Data.Builder builder = new Data.Builder();
-            /*int numHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
-            builder.putString(Cache.RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
-            builder.putBoolean(Cache.RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
-            builder.putFloat(Cache.RefreshWorker.KEY_IN_LAT, mLocation.mLat);
-            builder.putFloat(Cache.RefreshWorker.KEY_IN_LON, mLocation.mLon);
-            builder.putString(Cache.RefreshWorker.KEY_IN_TAG, tag);
-            builder.putInt(Cache.RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);*/BuildInputData(builder, forceRefresh, tag);
-
-            /*Class<? extends ListenableWorker> workerClass =
-                    (delayMs == 0) ?
-                            Cache.ExpeditedRefreshWorker.class :
-                            Cache.RefreshWorker.class;*/
+            BuildInputData(builder, forceRefresh, tag);
             builder.putBoolean(PotentiallyExpeditedWorker.KEY_IS_EXPEDITED, (delayMs == 0));
-            Class<? extends PotentiallyExpeditedWorker> workerClass = GetWorkerClass();
 
+            Class<? extends PotentiallyExpeditedWorker> workerClass = GetWorkerClass();
             OneTimeWorkRequest.Builder widgetWorkRequestBuilder =
                     new OneTimeWorkRequest.Builder(workerClass)
                             //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
@@ -314,16 +300,11 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
                     Handler handler = new Handler(Looper.getMainLooper());
                     handler.post(() ->
                     {
-                        /*for(Cache.Callback callback : mRegisteredCallbacks)
-                        {
-                            callback.StatusChanged(mContext, mWidgetId, state);
-                        }*/MainThread_StatusChanged(state);
+                        MainThread_StatusChanged(state);
                     });
 
                     if (state.isFinished())
                     {
-                        /*String filename = workInfo.getOutputData().getString(Cache.RefreshWorker.KEY_OUT_FILENAME);
-                        LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId, state);*/
                         MainThread_ProcessResult(workInfo.getOutputData(), state); // NOTE: as-is you need to requeue
 
                         // self-destruct this observer, while we still can
@@ -340,40 +321,6 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         WorkInfo.State state = GetWorkerState();
         FLogger.Log(TAG, "Query mSavedWorkerInfo got " + (state != null ? state.toString() : "null"));*/
     }
-
-    /*void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId, WorkInfo.State state)
-    {
-        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()  " + filename);
-
-        // decode results
-        Record[] records;
-        if (filename != null)
-            records = Query.CreateRecordsFromTempFile(context, filename);
-        else
-            records = null;
-
-        // on the main thread...
-        Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() ->
-        {
-            // if data is valid, update the cache
-            // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
-            if (records != null)
-            {
-                mRecords = records;
-                SaveCache();
-            }
-
-            // fire all callbacks
-            FireCallbacks(context, records);
-
-            // re-queue
-            if (state.equals(WorkInfo.State.CANCELLED))
-                FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
-            else
-                CreateWorker(true, false, true);
-        });
-    }*/
 
     public void CancelWorker()
     {
