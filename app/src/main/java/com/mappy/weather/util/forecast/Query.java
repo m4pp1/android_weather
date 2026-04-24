@@ -37,94 +37,22 @@ public class Query
     //
 
     // download the forecast to a temporary file, we'll do this on the worker thread
-    static public boolean DownloadForecastToTempFile(Context context, float lat, float lon, String filename)
+    static public Record[] DownloadForecast(Context context, float lat, float lon)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         String params = BuildQueryParams(lat, lon, numDays);
         String json = DownloadForecastToString(context, urlPath, params);
 
-        if (json == null)
-            return false;
-
-        return SaveStringToFile(filename, json);
-    }
-
-    // create Record[]s from the temporary file, we'll do this on the main thread
-    // to ensure all reading and writing of cache files happens on the main thread
-    static public Record[] CreateRecordsFromTempFile(Context context, String filename)
-    {
-        String json = LoadToStringAndDeleteFile(filename);
-
-        if (json == null)
+        if (json != null)
+            return BuildRecords(json);
+        else
             return null;
-
-        return BuildRecords(json);
     }
 
     //
     // private interface
     //
-
-    static private boolean SaveStringToFile(String filename, String text)
-    {
-        try
-        {
-            File file = new File(filename);
-            try
-            {
-                if (!file.exists())
-                {
-                    //noinspection ResultOfMethodCallIgnored
-                    file.createNewFile();
-                }
-
-                BufferedWriter buf = new BufferedWriter(new FileWriter(file, false));
-                buf.append(text);
-                buf.close();
-            }
-            catch (IOException e)
-            {
-                FLogger.Log(TAG, "SaveCache: exception " + e);
-            }
-
-            return true;
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-
-        return false;
-    }
-
-    static private String LoadToStringAndDeleteFile(String filename)
-    {
-        try
-        {
-            File file = new File(filename);
-            if (file.exists())
-            {
-                FileInputStream inputStream = new FileInputStream(file);
-                int size = inputStream.available();
-                byte[] buffer = new byte[size];
-                inputStream.read(buffer);
-                inputStream.close();
-
-                String jsonString = new String(buffer, StandardCharsets.UTF_8);
-                file.delete();
-                return jsonString;
-            }
-
-            return null;
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-
-        return null;
-    }
 
     // OpenMeteo statistics
 

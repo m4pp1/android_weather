@@ -249,11 +249,10 @@ public class Cache extends OnTheHourWorker
 
             // download
             ListenableWorker.Result result;
-            String filename = getApplicationContext().getCacheDir() + "/" + name + ".tmp";
-            boolean success = Query.DownloadForecastToTempFile(context, lat, lon, filename);
+            Record[] records = Query.DownloadForecast(context, lat, lon);
+            boolean success = (records != null);
             if (success)
             {
-                Record[] records = Query.CreateRecordsFromTempFile(context, filename);
                 String json = null;
                 try
                 {
