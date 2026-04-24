@@ -12,6 +12,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
@@ -30,19 +31,21 @@ import com.mappy.weather.util.location.LocationData;
 import org.json.JSONException;
 
 import java.io.BufferedWriter;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
 public class Cache extends OnTheHourWorker
@@ -174,7 +177,7 @@ public class Cache extends OnTheHourWorker
         public static final String KEY_IN_TAG = "Tag";
         public static final String KEY_IN_REFRESH_HOURS = "RefreshHours";
 
-        public static final String KEY_OUT_FILENAME = "NewData";
+        public static final String KEY_OUT_BASE64_JSON = "BASE64_JSON";
 
         public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
         {
@@ -236,6 +239,7 @@ public class Cache extends OnTheHourWorker
         private Result download(Data inputData, String name)
         {
             long startTime = System.currentTimeMillis();
+            Context context = getApplicationContext();
 
             // read inputs
             float lat = inputData.getFloat(KEY_IN_LAT, 0);
@@ -246,11 +250,22 @@ public class Cache extends OnTheHourWorker
             // download
             ListenableWorker.Result result;
             String filename = getApplicationContext().getCacheDir() + "/" + name + ".tmp";
-            boolean success = Query.DownloadForecastToTempFile(getApplicationContext(), lat, lon, filename);
+            boolean success = Query.DownloadForecastToTempFile(context, lat, lon, filename);
             if (success)
             {
+                Record[] records = Query.CreateRecordsFromTempFile(context, filename);
+                String json = null;
+                try
+                {
+                    json = Record.WriteArrayToString(records);
+                }
+                catch (JSONException e)
+                {
+                    throw new RuntimeException(e);
+                }
+
                 Data.Builder builder = new Data.Builder();
-                builder.putString(KEY_OUT_FILENAME, filename);
+                Compress(json, builder);
 
                 Data outputData = builder.build();
                 result = Result.success(outputData);
@@ -340,20 +355,76 @@ public class Cache extends OnTheHourWorker
         }
     }
 
-    @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
+    // https://stackoverflow.com/a/62009097
+    static void Compress(String json, Data.Builder builder)
     {
-        String filename = output.getString(RefreshWorker.KEY_OUT_FILENAME);
-        LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId, state);
+        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+        String compressedJson = null;
+        try
+        {
+            GZIPOutputStream zipStream = new GZIPOutputStream(byteStream);
+            zipStream.write(json.getBytes(StandardCharsets.UTF_8));
+            zipStream.close();
+            byte[] byteArray = byteStream.toByteArray();
+            compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException(e); // FIXME: non-fatal
+        }
+
+        builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
     }
 
-    void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId, WorkInfo.State state)
+    static String Decompress(Data output)
     {
-        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()  " + filename);
+        String uncompressedJson = null;
+
+        // decompress json
+        try
+        {
+            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON);
+            byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
+
+            ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
+            GZIPInputStream gzipInputStream = new GZIPInputStream(byteInputStream);
+
+            // write to decompressed output stream
+            ByteArrayOutputStream byteOutputStream = new ByteArrayOutputStream();
+            {
+                final int smolSize = 256;
+                byte[] smol = new byte[smolSize];
+                int numRead;
+                while ((numRead = gzipInputStream.read(smol, 0, smolSize)) >= 0)
+                    byteOutputStream.write(smol, 0, numRead);
+            }
+
+            // produce a string from the decompressed output
+            byte[] decompressedBytes = byteOutputStream.toByteArray();
+            uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException(e); // FIXME: non-fatal
+        }
+
+        return uncompressedJson;
+    }
+
+    @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
+    {
+        String decompressedJson = Decompress(output);
+        LoadResultsAndCallbackOnMainThread(mContext, decompressedJson, mWidgetId, state);
+    }
+
+    void LoadResultsAndCallbackOnMainThread(Context context, String uncompressedJson, int widgetId, WorkInfo.State state)
+    {
+        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()");
 
         // decode results
         Record[] records;
-        if (filename != null)
-            records = Query.CreateRecordsFromTempFile(context, filename);
+        if (uncompressedJson != null)
+            records = Record.ReadArrayFromString(uncompressedJson);
         else
             records = null;
 
@@ -366,7 +437,7 @@ public class Cache extends OnTheHourWorker
             if (records != null)
             {
                 mRecords = records;
-                SaveCache();
+                SaveCache(); // this is wasteful, we could just write out the json to the cache file. baby steps
             }
 
             // fire all callbacks
