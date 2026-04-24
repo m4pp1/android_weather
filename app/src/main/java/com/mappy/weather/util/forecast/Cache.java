@@ -416,14 +416,14 @@ public class Cache extends OnTheHourWorker
         LoadResultsAndCallbackOnMainThread(mContext, decompressedJson, mWidgetId, state);
     }
 
-    void LoadResultsAndCallbackOnMainThread(Context context, String uncompressedJson, int widgetId, WorkInfo.State state)
+    void LoadResultsAndCallbackOnMainThread(Context context, String json, int widgetId, WorkInfo.State state)
     {
         FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()");
 
         // decode results
         Record[] records;
-        if (uncompressedJson != null)
-            records = Record.ReadArrayFromString(uncompressedJson);
+        if (json != null)
+            records = Record.ReadArrayFromString(json);
         else
             records = null;
 
@@ -436,7 +436,7 @@ public class Cache extends OnTheHourWorker
             if (records != null)
             {
                 mRecords = records;
-                SaveCache(); // this is wasteful, we could just write out the json to the cache file. baby steps
+                SaveCache(json); // we already json, so write it out instead of encoding 'records' again
             }
 
             // fire all callbacks
@@ -538,19 +538,8 @@ public class Cache extends OnTheHourWorker
         }
     }
 
-    void SaveCache()
+    void SaveCache(String json)
     {
-        String niceString = null;
-        try
-        {
-            niceString = Record.WriteArrayToString(mRecords);
-        }
-        catch (JSONException e)
-        {
-            e.printStackTrace();
-            return;
-        }
-
         File file = new File(mCacheFilename);
         try
         {
@@ -561,7 +550,7 @@ public class Cache extends OnTheHourWorker
             }
 
             BufferedWriter buf = new BufferedWriter(new FileWriter(file, false));
-            buf.append(niceString);
+            buf.append(json);
             buf.close();
         }
         catch (IOException e)
