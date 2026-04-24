@@ -133,14 +133,17 @@ public class Cache extends OnTheHourWorker
     }
 
     //
-    // handle management
+    // external monitoring
     //
 
     List<Callback> mRegisteredCallbacks = new ArrayList<>();
 
     public interface Callback
     {
+       // receiving updated forecasts
         void ForecastComplete(Context context, int handle, Record[] records);
+
+        // intended for debugging
         void StatusChanged(Context context, int handle, WorkInfo.State newState);
     };
 
@@ -157,7 +160,7 @@ public class Cache extends OnTheHourWorker
     }
 
     //
-    // implement abstract classes
+    // implement OnTheHourWorker classes
     //
 
     public static class RefreshWorker extends PotentiallyExpeditedWorker
@@ -312,7 +315,7 @@ public class Cache extends OnTheHourWorker
     }
 
     //
-    // implement abstract methods
+    // implement OnTheHourWorker methods
     //
 
     @Override protected String GetWorkerTag()
@@ -356,7 +359,48 @@ public class Cache extends OnTheHourWorker
         }
     }
 
+    @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
+    {
+        FLogger.Log(TAG, "MainThread_ProcessResult()");
+
+        // decompress the worker results into json
+        String json = Decompress(output);
+
+        // build records from the json
+        Record[] records;
+        if (json != null)
+            records = Record.ReadArrayFromString(json);
+        else
+            records = null;
+
+        // on the main thread...
+        Handler handler = new Handler(Looper.getMainLooper());
+        handler.post(() ->
+        {
+            // if data is valid, update the cache
+            // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
+            if (records != null)
+            {
+                mRecords = records;
+                SaveCache(json); // we already json, so write it out instead of encoding 'records' again
+            }
+
+            // fire forecast complete callbacks
+            for(Callback callback : mRegisteredCallbacks)
+                callback.ForecastComplete(mContext, mWidgetId, records);
+
+            // re-queue
+            if (state.equals(WorkInfo.State.CANCELLED))
+                FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
+            else
+                CreateWorker(true, false, true);
+        });
+    }
+
+    //
     // https://stackoverflow.com/a/62009097
+    //
+
     static void Compress(String json, Data.Builder builder)
     {
         ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
@@ -410,44 +454,6 @@ public class Cache extends OnTheHourWorker
         }
 
         return uncompressedJson;
-    }
-
-    @Override protected void MainThread_ProcessResult(Data output, WorkInfo.State state)
-    {
-        FLogger.Log(TAG, "MainThread_ProcessResult()");
-
-        // decompress the worker results into json
-        String json = Decompress(output);
-
-        // build records from the json
-        Record[] records;
-        if (json != null)
-            records = Record.ReadArrayFromString(json);
-        else
-            records = null;
-
-        // on the main thread...
-        Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() ->
-        {
-            // if data is valid, update the cache
-            // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
-            if (records != null)
-            {
-                mRecords = records;
-                SaveCache(json); // we already json, so write it out instead of encoding 'records' again
-            }
-
-            // fire forecast complete callbacks
-            for(Callback callback : mRegisteredCallbacks)
-                callback.ForecastComplete(mContext, mWidgetId, records);
-
-            // re-queue
-            if (state.equals(WorkInfo.State.CANCELLED))
-                FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
-            else
-                CreateWorker(true, false, true);
-        });
     }
 
     //
