@@ -311,7 +311,7 @@ public class Cache extends OnTheHourWorker
         }
         catch (IOException e)
         {
-            throw new RuntimeException(e); // FIXME: non-fatal
+            FLogger.Log(TAG, "Execption in Compress: " + e);
         }
 
         builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
@@ -346,7 +346,7 @@ public class Cache extends OnTheHourWorker
         }
         catch (IOException e)
         {
-            throw new RuntimeException(e); // FIXME: non-fatal
+            FLogger.Log(TAG, "Execption in Decompress: " + e);
         }
 
         return uncompressedJson;
