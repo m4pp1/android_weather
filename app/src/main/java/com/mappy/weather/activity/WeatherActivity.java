@@ -212,13 +212,13 @@ public class WeatherActivity
 
         if (mCache != null)
         {
-            Forecast.Record[] records = mCache.GetCachedRecords();
+            Forecast forecast = mCache.GetCachedForecast();
             mRecords = new ArrayList<>();
-            if (records != null)
+            if (forecast != null)
             {
-                for (int i = 0; i < records.length; ++i)
+                for (int i = 0; i < forecast.mRecords.length; ++i)
                 {
-                    Forecast.Record record = records[i];
+                    Forecast.Record record = forecast.mRecords[i];
 
                     Calendar calendar = Calendar.getInstance();
                     calendar.setTimeInMillis(record.mDate.getTime());
@@ -523,7 +523,7 @@ public class WeatherActivity
 
     // forecast.Cache.Callback
     @Override
-    public void ForecastComplete(Context context, int handle, Forecast.Record[] records)
+    public void ForecastComplete(Context context, int handle, Forecast records)
     {
         if (handle == mWidgetId)
             CompletedOnMainThread();

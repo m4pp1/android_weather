@@ -102,7 +102,7 @@ public class Cache extends OnTheHourWorker
     int mWidgetId;
     LocationData mLocation;
     String mCacheFilename;
-    Forecast.Record[] mRecords;
+    Forecast mForecast;
 
     //
     // main lifetime stuff
@@ -142,7 +142,7 @@ public class Cache extends OnTheHourWorker
     public interface Callback
     {
        // receiving updated forecasts
-        void ForecastComplete(Context context, int handle, Forecast.Record[] records);
+        void ForecastComplete(Context context, int handle, Forecast forecast);
 
         // intended for debugging
         void StatusChanged(Context context, int handle, WorkInfo.State newState);
@@ -175,9 +175,9 @@ public class Cache extends OnTheHourWorker
     }
 
     // Widget refresh: return whatever we have cached, and optionally requeue
-    public Forecast.Record[] GetCachedRecords()
+    public Forecast GetCachedForecast()
     {
-        return mRecords;
+        return mForecast;
     }
 
     public Date GetLastFetchTime()
@@ -195,7 +195,7 @@ public class Cache extends OnTheHourWorker
     {
         String status = "";
 
-        if (mRecords == null)
+        if (mForecast == null)
             status = "null records";
         else if (AreRecordsStale())
             status = "stale records";
@@ -230,10 +230,10 @@ public class Cache extends OnTheHourWorker
                 inputStream.close();
 
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
-                mRecords = Forecast.ReadArrayFromString(jsonString);
+                mForecast = Forecast.ReadArrayFromString(jsonString);
 
-                if (mRecords != null)
-                    FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
+                if (mForecast != null)
+                    FLogger.Log(TAG, "LoadCache: read " + mForecast.mRecords.length + " records");
                 else
                     FLogger.Log(TAG, "LoadCache: read NULL records");
             }
@@ -271,7 +271,7 @@ public class Cache extends OnTheHourWorker
 
     boolean AreRecordsStale()
     {
-        if (mRecords != null && mRecords.length >= 1)
+        if (mForecast != null && mForecast.mRecords.length >= 1)
         {
             Calendar now = Calendar.getInstance();
             int fetchHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
@@ -280,7 +280,7 @@ public class Cache extends OnTheHourWorker
             Date nowDate = new Date();
             nowDate.setTime(now.getTimeInMillis());
 
-            Date lastRecord = mRecords[mRecords.length - 1].mDate;
+            Date lastRecord = mForecast.mRecords[mForecast.mRecords.length - 1].mDate;
             if (nowDate.before(lastRecord))
             {
                 return false;
@@ -446,7 +446,7 @@ public class Cache extends OnTheHourWorker
             // - hashmap write (with locks everywhere) from here: feels dodgy
             // - write to 'room' (android sqlite wrapper) or sharedprefs (no debug vis)
             ListenableWorker.Result result;
-            Forecast.Record[] records = Query.DownloadForecast(context, lat, lon);
+            Forecast records = Query.DownloadForecast(context, lat, lon);
             boolean success = (records != null);
             if (success)
             {
@@ -539,11 +539,11 @@ public class Cache extends OnTheHourWorker
         String json = Decompress(output);
 
         // build records from the json
-        Forecast.Record[] records;
+        Forecast forecast;
         if (json != null)
-            records = Forecast.ReadArrayFromString(json);
+            forecast = Forecast.ReadArrayFromString(json);
         else
-            records = null;
+            forecast = null;
 
         // on the main thread...
         Handler handler = new Handler(Looper.getMainLooper());
@@ -551,15 +551,15 @@ public class Cache extends OnTheHourWorker
         {
             // if data is valid, update the cache
             // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
-            if (records != null)
+            if (forecast != null)
             {
-                mRecords = records;
+                mForecast = forecast;
                 SaveCache(json); // we already have json, so write it out instead of encoding 'records' again
             }
 
             // fire forecast complete callbacks
             for(Callback callback : mRegisteredCallbacks)
-                callback.ForecastComplete(mContext, mWidgetId, records);
+                callback.ForecastComplete(mContext, mWidgetId, forecast);
 
             // re-queue
             if (state.equals(WorkInfo.State.CANCELLED))

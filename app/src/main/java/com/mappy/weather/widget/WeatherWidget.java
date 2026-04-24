@@ -65,7 +65,7 @@ public class WeatherWidget
         StrictMode.setThreadPolicy(policy);
 
         // synchronously last good data
-        Forecast.Record[] records = cache.GetCachedRecords();
+        Forecast forecast = cache.GetCachedForecast();
         FLogger.Log(TAG, "Got forecast");
 
         // fetch icons
@@ -78,10 +78,10 @@ public class WeatherWidget
         calendarNow.set(Calendar.SECOND, 0);
         calendarNow.set(Calendar.MILLISECOND, 0);
 
-        boolean gotData = (records != null && conditions != null);
+        boolean gotData = (forecast != null && conditions != null);
         if (!gotData)
         {
-            FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
+            FLogger.Log(TAG, "Error: mRecords:" + (forecast != null) + " conditions:" + (conditions != null));
         }
 
         SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
@@ -94,7 +94,7 @@ public class WeatherWidget
             String shortTime = shortDateFormat.format(dateNow);
             view.setTextViewText(R.id.rep_time, shortTime);
 
-            Forecast.Record record = gotData ? GetRecordForDate(dateNow, records) : null;
+            Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : null;
             int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
             if (record != null)
             {
@@ -166,9 +166,9 @@ public class WeatherWidget
     static class CacheChangedHandler implements Cache.Callback
     {
         @Override
-        public void ForecastComplete(Context context, int handle, Forecast.Record[] records)
+        public void ForecastComplete(Context context, int handle, Forecast forecast)
         {
-            if (records != null) // no point updating if there is no data
+            if (forecast != null) // no point updating if there is no data
             {
                 // trigger an update on the widget,
                 // which will cause it to recreate its repaint the widget (and add the cache in the process)

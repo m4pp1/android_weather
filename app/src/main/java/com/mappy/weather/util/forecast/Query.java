@@ -33,7 +33,7 @@ class Query
     //
 
     // download the forecast to a temporary file, we'll do this on the worker thread
-    static public Forecast.Record[] DownloadForecast(Context context, float lat, float lon)
+    static public Forecast DownloadForecast(Context context, float lat, float lon)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         int numDays = Preferences.GetInt(context, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
@@ -41,7 +41,7 @@ class Query
         String json = DownloadForecastToString(context, urlPath, params);
 
         if (json != null)
-            return BuildRecords(json);
+            return BuildForecast(json);
         else
             return null;
     }
@@ -185,7 +185,7 @@ class Query
     }
 
     // convert open-meteo forecast json into our neutral Record[] format
-    static Forecast.Record[] BuildRecords(String jsonString)
+    static Forecast BuildForecast(String jsonString)
     {
         try
         {
@@ -271,7 +271,9 @@ class Query
                         records[recordIndex] = record;
                     }
 
-                    return records;
+                    Forecast forecast = new Forecast();
+                    forecast.mRecords = records;
+                    return forecast;
                 }
                 else
                     FLogger.Log(TAG, "BuildRecords: !ok");

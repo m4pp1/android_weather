@@ -162,12 +162,12 @@ public class Forecast implements Serializable
         return new TypeToken<Forecast>() {}.getType();
     }
 
-    public static Forecast.Record[] ReadArrayFromString(String jsonString)
+    public static Forecast ReadArrayFromString(String jsonString)
     {
         try
         {
-            Forecast array = new Gson().fromJson(jsonString, getCacheType());
-            return array.mRecords;
+            Forecast forecast = new Gson().fromJson(jsonString, getCacheType());
+            return forecast;
         }
         catch (Exception e)
         {
@@ -176,11 +176,8 @@ public class Forecast implements Serializable
         }
     }
 
-    public static String WriteArrayToString(Forecast.Record[] records) throws JSONException
+    public static String WriteArrayToString(Forecast forecast) throws JSONException
     {
-        Forecast forecast = new Forecast();
-        forecast.mRecords = records;
-
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         String cacheJson = gson.toJson(forecast, getCacheType());
         //throw new JSONException("toys out of pram");
