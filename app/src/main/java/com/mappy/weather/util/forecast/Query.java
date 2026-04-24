@@ -13,11 +13,6 @@ import com.mappy.weather.common.Preferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -28,7 +23,8 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
-public class Query
+// not externally visible, used by Cache
+class Query
 {
     private static final String TAG = "Weather.Forecast.Query";
 
