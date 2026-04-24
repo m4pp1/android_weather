@@ -56,7 +56,7 @@ public class Cache extends OnTheHourWorker
     // singleton access
     //
 
-    static HashMap<Integer, Cache> mHashMap = new HashMap<Integer, Cache>();
+    static HashMap<Integer, Cache> mHashMap = new HashMap<>();
     static List<Integer> mDebugWidgetsRequiringWorkReplace = new ArrayList<>();
 
     public static void DebugQueueWidgetReplace(int widgetId)
@@ -101,11 +101,18 @@ public class Cache extends OnTheHourWorker
             Invalidate(context, widgetId);
     }
 
-    // gentler version of Invalidate() which just resets the worker (and triggers an update)
-    public void RefreshWorker()
-    {
-        CreateWorker(true, true, false);
-    }
+    //
+    // members
+    //
+
+    int mWidgetId;
+    LocationData mLocation;
+    String mCacheFilename;
+    Record[] mRecords;
+
+    //
+    // main lifetime stuff
+    //
 
     Cache(Context context, int widgetId, boolean createWorker)
     {
@@ -157,6 +164,197 @@ public class Cache extends OnTheHourWorker
     public void Unregister(Callback callback)
     {
         mRegisteredCallbacks.remove(callback);
+    }
+
+    //
+    // main public interface
+    //
+
+    public String GetLocationDescription()
+    {
+        return mLocation.GetDescription();
+    }
+
+    public String GetLocationName()
+    {
+        return mLocation.mName;
+    }
+
+    // Widget refresh: return whatever we have cached, and optionally requeue
+    public Record[] GetCachedRecords()
+    {
+        return mRecords;
+    }
+
+    public Date GetLastFetchTime()
+    {
+        File file = new File(mCacheFilename);
+        if (!file.exists())
+            return null;
+
+        Date date = new Date();
+        date.setTime(file.lastModified());
+        return date;
+    }
+
+    public boolean NeedsForecast()
+    {
+        String status = "";
+
+        if (mRecords == null)
+            status = "null records";
+        else if (AreRecordsStale())
+            status = "stale records";
+        else
+            return false;
+
+        FLogger.Log(TAG, "NeedsForecast() returned true: " + status);
+        return true;
+    }
+
+    // gentler version of Invalidate() which just resets the worker (and triggers an update)
+    public void RefreshWorker()
+    {
+        CreateWorker(true, true, false);
+    }
+
+    //
+    // remaining private interface
+    //
+
+    void LoadCache()
+    {
+        File file = new File(mCacheFilename);
+        if (file.exists())
+        {
+            try
+            {
+                FileInputStream inputStream = new FileInputStream(file);
+                int size = inputStream.available();
+                byte[] buffer = new byte[size];
+                inputStream.read(buffer);
+                inputStream.close();
+
+                String jsonString = new String(buffer, StandardCharsets.UTF_8);
+                mRecords = Record.ReadArrayFromString(jsonString);
+
+                if (mRecords != null)
+                    FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
+                else
+                    FLogger.Log(TAG, "LoadCache: read NULL records");
+            }
+            catch(Exception e)
+            {
+                FLogger.Log(TAG, "LoadCache: exception " + e);
+            }
+        }
+        else
+        {
+            FLogger.Log(TAG, "LoadCache: none found");
+        }
+    }
+
+    void SaveCache(String json)
+    {
+        File file = new File(mCacheFilename);
+        try
+        {
+            if (!file.exists())
+            {
+                //noinspection ResultOfMethodCallIgnored
+                file.createNewFile();
+            }
+
+            BufferedWriter buf = new BufferedWriter(new FileWriter(file, false));
+            buf.append(json);
+            buf.close();
+        }
+        catch (IOException e)
+        {
+            FLogger.Log(TAG, "SaveCache: exception " + e);
+        }
+    }
+
+    boolean AreRecordsStale()
+    {
+        if (mRecords != null && mRecords.length >= 1)
+        {
+            Calendar now = Calendar.getInstance();
+            int fetchHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+            now.add(Calendar.HOUR_OF_DAY, fetchHours);
+
+            Date nowDate = new Date();
+            nowDate.setTime(now.getTimeInMillis());
+
+            Date lastRecord = mRecords[mRecords.length - 1].mDate;
+            if (nowDate.before(lastRecord))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    //
+    // private helpers for Worker and its MainThread_ProcessResult()
+    // https://stackoverflow.com/a/62009097
+    //
+
+    static void Compress(String json, Data.Builder builder)
+    {
+        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+        String compressedJson = null;
+        try
+        {
+            GZIPOutputStream zipStream = new GZIPOutputStream(byteStream);
+            zipStream.write(json.getBytes(StandardCharsets.UTF_8));
+            zipStream.close();
+            byte[] byteArray = byteStream.toByteArray();
+            compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException(e); // FIXME: non-fatal
+        }
+
+        builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
+    }
+
+    static String Decompress(Data output)
+    {
+        String uncompressedJson = null;
+
+        // decompress json
+        try
+        {
+            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON);
+            byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
+
+            ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
+            GZIPInputStream gzipInputStream = new GZIPInputStream(byteInputStream);
+
+            // write to decompressed output stream
+            ByteArrayOutputStream byteOutputStream = new ByteArrayOutputStream();
+            {
+                final int smolSize = 256;
+                byte[] smol = new byte[smolSize];
+                int numRead;
+                while ((numRead = gzipInputStream.read(smol, 0, smolSize)) >= 0)
+                    byteOutputStream.write(smol, 0, numRead);
+            }
+
+            // produce a string from the decompressed output
+            byte[] decompressedBytes = byteOutputStream.toByteArray();
+            uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException(e); // FIXME: non-fatal
+        }
+
+        return uncompressedJson;
     }
 
     //
@@ -395,194 +593,5 @@ public class Cache extends OnTheHourWorker
             else
                 CreateWorker(true, false, true);
         });
-    }
-
-    //
-    // https://stackoverflow.com/a/62009097
-    //
-
-    static void Compress(String json, Data.Builder builder)
-    {
-        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
-        String compressedJson = null;
-        try
-        {
-            GZIPOutputStream zipStream = new GZIPOutputStream(byteStream);
-            zipStream.write(json.getBytes(StandardCharsets.UTF_8));
-            zipStream.close();
-            byte[] byteArray = byteStream.toByteArray();
-            compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
-        }
-        catch (IOException e)
-        {
-            throw new RuntimeException(e); // FIXME: non-fatal
-        }
-
-        builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
-    }
-
-    static String Decompress(Data output)
-    {
-        String uncompressedJson = null;
-
-        // decompress json
-        try
-        {
-            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON);
-            byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
-
-            ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
-            GZIPInputStream gzipInputStream = new GZIPInputStream(byteInputStream);
-
-            // write to decompressed output stream
-            ByteArrayOutputStream byteOutputStream = new ByteArrayOutputStream();
-            {
-                final int smolSize = 256;
-                byte[] smol = new byte[smolSize];
-                int numRead;
-                while ((numRead = gzipInputStream.read(smol, 0, smolSize)) >= 0)
-                    byteOutputStream.write(smol, 0, numRead);
-            }
-
-            // produce a string from the decompressed output
-            byte[] decompressedBytes = byteOutputStream.toByteArray();
-            uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
-        }
-        catch (IOException e)
-        {
-            throw new RuntimeException(e); // FIXME: non-fatal
-        }
-
-        return uncompressedJson;
-    }
-
-    //
-    // main public interface
-    //
-
-    public String GetLocationDescription()
-    {
-        return mLocation.GetDescription();
-    }
-
-    public String GetLocationName()
-    {
-        return mLocation.mName;
-    }
-
-    // Widget refresh: return whatever we have cached, and optionally requeue
-    public Record[] GetCachedRecords()
-    {
-        return mRecords;
-    }
-
-    public Date GetLastFetchTime()
-    {
-        File file = new File(mCacheFilename);
-        if (!file.exists())
-            return null;
-
-        Date date = new Date();
-        date.setTime(file.lastModified());
-        return date;
-    }
-
-    public boolean NeedsForecast()
-    {
-        String status = "";
-
-        if (mRecords == null)
-            status = "null records";
-        else if (AreRecordsStale())
-            status = "stale records";
-        else
-            return false;
-
-       FLogger.Log(TAG, "NeedsForecast() returned true: " + status);
-       return true;
-    }
-
-    //
-    // private interface
-    //
-
-    int mWidgetId;
-    LocationData mLocation;
-    String mCacheFilename;
-
-    Record[] mRecords;
-
-    void LoadCache()
-    {
-        File file = new File(mCacheFilename);
-        if (file.exists())
-        {
-            try
-            {
-                FileInputStream inputStream = new FileInputStream(file);
-                int size = inputStream.available();
-                byte[] buffer = new byte[size];
-                inputStream.read(buffer);
-                inputStream.close();
-
-                String jsonString = new String(buffer, StandardCharsets.UTF_8);
-                mRecords = Record.ReadArrayFromString(jsonString);
-
-                if (mRecords != null)
-                    FLogger.Log(TAG, "LoadCache: read " + mRecords.length + " records");
-                else
-                    FLogger.Log(TAG, "LoadCache: read NULL records");
-            }
-            catch(Exception e)
-            {
-                FLogger.Log(TAG, "LoadCache: exception " + e);
-            }
-        }
-        else
-        {
-            FLogger.Log(TAG, "LoadCache: none found");
-        }
-    }
-
-    void SaveCache(String json)
-    {
-        File file = new File(mCacheFilename);
-        try
-        {
-            if (!file.exists())
-            {
-                //noinspection ResultOfMethodCallIgnored
-                file.createNewFile();
-            }
-
-            BufferedWriter buf = new BufferedWriter(new FileWriter(file, false));
-            buf.append(json);
-            buf.close();
-        }
-        catch (IOException e)
-        {
-            FLogger.Log(TAG, "SaveCache: exception " + e);
-        }
-    }
-
-    boolean AreRecordsStale()
-    {
-        if (mRecords != null && mRecords.length >= 1)
-        {
-            Calendar now = Calendar.getInstance();
-            int fetchHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
-            now.add(Calendar.HOUR_OF_DAY, fetchHours);
-
-            Date nowDate = new Date();
-            nowDate.setTime(now.getTimeInMillis());
-
-            Date lastRecord = mRecords[mRecords.length - 1].mDate;
-            if (nowDate.before(lastRecord))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }
