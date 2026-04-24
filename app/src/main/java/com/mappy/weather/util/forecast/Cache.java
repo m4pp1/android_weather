@@ -156,14 +156,6 @@ public class Cache extends OnTheHourWorker
         mRegisteredCallbacks.remove(callback);
     }
 
-    void FireCallbacks(Context context, Record[] records)
-    {
-        for(Callback callback : mRegisteredCallbacks)
-        {
-            callback.ForecastComplete(context, mWidgetId, records);
-        }
-    }
-
     //
     // implement abstract classes
     //
@@ -446,8 +438,9 @@ public class Cache extends OnTheHourWorker
                 SaveCache(json); // we already json, so write it out instead of encoding 'records' again
             }
 
-            // fire all callbacks
-            FireCallbacks(mContext, records);
+            // fire forecast complete callbacks
+            for(Callback callback : mRegisteredCallbacks)
+                callback.ForecastComplete(mContext, mWidgetId, records);
 
             // re-queue
             if (state.equals(WorkInfo.State.CANCELLED))
