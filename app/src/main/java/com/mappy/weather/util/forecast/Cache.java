@@ -444,7 +444,8 @@ public class Cache extends OnTheHourWorker
             //   see https://medium.com/@mahmoud.selim.mahmoud/workmanager-pitfall-why-you-should-never-pass-large-data-to-a-worker-192194f0ef63
             // other options available
             // - hashmap write (with locks everywhere) from here: feels dodgy
-            // - write to 'room' (android sqlite wrapper) or sharedprefs (no debug vis)
+            // - write to 'room' (android sqlite wrapper)
+            //   or sharedprefs (actaully viable: visible in data/data/X/shared_prefs/BLAH.xml)
             ListenableWorker.Result result;
             Forecast records = Query.DownloadForecast(context, lat, lon);
             boolean success = (records != null);

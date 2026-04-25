@@ -78,8 +78,9 @@ public class Preferences
         List<String> columns = new ArrayList<>();
         try
         {
-            String value = Get(context).getString(Preferences.KEY_COLUMNS, null);
-            columns = Arrays.asList(value.split(","));
+            String value = Get(context).getString(Preferences.KEY_COLUMNS, "");
+            if (!value.isEmpty())
+                columns = Arrays.asList(value.split(","));
         }
         catch(Exception e)
         {
