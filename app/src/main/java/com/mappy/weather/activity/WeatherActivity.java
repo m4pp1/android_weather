@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -627,13 +628,23 @@ public class WeatherActivity
     {
         static class ViewHolder extends RecyclerView.ViewHolder
         {
-            ViewHolder(View view)
+            ViewHolder(View view, boolean isHeader)
             {
                 super(view);
 
                 mTextWrapper = view.findViewById(R.id.text_wrapper);
                 mTextView = view.findViewById(R.id.weather_element_text);
                 mImageView = view.findViewById(R.id.weather_element_icon);
+
+                if (isHeader)
+                {
+                    // - for non-header elements, we can just let text scaling happen,
+                    //   as there isn't much to fit anyway
+                    // - for the headers, we have to be a bit more careful.
+                    //   we could use autosize, but we end up with some headings being in
+                    //   different font sizes, which looks odd
+                    mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+                }
             }
 
             ViewGroup mTextWrapper;
@@ -641,9 +652,10 @@ public class WeatherActivity
             ImageView mImageView;
         }
 
-        public WeatherElementAdapter(Forecast.Record.Element[] columns)
+        public WeatherElementAdapter(Forecast.Record.Element[] columns, boolean isHeader)
         {
             mColumns = columns;
+            mIsHeader = isHeader;
         }
 
         @NonNull
@@ -652,7 +664,7 @@ public class WeatherActivity
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
             View view = layoutInflater.inflate(R.layout.weather_element, parent, false);
-            return new WeatherElementAdapter.ViewHolder(view);
+            return new WeatherElementAdapter.ViewHolder(view, mIsHeader);
         }
 
         @Override
@@ -769,6 +781,7 @@ public class WeatherActivity
         final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH:mm");
         Forecast.Record.Element[] mColumns;
         Forecast.Record mRecord;
+        final boolean mIsHeader;
     }
 
     // wanting a RecyclerView which has children which fill the widget's area presents problems.
@@ -880,7 +893,7 @@ public class WeatherActivity
                 //mElementsView.setHasFixedSize(true);
                 mElementsView.setLayoutManager(mElementLinearLayoutManager);
 
-                mElementAdapter = new WeatherElementAdapter(columns);
+                mElementAdapter = new WeatherElementAdapter(columns, false);
                 mElementsView.setAdapter(mElementAdapter);
             }
 
@@ -992,12 +1005,6 @@ public class WeatherActivity
 
     public void setColumnHeaders(LinearLayout linearLayout)
     {
-        //int backgroundColor = getResources().getColor(R.color.colorBorder);
-        //linearLayout.setBackgroundColor(backgroundColor);
-
-        //TextView headerTextView = linearLayout.findViewById(R.id.row_top_text);
-        //headerTextView.setVisibility(View.GONE);
-
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 
         MyLinearLayoutManager linearLayoutManager = new MyLinearLayoutManager(recyclerView.getContext(), recyclerView);
@@ -1006,7 +1013,7 @@ public class WeatherActivity
         recyclerView.setLayoutManager(linearLayoutManager);
         //recyclerView.setHasFixedSize(true);
 
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns/*, null*/);
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, true);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }
