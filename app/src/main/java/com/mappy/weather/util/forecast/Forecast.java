@@ -46,6 +46,8 @@ public class Forecast implements Serializable
                 DoubleSpeed,
                 DoubleMM,
                 CodeAndNight,
+                DoublePollen,
+                IntUVIndex,
             }
 
             ;
@@ -69,6 +71,8 @@ public class Forecast implements Serializable
         public int mWMOCode;
         public int mCloudCover;
         public boolean mIsDay;
+        public double mMaxPollen = -1;
+        public int mUVIndex = -1;
 
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
         static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%");
@@ -78,6 +82,9 @@ public class Forecast implements Serializable
         static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h");
         static public final Element ELEMENT_CODE_AND_NIGHT = new Element(Element.Type.CodeAndNight, "CodeAndNight", "Code");
         static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%");
+
+        static public final Element ELEMENT_MAX_POLLEN = new Element(Element.Type.DoublePollen, "MaxPollen", "Max\npollen");
+        static public final Element ELEMENT_UV_INDEX = new Element(Element.Type.IntUVIndex, "UVIndex", "UV\nindex");
 
         // order here is as we will see columns in ui
         static final Element[] mElements = new Element[]
@@ -90,6 +97,8 @@ public class Forecast implements Serializable
                         ELEMENT_TEMP_FEELS_LIKE,
                         ELEMENT_WIND_SPEED,
                         ELEMENT_CLOUD_COVER,
+                        ELEMENT_MAX_POLLEN,
+                        ELEMENT_UV_INDEX,
                 };
 
         static public Element[] GetElements()
@@ -111,6 +120,8 @@ public class Forecast implements Serializable
                 return mRainChance;
             else if (element == ELEMENT_CLOUD_COVER)
                 return mCloudCover;
+            else if (element == ELEMENT_UV_INDEX)
+                return mUVIndex;
             else
                 throw new IllegalArgumentException();
         }
@@ -125,6 +136,8 @@ public class Forecast implements Serializable
                 return mTempFeelsLike;
             else if (element == ELEMENT_WIND_SPEED)
                 return mWindSpeed;
+            else if (element ==  ELEMENT_MAX_POLLEN)
+                return mMaxPollen;
             else
                 throw new IllegalArgumentException();
         }

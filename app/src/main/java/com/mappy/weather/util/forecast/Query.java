@@ -46,6 +46,8 @@ class Query
         if (forecast.mRecords == null)
             return null;
 
+        MergeHourlyAirQualityForecastRecords(context, lat, lon, numDays, forecast.mRecords);
+
         return forecast;
     }
 
@@ -53,7 +55,7 @@ class Query
     //
     //
 
-    static final String urlPath = "https://api.open-meteo.com/v1/forecast";
+    static final String MainUrlPath = "https://api.open-meteo.com/v1/forecast";
 
     //
     // private interface: daily
@@ -62,7 +64,7 @@ class Query
     static boolean FillDailyForecast(Context context, float lat, float lon, int numDays, Forecast forecast)
     {
         String params = BuildDailyQueryParams(lat, lon, numDays);
-        String jsonString = DownloadForecastToString(context, urlPath, params);
+        String jsonString = DownloadForecastToString(context, MainUrlPath, params);
 
         if (jsonString != null)
         {
@@ -136,13 +138,13 @@ class Query
     }
 
     //
-    // private interface: hourly
+    // private interface: hourly weather
     //
 
     static Forecast.Record[] BuildHourlyForecastRecords(Context context, float lat, float lon, int numDays)
     {
         String params = BuildHourlyQueryParams(lat, lon, numDays);
-        String json = DownloadForecastToString(context, urlPath, params);
+        String json = DownloadForecastToString(context, MainUrlPath, params);
 
         if (json != null)
             return BuildForecastRecordsFromJson(json);
@@ -403,5 +405,103 @@ class Query
         }
 
         return date;
+    }
+
+    //
+    // private interface: hourly air quality
+    //
+
+    static final String AirQualityUrlPath = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
+    static void MergeHourlyAirQualityForecastRecords(Context context, float lat, float lon, int numDays, Forecast.Record[] records)
+    {
+        String params = BuildHourlyAirQualityQueryParams(lat, lon, numDays);
+        String json = DownloadForecastToString(context, AirQualityUrlPath, params);
+
+        if (json != null)
+            MergeAirQualityToRecordsFromJson(json, records);
+    }
+
+    static final String[] mPollenTypes = {
+        "alder_pollen", "birch_pollen", "grass_pollen", "mugwort_pollen", "olive_pollen", "ragweed_pollen"
+    };
+
+    static String BuildHourlyAirQualityQueryParams(float latitude, float longitude, int numDays)
+    {
+        String params = "";
+        params += "latitude=" + Float.toString(latitude);
+        params += "&longitude=" + Float.toString(longitude);
+        params += "&forecast_days=" + Integer.toString(numDays);
+        params += "&hourly=";
+        for(String type : mPollenTypes)
+            params += type + ","; // api is currently tolerant of trailing ,
+        params += "uv_index";
+        return params;
+    }
+
+    static void MergeAirQualityToRecordsFromJson(String jsonString, Forecast.Record[] records)
+    {
+        try
+        {
+            JSONObject root = new JSONObject(jsonString);
+            JSONObject hourly = root.getJSONObject("hourly");
+            if (hourly != null)
+            {
+                JSONArray timeArray = hourly.getJSONArray("time");
+
+                JSONArray[] pollenArrays = new JSONArray[mPollenTypes.length];
+                boolean valid = true;
+                for(int i = 0; i < mPollenTypes.length; ++i)
+                {
+                    JSONArray array = hourly.getJSONArray(mPollenTypes[i]);
+                    if (array == null)
+                        valid = false;
+                    else if (array.length() != timeArray.length())
+                        valid = false;
+                    else
+                        pollenArrays[i] = array;
+                }
+
+                JSONArray uvIndexArray = hourly.getJSONArray("uv_index");
+                if (uvIndexArray.length() != timeArray.length())
+                    valid = false;
+
+                if (valid)
+                {
+                    // foreach entry
+                    for(int r = 0; r < timeArray.length(); ++r)
+                    {
+                        // find a matching Record
+                        Date date = TimeStringToDate(timeArray.getString(r));
+                        for(Forecast.Record record : records)
+                        {
+                            if (record.mDate.equals(date))
+                            {
+                                // populate pollen data (note .mMaxPollen is initialized in Record, so we Max against that value)
+                                // birch pollen seemed to be what peaked most
+                                // in the absence of any specialist knowledge, we'll max() these
+                                for (JSONArray pollenArray : pollenArrays)
+                                {
+                                    double val = pollenArray.optDouble(r);
+                                    if (Double.isNaN(val))
+                                        ; // air quality data forecast doesn't go very ahead
+                                    else
+                                        record.mMaxPollen = Math.max(record.mMaxPollen, val);
+                                }
+
+                                // uv_index
+                                int uvIndex = uvIndexArray.optInt(r, -1);
+                                if (uvIndex > -1)
+                                    record.mUVIndex = uvIndex;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch(Exception e)
+        {
+            FLogger.Log(TAG, "BuildAirRecords: " + e);
+        }
     }
 }

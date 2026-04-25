@@ -213,10 +213,11 @@ public class WeatherActivity
         if (mCache != null)
         {
             Forecast forecast = mCache.GetCachedForecast();
-            mDays = forecast.mDays;
+            mDays = null;
             mRecords = new ArrayList<>();
             if (forecast != null)
             {
+                mDays = forecast.mDays;
                 for (int i = 0; i < forecast.mRecords.length; ++i)
                 {
                     Forecast.Record record = forecast.mRecords[i];
@@ -724,6 +725,25 @@ public class WeatherActivity
                 {
                     double value = mRecord.GetElementDouble(element);
                     holder.mTextView.setText((value > 0) ? Double.toString(value) : "-");
+                }
+                break;
+                case DoublePollen:
+                {
+                    // https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/health-wellbeing/pollen/pollen-allergies
+                    //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
+                    //   grains of pollen in one cubic metre of air, exceeds 50
+                    double value = mRecord.GetElementDouble(element);
+                    holder.mTextView.setText((value >= 0) ? Double.toString(value) : "-");
+                }
+                break;
+                case IntUVIndex:
+                {
+                    // open-meto:
+                    //   UV index considering clouds and clear sky. See ECMWF UV Index recommendation for more information
+                    // wiki:
+                    //   https://en.wikipedia.org/wiki/Ultraviolet_index#Index_usage
+                    int value = mRecord.GetElementInt(element);
+                    holder.mTextView.setText((value >= 0) ? Integer.toString(value) : "-");
                 }
                 break;
                 case CodeAndNight:
