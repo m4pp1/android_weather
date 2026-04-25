@@ -308,7 +308,7 @@ public class Cache extends OnTheHourWorker
             byte[] byteArray = byteStream.toByteArray();
             compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
         }
-        catch (IOException e)
+        catch (Exception e)
         {
             FLogger.Log(TAG, "Execption in Compress: " + e);
         }
@@ -323,7 +323,7 @@ public class Cache extends OnTheHourWorker
         // decompress json
         try
         {
-            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON);
+            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON); // definitely produces null on FAILURE, guarded by caller
             byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
 
             ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
@@ -343,7 +343,7 @@ public class Cache extends OnTheHourWorker
             byte[] decompressedBytes = byteOutputStream.toByteArray();
             uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
         }
-        catch (IOException e)
+        catch (Exception e)
         {
             FLogger.Log(TAG, "Execption in Decompress: " + e);
         }
@@ -536,7 +536,11 @@ public class Cache extends OnTheHourWorker
         FLogger.Log(TAG, "Worker_ProcessResult()");
 
         // decompress the worker results into json
-        String json = Decompress(output);
+        String json;
+        if (state == WorkInfo.State.SUCCEEDED)
+            json = Decompress(output);
+        else
+            json = null; // FAILED etc is the most likely issue, let's not even try (and we can log in exceptional cases)
 
         // build records from the json
         Forecast forecast;
