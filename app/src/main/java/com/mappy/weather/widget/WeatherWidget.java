@@ -98,8 +98,8 @@ public class WeatherWidget
             int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
             if (record != null)
             {
-                view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
-                view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
+                view.setTextViewText(R.id.rep_rain, record.mRainChance + "%");
+                view.setTextViewText(R.id.rep_temp, Math.round(record.mTempActual) + "C");
 
                 boolean day = record.mIsDay;
 

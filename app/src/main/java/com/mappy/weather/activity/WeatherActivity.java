@@ -652,9 +652,10 @@ public class WeatherActivity
             ImageView mImageView;
         }
 
-        public WeatherElementAdapter(Forecast.Record.Element[] columns, boolean isHeader)
+        public WeatherElementAdapter(Forecast.Record.Element[] columns, boolean shortActivityData, boolean isHeader)
         {
             mColumns = columns;
+            mShortActivityData = shortActivityData;
             mIsHeader = isHeader;
         }
 
@@ -705,6 +706,14 @@ public class WeatherActivity
             holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
+        String FormatDouble(double d)
+        {
+            if (mShortActivityData)
+                return Long.toString(Math.round(d));
+            else
+                return Double.toString(d);
+        }
+
         boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Forecast.Record.Element element)
         {
             switch(element.mType)
@@ -712,7 +721,13 @@ public class WeatherActivity
                 case Date:
                 {
                     Date value = mRecord.GetDate(element);
-                    holder.mTextView.setText(mShortDateFormat.format(value));
+                    if (mShortActivityData)
+                    {
+                        String hourSuffixText = holder.mTextView.getContext().getString(R.string.weather_short_data_hour_suffix);
+                        holder.mTextView.setText(mShortDateFormat.format(value) + hourSuffixText);
+                    }
+                    else
+                        holder.mTextView.setText(mQuiteShortDateFormat.format(value));
                 }
                 break;
                 case IntPercent:
@@ -724,19 +739,19 @@ public class WeatherActivity
                 case DoubleTemp:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText(Double.toString(value) + "°");
+                    holder.mTextView.setText(FormatDouble(value) + "°");
                 }
                 break;
                 case DoubleSpeed:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText(Double.toString(value));
+                    holder.mTextView.setText(FormatDouble(value));
                 }
                 break;
                 case DoubleMM:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value > 0) ? Double.toString(value) : "-");
+                    holder.mTextView.setText((value > 0) ? FormatDouble(value) : "-");
                 }
                 break;
                 case DoublePollen:
@@ -745,7 +760,7 @@ public class WeatherActivity
                     //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
                     //   grains of pollen in one cubic metre of air, exceeds 50
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value >= 0) ? Double.toString(value) : "-");
+                    holder.mTextView.setText((value >= 0) ? FormatDouble(value) : "-");
                 }
                 break;
                 case IntUVIndex:
@@ -778,8 +793,10 @@ public class WeatherActivity
             return isText;
         }
 
-        final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH:mm");
+        final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
+        final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
         Forecast.Record.Element[] mColumns;
+        final boolean mShortActivityData;
         Forecast.Record mRecord;
         final boolean mIsHeader;
     }
@@ -880,7 +897,7 @@ public class WeatherActivity
             WeatherElementAdapter mElementAdapter;
             MyLinearLayoutManager mElementLinearLayoutManager;
 
-            public ViewHolder_Mid(@NonNull View itemView, Forecast.Record.Element[] columns)
+            public ViewHolder_Mid(@NonNull View itemView, Forecast.Record.Element[] columns, boolean shortActivityData)
             {
                 super(itemView);
 
@@ -893,7 +910,7 @@ public class WeatherActivity
                 //mElementsView.setHasFixedSize(true);
                 mElementsView.setLayoutManager(mElementLinearLayoutManager);
 
-                mElementAdapter = new WeatherElementAdapter(columns, false);
+                mElementAdapter = new WeatherElementAdapter(columns, shortActivityData, false);
                 mElementsView.setAdapter(mElementAdapter);
             }
 
@@ -971,7 +988,8 @@ public class WeatherActivity
             else if (viewType == Row.Type.Mid.ordinal())
             {
                 View view = layoutInflater.inflate(R.layout.weather_activity_row_mid, parent, false);
-                return new ViewHolder_Mid(view, mColumns);
+                boolean shortActivityData = Preferences.GetBool(mContext, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
+                return new ViewHolder_Mid(view, mColumns, shortActivityData);
             }
             else if (viewType == Row.Type.Bot.ordinal())
             {
@@ -1013,7 +1031,7 @@ public class WeatherActivity
         recyclerView.setLayoutManager(linearLayoutManager);
         //recyclerView.setHasFixedSize(true);
 
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, true);
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, false, true);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }

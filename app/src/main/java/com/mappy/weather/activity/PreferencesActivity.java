@@ -3,6 +3,7 @@ package com.mappy.weather.activity;
 
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -62,6 +63,10 @@ public class PreferencesActivity extends AppCompatActivity
         mNumHoursOnWidgetEdit = findViewById(R.id.edit_widget_display_hours);
         int numHoursOnWidget = Preferences.GetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, Preferences.DefaultNumHoursOnWidget);
         mNumHoursOnWidgetEdit.setText(String.valueOf(numHoursOnWidget));
+
+        boolean shortActivityData = Preferences.GetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
+        mShortActivityCheckBox = findViewById(R.id.checkbox_short_activity_data);
+        mShortActivityCheckBox.setChecked(shortActivityData);
     }
 
     @Override
@@ -104,6 +109,7 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
         Preferences.SetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, fetchFrequencyHours);
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
+        Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
 
         return true;
     }
@@ -119,4 +125,5 @@ public class PreferencesActivity extends AppCompatActivity
     private EditText mNumDaysEdit;
     private EditText mFetchFrequencyEdit;
     private EditText mNumHoursOnWidgetEdit;
+    private CheckBox mShortActivityCheckBox;
 }

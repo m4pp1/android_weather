@@ -84,6 +84,25 @@
                 android:inputType="numberDecimal" />
         </TableRow>
 
+            <TableRow
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:id="@+id/label_short_activity_Data"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:paddingRight="@dimen/label_vs_edit_padding"
+                    android:text="@string/prefs_short_activity_data" />
+
+                <CheckBox
+                    android:id="@+id/checkbox_short_activity_data"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </TableRow>
+
     </TableLayout>
 
     <Button

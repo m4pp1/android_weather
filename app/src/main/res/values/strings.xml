@@ -10,6 +10,9 @@
     <string name="add_widget">Add widget</string>
     -->
 
+    <!-- currently only used in the activity, but might be nice on the widget too -->
+    <string name="weather_short_data_hour_suffix">h</string>
+
     <!-- weather activity -->
     <string name="weather_act_debug_widget_id">Widget ID:</string>
     <string name="weather_act_debug_worker_label">Worker:</string>
@@ -76,7 +79,7 @@
     <string name="prefs_fetch_frequency_label">Fetch frequency (hours):</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
     <string name="prefs_widget_display_hours_label">Num hours on widget:</string>
-
+    <string name="prefs_short_activity_data">Short text in activity:</string>
 
     <!-- generic -->
     <string name="action_save">Save</string>

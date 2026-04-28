@@ -99,4 +99,7 @@ public class Preferences
 
     public final static String KEY_NUM_HOURS_ON_WIDGET = "numHoursOnWidget";
     public final static int DefaultNumHoursOnWidget = 8;
+
+    public final static String KEY_SHORT_ACTIVITY_DATA = "ShortActivityData";
+    public final static boolean DefaultShortActivityData = false;
 }
