@@ -1,6 +1,8 @@
 // *our* disk/memory representation of an individual one-hour forecast record
 package com.mappy.weather.util.forecast;
 
+import androidx.annotation.Keep;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -12,6 +14,7 @@ import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.util.Date;
 
+@Keep
 public class Forecast implements Serializable
 {
     private static final String TAG = "Weather.Forecast";
@@ -21,6 +24,7 @@ public class Forecast implements Serializable
     // - it's not really helpful to group these by Day
     //
 
+    @Keep
     public static class Record implements Serializable
     {
         private static final String TAG = "Weather.Forecast.Record";
@@ -169,6 +173,7 @@ public class Forecast implements Serializable
     // per-Day data type
     //
 
+    @Keep
     public static class Day implements Serializable
     {
         public Date mDate;

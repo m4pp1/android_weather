@@ -93,7 +93,13 @@ android {
             signingConfig null
         }
         release {
-            minifyEnabled false
+            // - to debug issues in release builds (ie. get logging etc)
+            //   see https://stackoverflow.com/a/25611428
+            //   you need both the manifest and build.gradle change
+            // - my issue was Serializable which didn't @Keep,
+            //   so gson couldn't see names to deserialize correctly
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

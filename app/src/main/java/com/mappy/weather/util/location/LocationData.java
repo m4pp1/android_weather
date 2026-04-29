@@ -4,6 +4,8 @@ package com.mappy.weather.util.location;
 
 import android.content.Context;
 
+import androidx.annotation.Keep;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mappy.weather.common.Preferences;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 
+@Keep
 public class LocationData implements Serializable
 {
     public String mGUID;
