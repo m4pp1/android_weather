@@ -1,12 +1,15 @@
 // *our* disk/memory representation of an individual one-hour forecast record
 package com.mappy.weather.util.forecast;
 
+import android.content.Context;
+
 import androidx.annotation.Keep;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.mappy.loglib.FLogger;
+import com.mappy.weather.common.Preferences;
 
 import org.json.JSONException;
 
@@ -81,7 +84,7 @@ public class Forecast implements Serializable
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
         static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%");
         static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm");
-        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C");
+        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C"); // C/F localise elsewhere
         static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C");
         static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h");
         static public final Element ELEMENT_CODE_AND_NIGHT = new Element(Element.Type.CodeAndNight, "CodeAndNight", "Code");
@@ -187,6 +190,38 @@ public class Forecast implements Serializable
 
     public Record[] mRecords;
     public Day[] mDays;
+
+    //
+    // this needs dumping anywhere common, here will do
+    //
+
+    public static class FormattingData
+    {
+        public FormattingData(Context context)
+        {
+            mUnit = Preferences.GetInt(context, Preferences.KEY_TEMPERATURE_UNIT, Preferences.DefaultTemperatureUnit);
+            mShortActivityData = Preferences.GetBool(context, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
+        }
+
+        public double LocaliseTemperature(double tempC)
+        {
+            if (mUnit == Preferences.Temperature_Fahrenheit)
+                return (tempC * 9.0/5.0) + 32.0;
+            else
+                return tempC;
+        }
+
+        public String GetTemperatureSuffix()
+        {
+            if (mUnit == Preferences.Temperature_Fahrenheit)
+                return "F";
+            else
+                return "C";
+        }
+
+        private final int mUnit;
+        public boolean mShortActivityData;
+    }
 
     //
     // serialization to array

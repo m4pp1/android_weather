@@ -67,6 +67,10 @@ public class PreferencesActivity extends AppCompatActivity
         boolean shortActivityData = Preferences.GetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
         mShortActivityCheckBox = findViewById(R.id.checkbox_short_activity_data);
         mShortActivityCheckBox.setChecked(shortActivityData);
+
+        int temperatureUnit = Preferences.GetInt(this, Preferences.KEY_TEMPERATURE_UNIT, Preferences.DefaultTemperatureUnit);
+        mTemperatureUnitSpinner = findViewById(R.id.spinner_temperature_unit);
+        mTemperatureUnitSpinner.setSelection(temperatureUnit);
     }
 
     @Override
@@ -110,6 +114,7 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, fetchFrequencyHours);
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
         Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
+        Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
 
         return true;
     }
@@ -126,4 +131,5 @@ public class PreferencesActivity extends AppCompatActivity
     private EditText mFetchFrequencyEdit;
     private EditText mNumHoursOnWidgetEdit;
     private CheckBox mShortActivityCheckBox;
+    private Spinner mTemperatureUnitSpinner;
 }

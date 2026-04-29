@@ -85,6 +85,8 @@ public class WeatherWidget
         }
 
         SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+        Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
+        String temperatureSuffix = formattingData.GetTemperatureSuffix();
         for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
         {
             RemoteViews view = hourViews[hourIndex];
@@ -99,7 +101,7 @@ public class WeatherWidget
             if (record != null)
             {
                 view.setTextViewText(R.id.rep_rain, record.mRainChance + "%");
-                view.setTextViewText(R.id.rep_temp, Math.round(record.mTempActual) + "C");
+                view.setTextViewText(R.id.rep_temp, Math.round(formattingData.LocaliseTemperature(record.mTempActual)) + temperatureSuffix);
 
                 boolean day = record.mIsDay;
 

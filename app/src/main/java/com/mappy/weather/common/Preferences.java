@@ -102,4 +102,12 @@ public class Preferences
 
     public final static String KEY_SHORT_ACTIVITY_DATA = "ShortActivityData";
     public final static boolean DefaultShortActivityData = false;
+
+    // these exist in 'androidx.core:core:1.12.0', but it would increase our minimum sdk to 34
+    // https://developer.android.com/reference/androidx/core/text/util/LocalePreferences
+    // https://developer.android.com/reference/androidx/core/text/util/LocalePreferences.TemperatureUnit
+    public final static String KEY_TEMPERATURE_UNIT = "TemperatureUnit";
+    public final static int Temperature_Celsius = 0;
+    public final static int Temperature_Fahrenheit = 1;
+    public final static int DefaultTemperatureUnit = Temperature_Celsius;
 }

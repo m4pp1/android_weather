@@ -202,6 +202,8 @@ public class WeatherActivity
         Button forceButton = findViewById(R.id.weather_cfg_force_button);
         forceButton.setOnClickListener(v -> { ForceFetch(); });
 
+        Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
+
         // get records
         if (mCache == null)
         {
@@ -265,7 +267,7 @@ public class WeatherActivity
             //listView.setHasFixedSize(true); << optimisation, if assets permit
 
             LoadEnabledColumns();
-            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, mDays, listView, mEnabledColumns);
+            mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, mDays, listView, localisationData, mEnabledColumns);
             listView.setAdapter(mWeatherAdapter);
             ScrollToNow();
         }
@@ -369,7 +371,7 @@ public class WeatherActivity
                     SetColumnEnabled(element, checked);
 
                     mWeatherAdapter.RefreshColumns(mEnabledColumns);
-                    setColumnHeaders(findViewById(R.id.weather_cfg_header));
+                    setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
 
                     SetMenuItemIcon(menuItem, checked);
 
@@ -390,7 +392,7 @@ public class WeatherActivity
 
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
-        setColumnHeaders(linearLayout);
+        setColumnHeaders(linearLayout, localisationData);
 
         int color = getResources().getColor(R.color.colorPrimary, getTheme());
         linearLayout.setBackgroundColor(color);
@@ -652,10 +654,10 @@ public class WeatherActivity
             ImageView mImageView;
         }
 
-        public WeatherElementAdapter(Forecast.Record.Element[] columns, boolean shortActivityData, boolean isHeader)
+        public WeatherElementAdapter(Forecast.Record.Element[] columns, Forecast.FormattingData localisationData, boolean isHeader)
         {
             mColumns = columns;
-            mShortActivityData = shortActivityData;
+            mFormattingData = localisationData;
             mIsHeader = isHeader;
         }
 
@@ -692,7 +694,13 @@ public class WeatherActivity
 
             if (mRecord == null)
             {
-                holder.mTextView.setText(element.mText);
+                String text = element.mText;
+                if (element.mType == Forecast.Record.Element.Type.DoubleTemp) // hangs head
+                {
+                    text = text.substring(0, text.length() - 1);
+                    text += mFormattingData.GetTemperatureSuffix();
+                }
+                holder.mTextView.setText(text);
 
                 // since text is multiple lines, it isn't as important that it's vertically centred
                 // but it is important that it isn't clipped
@@ -708,7 +716,7 @@ public class WeatherActivity
 
         String FormatDouble(double d)
         {
-            if (mShortActivityData)
+            if (mFormattingData.mShortActivityData)
                 return Long.toString(Math.round(d));
             else
                 return Double.toString(d);
@@ -721,7 +729,7 @@ public class WeatherActivity
                 case Date:
                 {
                     Date value = mRecord.GetDate(element);
-                    if (mShortActivityData)
+                    if (mFormattingData.mShortActivityData)
                     {
                         String hourSuffixText = holder.mTextView.getContext().getString(R.string.weather_short_data_hour_suffix);
                         holder.mTextView.setText(mShortDateFormat.format(value) + hourSuffixText);
@@ -739,7 +747,8 @@ public class WeatherActivity
                 case DoubleTemp:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText(FormatDouble(value) + "°");
+                    double localisedValue = mFormattingData.LocaliseTemperature(value);
+                    holder.mTextView.setText(FormatDouble(localisedValue) + "°");
                 }
                 break;
                 case DoubleSpeed:
@@ -795,8 +804,8 @@ public class WeatherActivity
 
         final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
         final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
+        final Forecast.FormattingData mFormattingData;
         Forecast.Record.Element[] mColumns;
-        final boolean mShortActivityData;
         Forecast.Record mRecord;
         final boolean mIsHeader;
     }
@@ -897,7 +906,7 @@ public class WeatherActivity
             WeatherElementAdapter mElementAdapter;
             MyLinearLayoutManager mElementLinearLayoutManager;
 
-            public ViewHolder_Mid(@NonNull View itemView, Forecast.Record.Element[] columns, boolean shortActivityData)
+            public ViewHolder_Mid(@NonNull View itemView, Forecast.Record.Element[] columns, Forecast.FormattingData localisationData)
             {
                 super(itemView);
 
@@ -910,7 +919,7 @@ public class WeatherActivity
                 //mElementsView.setHasFixedSize(true);
                 mElementsView.setLayoutManager(mElementLinearLayoutManager);
 
-                mElementAdapter = new WeatherElementAdapter(columns, shortActivityData, false);
+                mElementAdapter = new WeatherElementAdapter(columns, localisationData, false);
                 mElementsView.setAdapter(mElementAdapter);
             }
 
@@ -944,12 +953,14 @@ public class WeatherActivity
                 ArrayList<Row> records,
                 Forecast.Day[] days,
                 RecyclerView listView,
+                Forecast.FormattingData formattingData,
                 Forecast.Record.Element[] columns)
         {
             mContext = context;
             mRecords = records;
             mDays = days;
             mListView = listView;
+            mFormattingData = formattingData;
             mColumns = columns;
 
             setHasStableIds(true);
@@ -988,8 +999,7 @@ public class WeatherActivity
             else if (viewType == Row.Type.Mid.ordinal())
             {
                 View view = layoutInflater.inflate(R.layout.weather_activity_row_mid, parent, false);
-                boolean shortActivityData = Preferences.GetBool(mContext, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
-                return new ViewHolder_Mid(view, mColumns, shortActivityData);
+                return new ViewHolder_Mid(view, mColumns, mFormattingData);
             }
             else if (viewType == Row.Type.Bot.ordinal())
             {
@@ -1015,13 +1025,14 @@ public class WeatherActivity
         }
 
         final Context mContext;
+        final Forecast.FormattingData mFormattingData;
         Forecast.Record.Element[] mColumns;
         final ArrayList<Row> mRecords;
         final Forecast.Day[] mDays;
         final RecyclerView mListView;
     };
 
-    public void setColumnHeaders(LinearLayout linearLayout)
+    public void setColumnHeaders(LinearLayout linearLayout, Forecast.FormattingData formattingData)
     {
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 
@@ -1031,7 +1042,7 @@ public class WeatherActivity
         recyclerView.setLayoutManager(linearLayoutManager);
         //recyclerView.setHasFixedSize(true);
 
-        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, false, true);
+        WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, formattingData, true);
         recyclerView.setAdapter(weatherElementAdapter);
     }
 }
