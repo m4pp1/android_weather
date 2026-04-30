@@ -211,6 +211,11 @@ public class Forecast implements Serializable
                 return tempC;
         }
 
+        public boolean UnitRemoveFractional()
+        {
+            return mUnit == Preferences.Temperature_Fahrenheit;
+        }
+
         public String GetTemperatureSuffix()
         {
             if (mUnit == Preferences.Temperature_Fahrenheit)

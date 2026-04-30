@@ -7,6 +7,8 @@ package com.mappy.weather.activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -630,7 +632,7 @@ public class WeatherActivity
     {
         static class ViewHolder extends RecyclerView.ViewHolder
         {
-            ViewHolder(View view, boolean isHeader)
+            ViewHolder(View view, Forecast.FormattingData formattingData, boolean isHeader)
             {
                 super(view);
 
@@ -647,6 +649,40 @@ public class WeatherActivity
                     //   different font sizes, which looks odd
                     mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
                 }
+                else
+                {
+                    if (formattingData.mShortActivityData)
+                        mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); // bit bigger
+                    else
+                        mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); // default
+                }
+
+                // there's quite a lot of code here, but at least it only runs when ViewHolders are created (first time)
+                // measure text (with the current text scaling settings)
+                // and adjust so all Element's text widths will be that large
+                // so they all right align consistently
+                android.graphics.Paint paint = mTextView.getPaint();
+                String[] wideStrings =
+                {
+                    "100.9°", // we round() Fahrenheit, but not speed. let's just go long
+                    "00:00"
+                };
+                int widest = 0;
+                for(String s : wideStrings)
+                {
+                    Rect bounds = new Rect();
+                    paint.getTextBounds(s, 0, s.length(), bounds);
+                    int widthPixels = Math.round(paint.measureText(s));
+                    widest = Math.max(widest, widthPixels);
+                }
+
+                Paint.FontMetricsInt fm = paint.getFontMetricsInt();
+                int height = fm.descent - fm.ascent;
+
+                ViewGroup.LayoutParams layoutParams = mTextView.getLayoutParams();
+                layoutParams.width = widest;
+                layoutParams.height = height;
+                mTextView.setLayoutParams(layoutParams);
             }
 
             ViewGroup mTextWrapper;
@@ -654,10 +690,10 @@ public class WeatherActivity
             ImageView mImageView;
         }
 
-        public WeatherElementAdapter(Forecast.Record.Element[] columns, Forecast.FormattingData localisationData, boolean isHeader)
+        public WeatherElementAdapter(Forecast.Record.Element[] columns, Forecast.FormattingData formattingData, boolean isHeader)
         {
             mColumns = columns;
-            mFormattingData = localisationData;
+            mFormattingData = formattingData;
             mIsHeader = isHeader;
         }
 
@@ -667,7 +703,7 @@ public class WeatherActivity
         {
             LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
             View view = layoutInflater.inflate(R.layout.weather_element, parent, false);
-            return new WeatherElementAdapter.ViewHolder(view, mIsHeader);
+            return new WeatherElementAdapter.ViewHolder(view, mFormattingData, mIsHeader);
         }
 
         @Override
@@ -714,12 +750,18 @@ public class WeatherActivity
             holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
-        String FormatDouble(double d)
+        String FormatDouble(double d, boolean isTemperature)
         {
+            boolean isShort;
             if (mFormattingData.mShortActivityData)
+                isShort = true;
+            else
+                isShort = isTemperature && mFormattingData.UnitRemoveFractional();
+
+            if (isShort)
                 return Long.toString(Math.round(d));
             else
-                return Double.toString(d);
+                return String.format("%.1f", d);
         }
 
         boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Forecast.Record.Element element)
@@ -748,19 +790,19 @@ public class WeatherActivity
                 {
                     double value = mRecord.GetElementDouble(element);
                     double localisedValue = mFormattingData.LocaliseTemperature(value);
-                    holder.mTextView.setText(FormatDouble(localisedValue) + "°");
+                    holder.mTextView.setText(FormatDouble(localisedValue, true) + "°");
                 }
                 break;
                 case DoubleSpeed:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText(FormatDouble(value));
+                    holder.mTextView.setText(FormatDouble(value, false));
                 }
                 break;
                 case DoubleMM:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value > 0) ? FormatDouble(value) : "-");
+                    holder.mTextView.setText((value > 0) ? FormatDouble(value, false) : "-");
                 }
                 break;
                 case DoublePollen:
@@ -769,7 +811,7 @@ public class WeatherActivity
                     //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
                     //   grains of pollen in one cubic metre of air, exceeds 50
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value >= 0) ? FormatDouble(value) : "-");
+                    holder.mTextView.setText((value >= 0) ? FormatDouble(value, false) : "-");
                 }
                 break;
                 case IntUVIndex:
