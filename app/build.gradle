@@ -98,6 +98,10 @@ android {
             //   you need both the manifest and build.gradle change
             // - my issue was Serializable which didn't @Keep,
             //   so gson couldn't see names to deserialize correctly
+            // - another issue was getting 'java.lang.IllegalArgumentException'
+            //   on 'notification_action.xml' in task ':app:mergeSignedReleaseResources'
+            //   during a build. this then broke all subsequent builds *until i did a clean*.
+            //   disabling 'org.gradle.unsafe.configuration-cache' didn't seem to help.
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
