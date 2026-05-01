@@ -66,7 +66,7 @@ public class WeatherWidget
 
         // synchronously last good data
         Forecast forecast = cache.GetCachedForecast();
-        FLogger.Log(TAG, "Got forecast");
+        FLogger.Log(TAG, "Got " + (forecast != null ? "valid" : "null") + " forecast");
 
         // fetch icons
         HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
@@ -87,6 +87,7 @@ public class WeatherWidget
         SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
         String temperatureSuffix = formattingData.GetTemperatureSuffix();
+        int numValidRecords = 0;
         for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
         {
             RemoteViews view = hourViews[hourIndex];
@@ -109,6 +110,7 @@ public class WeatherWidget
                 WeatherIcons.Condition condition = conditions.get(key);
                 if (condition != null)
                     icon = condition.mResource;
+                numValidRecords++;
             }
             else
             {
@@ -121,7 +123,7 @@ public class WeatherWidget
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);
         }
 
-        FLogger.Log(TAG, "Trigger Android update");
+        FLogger.Log(TAG, "Trigger Android update (" + numValidRecords + " valid records)");
         appWidgetManager.updateAppWidget(id, mainView);
 
         /*
