@@ -40,20 +40,36 @@
 
         </LinearLayout>
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/weather_cfg_list"
+        <LinearLayout
+            android:id="@+id/weather_cfg_body"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:choiceMode="singleChoice"
-            android:divider="@null"
-            android:fadeScrollbars="false"
-            android:padding="@dimen/blob_outer_padding"
-            android:scrollbarStyle="outsideOverlay"
-            android:scrollbars="vertical"
-            tools:listitem="@layout/weather_activity_row_mid">
+            android:orientation="vertical">
 
-        </androidx.recyclerview.widget.RecyclerView>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/weather_cfg_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:choiceMode="singleChoice"
+                android:divider="@null"
+                android:fadeScrollbars="false"
+                android:padding="@dimen/blob_outer_padding"
+                android:scrollbarStyle="outsideOverlay"
+                android:scrollbars="vertical"
+                tools:visibility="visible"
+                tools:listitem="@layout/weather_activity_row_mid">
+
+            </androidx.recyclerview.widget.RecyclerView>
+
+            <TextView
+                android:id="@+id/weather_cfg_no_data"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center|clip_vertical"
+                android:text="@string/weather_act_no_data"
+                tools:visibility="gone" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/weather_cfg_footer_group"

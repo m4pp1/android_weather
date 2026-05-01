@@ -215,6 +215,7 @@ public class WeatherActivity
             LoadCacheClicked();
         }
 
+        boolean hasValidData = false;
         if (mCache != null)
         {
             Forecast forecast = mCache.GetCachedForecast();
@@ -256,6 +257,7 @@ public class WeatherActivity
                         mRecords.add(bot);
                     }
 
+                    hasValidData = true;
                     //break; // debug HACK
                 }
             }
@@ -272,6 +274,15 @@ public class WeatherActivity
             mWeatherAdapter = new WeatherRecordAdapter(this, mRecords, mDays, listView, localisationData, mEnabledColumns);
             listView.setAdapter(mWeatherAdapter);
             ScrollToNow();
+        }
+
+        // show either listview or error message, based on availability of data
+        {
+            RecyclerView listView   = findViewById(R.id.weather_cfg_list);
+            TextView noDataTextView = findViewById(R.id.weather_cfg_no_data);
+
+            listView.setVisibility(      hasValidData ? View.VISIBLE : View.GONE   );
+            noDataTextView.setVisibility(hasValidData ? View.GONE    : View.VISIBLE);
         }
 
         // widget id

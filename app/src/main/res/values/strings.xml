@@ -28,6 +28,7 @@
     <string name="weather_act_approx_suffix">(approx)</string>
     <string name="weather_act_appdrawer_open">Open drawer</string>
     <string name="weather_act_appdrawer_close">Close drawer</string>
+    <string name="weather_act_no_data">No data for current time\n\nClick refresh to fetch latest forecast</string>
     <string name="weather_act_now">NOW</string>
     <string name="weather_act_refresh">Refresh</string>
     <string name="weather_act_appdrawer_manage_locations">"Manage locations"</string>
