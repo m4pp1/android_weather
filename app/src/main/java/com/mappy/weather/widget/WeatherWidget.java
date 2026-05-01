@@ -98,7 +98,7 @@ public class WeatherWidget
             view.setTextViewText(R.id.rep_time, shortTime);
 
             Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : null;
-            int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
+            int icon = android.R.drawable.ic_delete;
             if (record != null)
             {
                 view.setTextViewText(R.id.rep_rain, record.mRainChance + "%");

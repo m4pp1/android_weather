@@ -22,6 +22,7 @@ import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
@@ -473,7 +474,9 @@ public class WeatherActivity
                 selectedRow = i;
         }
 
-        if (selectedRow != -1)
+        if (selectedRow == -1)
+            Toast.makeText(this, getString(R.string.weather_act_invalid_now), Toast.LENGTH_SHORT).show();
+        else
         {
             RecyclerView listView = findViewById(R.id.weather_cfg_list);
 
