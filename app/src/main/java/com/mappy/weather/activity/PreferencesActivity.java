@@ -40,10 +40,7 @@ public class PreferencesActivity extends AppCompatActivity
         saveButton.setOnClickListener(v ->
             {
                 if (TrySave())
-                {
-                    ForceFetch();
                     onBackPressed();
-                }
             });
     }
 
@@ -109,12 +106,23 @@ public class PreferencesActivity extends AppCompatActivity
         if (numHoursOnWidget < 0)
             return false;
 
+        // imo only a subset of changes require us to explicitly fetch the forecast again.
+        // we do have a refresh button, so the user is completely capable of manually refreshing
+        boolean needsFetch = false;
+        int oldNumDays = Preferences.GetInt(this, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
+        if (numDays != oldNumDays)
+            needsFetch = true;
+
         // config write
         Preferences.SetInt(this, Preferences.KEY_NUM_DAYS, numDays);
         Preferences.SetInt(this, Preferences.KEY_FETCH_FREQUENCY_HOURS, fetchFrequencyHours);
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
         Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
+
+        // now we have completed, if there were no errors...
+        if (needsFetch)
+            ForceFetch();
 
         return true;
     }
