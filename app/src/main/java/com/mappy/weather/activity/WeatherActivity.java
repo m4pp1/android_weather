@@ -640,27 +640,15 @@ public class WeatherActivity
                 mTextView = view.findViewById(R.id.weather_element_text);
                 mImageView = view.findViewById(R.id.weather_element_icon);
 
-                if (isHeader)
-                {
-                    // - for non-header elements, we can just let text scaling happen,
-                    //   as there isn't much to fit anyway
-                    // - for the headers, we have to be a bit more careful.
-                    //   we could use autosize, but we end up with some headings being in
-                    //   different font sizes, which looks odd
-                    mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-                }
-                else
-                {
-                    if (formattingData.mShortActivityData)
-                        mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); // bit bigger
-                    else
-                        mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); // default
-                }
-
                 // there's quite a lot of code here, but at least it only runs when ViewHolders are created (first time)
                 // measure text (with the current text scaling settings)
                 // and adjust so all Element's text widths will be that large
                 // so they all right align consistently
+                if (formattingData.mShortActivityData)
+                    mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); // bit bigger
+                else
+                    mTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); // default
+
                 android.graphics.Paint paint = mTextView.getPaint();
                 String[] wideStrings =
                 {
@@ -683,6 +671,14 @@ public class WeatherActivity
                 layoutParams.width = widest;
                 layoutParams.height = height;
                 mTextView.setLayoutParams(layoutParams);
+
+                // finally, header elements...
+                // - these should retain the box sizing of the previous calculations
+                //   so column headers are aligned with column data
+                // - however, their is more text to display and it shouldn't be
+                //   truncated in weird ways, so force the text size
+                if (isHeader)
+                    mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             }
 
             ViewGroup mTextWrapper;
