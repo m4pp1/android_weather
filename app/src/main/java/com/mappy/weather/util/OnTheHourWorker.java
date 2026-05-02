@@ -244,10 +244,11 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         if (params.mCreateWorker)
         {
             // when
-            long delayMs = 0;
+            long delayMs;
             if (params.mForceRefresh)
             {
                 FLogger.Log(mTAG, "CreateWorker now");
+                delayMs = 0;
             }
             else
             {
@@ -266,7 +267,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             // what
             Data.Builder builder = new Data.Builder();
             BuildInputData(builder, params.mForceRefresh, tag);
-            builder.putBoolean(PotentiallyExpeditedWorker.KEY_IS_EXPEDITED, (delayMs == 0));
+            builder.putBoolean(PotentiallyExpeditedWorker.KEY_IS_EXPEDITED, params.mForceRefresh);
 
             Class<? extends PotentiallyExpeditedWorker> workerClass = GetWorkerClass();
             OneTimeWorkRequest.Builder widgetWorkRequestBuilder =
@@ -275,7 +276,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
                             .setInputData(builder.build())
                             .addTag(tag);
 
-            if (delayMs == 0)
+            if (params.mForceRefresh)
                 widgetWorkRequestBuilder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST);
             else
                 widgetWorkRequestBuilder.setInitialDelay(delayMs, TimeUnit.MILLISECONDS);
