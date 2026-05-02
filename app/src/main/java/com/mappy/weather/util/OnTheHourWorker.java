@@ -44,7 +44,6 @@ import java.util.concurrent.TimeUnit;
 
 public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 {
-    private static final boolean DebugPreventAllForceRefresh = false; // useful in some debug cases
     public static final boolean DebugFrequentUpdates = false;
     public static final boolean DebugArtificialWaitInWorker = true; // slower = easier to watch status
 
@@ -225,11 +224,8 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
         if (createWorker)
         {
-            if (DebugPreventAllForceRefresh == false)
-            {
-                // we were queued by Resurrector, or a manual location change
-                forceRefresh = PreventAllForceRefresh(forceRefresh);
-            }
+            // we were queued by Resurrector, or a manual location change
+            forceRefresh = PreventAllForceRefresh(forceRefresh);
 
             // if it's a requeue, there won't be a job anyway, so skip logic
             if (!isRequeue)
