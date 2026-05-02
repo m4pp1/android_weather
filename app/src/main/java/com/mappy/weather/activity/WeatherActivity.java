@@ -520,6 +520,11 @@ public class WeatherActivity
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
     }
 
+    // relay to RefreshCache
+    // this does what ForceFetch() does, and more.
+    // specifically
+    // - clear/recreate Cache's HashMap entries
+    // - explicitly reset the widget
     void LoadCacheClicked()
     {
         if (mWidgetId == -1)
@@ -530,6 +535,8 @@ public class WeatherActivity
         }
     }
 
+    // just instructs the current Cache to recreate its Worker and refresh.
+    // the only feedback the widget will get is the completed callback)
     void ForceFetch()
     {
         if (mWidgetId != -1)
