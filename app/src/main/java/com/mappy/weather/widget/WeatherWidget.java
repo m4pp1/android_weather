@@ -64,6 +64,12 @@ public class WeatherWidget
                 .ThreadPolicy.Builder().permitAll().build();
         StrictMode.setThreadPolicy(policy);
 
+        // catch "A resource failed to call end"
+        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects()
+                .penaltyLog()
+                .build());
+
         // synchronously last good data
         Forecast forecast = cache.GetCachedForecast();
         FLogger.Log(TAG, "Got " + (forecast != null ? "valid" : "null") + " forecast");

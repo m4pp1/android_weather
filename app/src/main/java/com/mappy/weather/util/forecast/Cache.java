@@ -342,6 +342,8 @@ public class Cache extends OnTheHourWorker
             // produce a string from the decompressed output
             byte[] decompressedBytes = byteOutputStream.toByteArray();
             uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
+
+            gzipInputStream.close();
         }
         catch (Exception e)
         {
