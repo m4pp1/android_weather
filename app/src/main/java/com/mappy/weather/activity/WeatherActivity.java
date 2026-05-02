@@ -129,7 +129,10 @@ public class WeatherActivity
             forceRefresh = true;
         }
 
-        mCache = Cache.Get(this, mWidgetId, CreateWorker, forceRefresh);
+        Cache.Params params = new Cache.Params();
+        params.mCreateWorker = CreateWorker; // this is currently false :P
+        params.mForceRefresh = true;
+        mCache = Cache.Get(this, mWidgetId, params);
         mCache.Register(this);
 
         WorkInfo.State state = mCache.GetWorkerState();

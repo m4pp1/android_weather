@@ -55,11 +55,11 @@ public class Cache extends OnTheHourWorker
 
     static HashMap<Integer, Cache> mHashMap = new HashMap<>();
 
-    public static Cache Get(Context context, int widgetId, boolean createWorker, boolean forceRefreshIfNoCache)
+    public static Cache Get(Context context, int widgetId, Params params)
     {
         if (!mHashMap.containsKey(widgetId))
         {
-            Cache cache = new Cache(context, widgetId, createWorker, forceRefreshIfNoCache);
+            Cache cache = new Cache(context, widgetId, params);
             mHashMap.put(widgetId, cache);
         }
 
@@ -105,11 +105,11 @@ public class Cache extends OnTheHourWorker
     // main lifetime stuff
     //
 
-    Cache(Context context, int widgetId, boolean createWorker, boolean forceRefresh)
+    Cache(Context context, int widgetId, Params params)
     {
-        super(context, createWorker, TAG);
+        super(context, TAG);
 
-        FLogger.Log(TAG, "ctor(widgetId=" + widgetId + ", createWorker=" + createWorker +")");
+        FLogger.Log(TAG, "ctor(widgetId=" + widgetId + ", createWorker=" + params.mCreateWorker + ")");
 
         mWidgetId = widgetId;
 
@@ -119,7 +119,7 @@ public class Cache extends OnTheHourWorker
 
         LoadCache();
 
-        CreateWorker(createWorker, forceRefresh, false);
+        CreateWorker(params);
     }
 
     @Override
@@ -206,7 +206,10 @@ public class Cache extends OnTheHourWorker
     // gentler version of Invalidate() which just resets the worker (and triggers an update)
     public void RefreshWorker()
     {
-        CreateWorker(true, true, false);
+        Params params = new Params();
+        params.mCreateWorker = true;
+        params.mForceRefresh = true;
+        CreateWorker(params);
     }
 
     //
@@ -573,7 +576,12 @@ public class Cache extends OnTheHourWorker
             if (state.equals(WorkInfo.State.CANCELLED))
                 FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
             else
-                CreateWorker(true, false, true);
+            {
+                Params params = new Params();
+                params.mCreateWorker = true;
+                params.mIsRequeue = true;
+                CreateWorker(params);
+            }
         });
     }
 }

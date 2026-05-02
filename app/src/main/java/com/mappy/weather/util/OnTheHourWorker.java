@@ -47,7 +47,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
     final protected Context mContext;
     final String mTAG;
 
-    public OnTheHourWorker(Context context, boolean createWorker, String tag)
+    public OnTheHourWorker(Context context, String tag)
     {
         mContext = context;
         mTAG = tag;
@@ -57,7 +57,6 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         // sadly we can't call CreateWorker() here:
         // java requires that calling your base ctor is the first thing you do in a ctor,
         // so derived class hasn't had a chance to initialize yet
-        //CreateWorker(createWorker, false, false);
     }
 
     @Override
@@ -210,19 +209,26 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         return false;
     }
 
+    public static class Params
+    {
+        public boolean mCreateWorker = false;
+        public boolean mForceRefresh = false;
+        public boolean mIsRequeue = false;
+    };
+
     // createWorker is false in initial call from weather configure activity, for debugging,
     // in that case we just want to observe the current state, otherwise we want a worker
-    protected void CreateWorker(boolean createWorker, boolean forceRefresh, boolean isRequeue)
+    protected void CreateWorker(Params params)
     {
         String tag = GetWorkerTag();
         FLogger.Log(mTAG, "CreateWorker " + tag);
 
         WorkManager workManager = WorkManager.getInstance(mContext);
 
-        if (createWorker)
+        if (params.mCreateWorker)
         {
             // if it's a requeue, there won't be a job anyway, so skip logic
-            if (!isRequeue)
+            if (!params.mIsRequeue)
             {
                 // should occur on first use, ie. there is no scheduled job
                 // or when we've manually cancelled the job
@@ -230,16 +236,16 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
                 FLogger.Log(mTAG, "JobExists:" + jobExists);
                 if (!jobExists)
                 {
-                    forceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
+                    params.mForceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
                 }
             }
         }
 
-        if (createWorker)
+        if (params.mCreateWorker)
         {
             // when
             long delayMs = 0;
-            if (forceRefresh)
+            if (params.mForceRefresh)
             {
                 FLogger.Log(mTAG, "CreateWorker now");
             }
@@ -259,7 +265,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
             // what
             Data.Builder builder = new Data.Builder();
-            BuildInputData(builder, forceRefresh, tag);
+            BuildInputData(builder, params.mForceRefresh, tag);
             builder.putBoolean(PotentiallyExpeditedWorker.KEY_IS_EXPEDITED, (delayMs == 0));
 
             Class<? extends PotentiallyExpeditedWorker> workerClass = GetWorkerClass();
@@ -276,7 +282,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
             OneTimeWorkRequest widgetWorkRequest = widgetWorkRequestBuilder.build();
 
-            ExistingWorkPolicy existingPolicy = forceRefresh ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
+            ExistingWorkPolicy existingPolicy = params.mForceRefresh ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
             FLogger.Log(mTAG, "CreateWorker with policy " + existingPolicy.toString());
 
             workManager.enqueueUniqueWork(tag, existingPolicy, widgetWorkRequest);
