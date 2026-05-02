@@ -427,11 +427,6 @@ public class WeatherActivity
             });
         ShowDebugs(debugsCheckBox.isChecked());
 
-        // load cache
-        Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
-        //loadCacheButton.setEnabled(mCache == null);
-        loadCacheButton.setOnClickListener(v -> { LoadCacheClicked(); });
-
         // show logs
         Button showLogsButton = findViewById(R.id.weather_cfg_logs);
         showLogsButton.setOnClickListener(v ->

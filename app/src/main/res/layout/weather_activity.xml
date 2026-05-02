@@ -172,12 +172,6 @@
                 </LinearLayout>
 
                 <Button
-                    android:id="@+id/weather_cfg_load_cache"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/weather_act_debug_load_cache" />
-
-                <Button
                     android:id="@+id/weather_cfg_logs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

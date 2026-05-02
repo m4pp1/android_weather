@@ -20,7 +20,6 @@
     <string name="weather_act_debug_force_button">Force</string>
     <string name="weather_act_debug_cancel_button">Cancel</string>
     <string name="weather_act_debug_last_fetch_label">Last fetch:</string>
-    <string name="weather_act_debug_load_cache">Load cache</string>
     <string name="weather_act_debug_logs">Open logs</string>
     <string name="weather_act_debug_show">Show debug info</string>
 
