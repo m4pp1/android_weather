@@ -102,7 +102,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
     // interface for derived classes
     //
 
-    abstract protected boolean PreventAllForceRefresh(boolean forceRefresh);
+    abstract protected boolean ExternalForceRefresh();
     abstract protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag);
     abstract protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass();
     abstract protected void MainThread_StatusChanged(WorkInfo.State state);
@@ -225,7 +225,8 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         if (createWorker)
         {
             // we were queued by Resurrector, or a manual location change
-            forceRefresh = PreventAllForceRefresh(forceRefresh);
+            if (ExternalForceRefresh())
+                forceRefresh = true;
 
             // if it's a requeue, there won't be a job anyway, so skip logic
             if (!isRequeue)

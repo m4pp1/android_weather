@@ -496,16 +496,16 @@ public class Cache extends OnTheHourWorker
         return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
     }
 
-    @Override protected boolean PreventAllForceRefresh(boolean forceRefresh)
+    @Override protected boolean ExternalForceRefresh()
     {
         // we were queued by Resurrector, or a manual location change
         if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
         {
             mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
-            forceRefresh = true;
+            return true;
         }
 
-        return forceRefresh;
+        return false;
     }
 
     @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag)
