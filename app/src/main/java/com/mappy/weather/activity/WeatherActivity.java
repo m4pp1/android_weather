@@ -58,7 +58,6 @@ public class WeatherActivity
     implements Cache.Callback
 {
     private static final String TAG = "Weather.Configure";
-    private static final boolean CreateWorker = false; // should be true, except when debugging Worker issues
 
     static final int MENU_ID_MANAGE_LOCATIONS = -1;
     static final int MENU_ID_LOCATIONS_BASE = 0;
@@ -129,12 +128,17 @@ public class WeatherActivity
             forceRefresh = true;
         }
 
-        Cache.Params params = new Cache.Params();
-        params.mCreateWorker = CreateWorker; // this is currently false :P
-        params.mForceRefresh = forceRefresh;
-        mCache = Cache.Get(this, mWidgetId, params);
+        // fetch Cache from hashmap for our widget id
+        // - when refreshCacheAction != None, we will have just invalidated and recreated the cache
+        //   and optionally triggered a refresh
+        // - for None, in most cases the hashmap will hit, so we would never attempt to create (or refresh).
+        //   the only exceptional case is when the user deletes the location the current widget is using,
+        //   invalidating it in the hash map, and in this case we will actually new a Cache,
+        //   but we won't (and previously didn't) create a worker or trigger a refresh
+        mCache = Cache.Get(this, mWidgetId, new Cache.Params());
         mCache.Register(this);
 
+        // debug log the current worker state, probably not especially interesting tbh
         WorkInfo.State state = mCache.GetWorkerState();
         FLogger.Log(TAG, "RefreshCache() state:" + ((state != null) ? state.toString() : "null"));
     }
