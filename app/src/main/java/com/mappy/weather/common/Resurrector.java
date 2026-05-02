@@ -24,10 +24,9 @@ public class Resurrector
         {
             // given we're in the resurrector, if the debugger is attached, this is very likely a debugger load
             // so it's probably helpful to restart our WorkManager Workers
-            if (Debug.isDebuggerConnected())
-                Cache.DebugQueueWidgetReplace(id);
+            boolean forceRefresh = Debug.isDebuggerConnected();
 
-            WeatherWidget.updateAppWidget(context, appWidgetManager, id);
+            WeatherWidget.updateAppWidget(context, appWidgetManager, id, forceRefresh);
         }
     }
 }

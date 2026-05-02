@@ -161,7 +161,7 @@ public class WeatherWidget
             if (info.initialLayout == Layout)
             {
                 FLogger.Log(TAG, "WeatherWidget.onUpdate " + Integer.toString(appWidgetId));
-                updateAppWidget(context, appWidgetManager, appWidgetId);
+                updateAppWidget(context, appWidgetManager, appWidgetId, false);
             }
         }
     }
@@ -177,7 +177,7 @@ public class WeatherWidget
                 // trigger an update on the widget,
                 // which will cause it to recreate its repaint the widget (and add the cache in the process)
                 AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-                updateAppWidget(context, appWidgetManager, handle);
+                updateAppWidget(context, appWidgetManager, handle, false);
             }
         }
 
@@ -188,13 +188,13 @@ public class WeatherWidget
     }
     static CacheChangedHandler mHandler = new CacheChangedHandler();
 
-    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
+    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId, boolean forceRefresh)
     {
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(TAG, "weather updateAppWidget");
 
         // ensure a cache is created for this appWidgetId
-        Cache cache = Cache.Get(context, appWidgetId, true);
+        Cache cache = Cache.Get(context, appWidgetId, true, forceRefresh);
 
         // hook us up as a callback
         cache.Register(mHandler);
@@ -251,7 +251,7 @@ public class WeatherWidget
             for(int widgetId : widgetIds)
             {
                 FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
-                updateAppWidget(context, appWidgetManager, widgetId);
+                updateAppWidget(context, appWidgetManager, widgetId, false);
             }
         }
     }
@@ -265,16 +265,13 @@ public class WeatherWidget
         // this will also call Cache.close() which effectively kills the Observer
         Cache.Invalidate(context, appWidgetId);
 
-        if (bFull)
-        {
-            // use a debug mechanism to cause the next Worker setup to be 'REPLACE',
-            // which will cause it to be run immediately (fetching data)
-            Cache.DebugQueueWidgetReplace(appWidgetId);
-        }
+        // use a debug mechanism to cause the next Worker setup to be 'REPLACE',
+        // which will cause it to be run immediately (fetching data)
+        boolean forceRefresh = bFull;
 
         // trigger an update on the widget,
         // which will cause it to recreate its repaint the widget (and add the cache in the process)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-        updateAppWidget(context, appWidgetManager, appWidgetId);
+        updateAppWidget(context, appWidgetManager, appWidgetId, forceRefresh);
     }
 }

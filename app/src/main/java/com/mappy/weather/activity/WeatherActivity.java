@@ -122,10 +122,14 @@ public class WeatherActivity
         }
 
         // indirectly call Cache.Invalidate() to unload our cache entry
+        boolean forceRefresh = false;
         if (refreshCacheAction != RefreshCacheAction.None)
+        {
             WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId, refreshCacheAction == RefreshCacheAction.Full);
+            forceRefresh = true;
+        }
 
-        mCache = Cache.Get(this, mWidgetId, CreateWorker);
+        mCache = Cache.Get(this, mWidgetId, CreateWorker, forceRefresh);
         mCache.Register(this);
 
         WorkInfo.State state = mCache.GetWorkerState();

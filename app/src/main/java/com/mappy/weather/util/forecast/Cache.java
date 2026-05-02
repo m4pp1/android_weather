@@ -51,18 +51,12 @@ public class Cache extends OnTheHourWorker
     //
 
     static HashMap<Integer, Cache> mHashMap = new HashMap<>();
-    static List<Integer> mDebugWidgetsRequiringWorkReplace = new ArrayList<>();
 
-    public static void DebugQueueWidgetReplace(int widgetId)
-    {
-        mDebugWidgetsRequiringWorkReplace.add(widgetId);
-    }
-
-    public static Cache Get(Context context, int widgetId, boolean createWorker)
+    public static Cache Get(Context context, int widgetId, boolean createWorker, boolean forceRefreshIfNoCache)
     {
         if (!mHashMap.containsKey(widgetId))
         {
-            Cache cache = new Cache(context, widgetId, createWorker);
+            Cache cache = new Cache(context, widgetId, createWorker, forceRefreshIfNoCache);
             mHashMap.put(widgetId, cache);
         }
 
@@ -108,7 +102,7 @@ public class Cache extends OnTheHourWorker
     // main lifetime stuff
     //
 
-    Cache(Context context, int widgetId, boolean createWorker)
+    Cache(Context context, int widgetId, boolean createWorker, boolean forceRefresh)
     {
         super(context, createWorker, TAG);
 
@@ -122,7 +116,7 @@ public class Cache extends OnTheHourWorker
 
         LoadCache();
 
-        CreateWorker(createWorker, false, false);
+        CreateWorker(createWorker, forceRefresh, false);
     }
 
     @Override
@@ -494,18 +488,6 @@ public class Cache extends OnTheHourWorker
     @Override protected String GetWorkerTag()
     {
         return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
-    }
-
-    @Override protected boolean ExternalForceRefresh()
-    {
-        // we were queued by Resurrector, or a manual location change
-        if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
-        {
-            mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
-            return true;
-        }
-
-        return false;
     }
 
     @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag)

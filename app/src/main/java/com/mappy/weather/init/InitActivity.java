@@ -104,13 +104,14 @@ public class InitActivity
             return;
         }
 
+        // (we have a handle, so..) launched from widget configure
         // deviate from the sample
         Context context = getApplicationContext();
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
 
         AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(mWidgetId);
         if (info.initialLayout == WeatherWidget.Layout)
-            WeatherWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
+            WeatherWidget.updateAppWidget(context, appWidgetManager, mWidgetId, false);
         else
             Log.d(TAG, "unrecognised layout type");
     }

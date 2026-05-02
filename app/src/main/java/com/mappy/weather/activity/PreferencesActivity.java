@@ -27,7 +27,7 @@ public class PreferencesActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
-        mCache = Cache.Get(this, mWidgetId, false);
+        mCache = Cache.Get(this, mWidgetId, false, false);
 
         setContentView(R.layout.preferences);
 
