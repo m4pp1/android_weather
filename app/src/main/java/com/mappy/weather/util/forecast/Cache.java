@@ -46,6 +46,9 @@ public class Cache extends OnTheHourWorker
 {
     private static final String TAG = "Weather.Forecast.Cache";
 
+    private static final boolean DebugFrequentUpdates = false;
+    private static final boolean DebugArtificialWaitInWorker = true; // slower = easier to watch status
+
     //
     // singleton access
     //
@@ -484,6 +487,24 @@ public class Cache extends OnTheHourWorker
     //
     // implement OnTheHourWorker methods
     //
+
+    @Override
+    protected Calendar GetNextTime()
+    {
+        Calendar nextTime = Calendar.getInstance();
+
+        if (DebugFrequentUpdates)
+            nextTime.add(Calendar.SECOND, 20);
+        else
+        {
+            nextTime.add(Calendar.HOUR_OF_DAY, 1);
+            nextTime.set(Calendar.MINUTE, 0);
+            nextTime.set(Calendar.SECOND, 0);
+            nextTime.set(Calendar.MILLISECOND, 0);
+        }
+
+        return nextTime;
+    }
 
     @Override protected String GetWorkerTag()
     {

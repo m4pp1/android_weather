@@ -44,9 +44,6 @@ import java.util.concurrent.TimeUnit;
 
 public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 {
-    public static final boolean DebugFrequentUpdates = false;
-    public static final boolean DebugArtificialWaitInWorker = true; // slower = easier to watch status
-
     final protected Context mContext;
     final String mTAG;
 
@@ -102,6 +99,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
     // interface for derived classes
     //
 
+    abstract protected Calendar GetNextTime();
     abstract protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag);
     abstract protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass();
     abstract protected void MainThread_StatusChanged(WorkInfo.State state);
@@ -247,23 +245,13 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             }
             else
             {
-                Calendar startOfNextHour = Calendar.getInstance();
-                if (DebugFrequentUpdates)
-                    startOfNextHour.add(Calendar.SECOND, 20);
-                else
-                {
-                    startOfNextHour.add(Calendar.HOUR_OF_DAY, 1);
-                    startOfNextHour.set(Calendar.MINUTE, 0);
-                    startOfNextHour.set(Calendar.SECOND, 0);
-                    startOfNextHour.set(Calendar.MILLISECOND, 0);
-                }
-
+                Calendar nextTime = GetNextTime();
                 Calendar now = Calendar.getInstance();
-                delayMs = startOfNextHour.getTimeInMillis() - now.getTimeInMillis();
+                delayMs = nextTime.getTimeInMillis() - now.getTimeInMillis();
 
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
                 Date nowDate = new Date(now.getTimeInMillis());
-                Date startOfNextHourDate = new Date(startOfNextHour.getTimeInMillis());
+                Date startOfNextHourDate = new Date(nextTime.getTimeInMillis());
                 FLogger.Log(mTAG, "CreateWorker later"
                         + " now:" + dateFormat.format(nowDate)
                         + " next:" + dateFormat.format(startOfNextHourDate));
