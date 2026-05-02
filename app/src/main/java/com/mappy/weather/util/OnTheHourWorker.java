@@ -46,7 +46,6 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 {
     private static final boolean DebugPreventAllForceRefresh = false; // useful in some debug cases
     public static final boolean DebugFrequentUpdates = false;
-    private static final boolean DebugDontCreateWorkerIfNoneFound = false;
     public static final boolean DebugArtificialWaitInWorker = true; // slower = easier to watch status
 
     final protected Context mContext;
@@ -241,10 +240,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
                 FLogger.Log(mTAG, "JobExists:" + jobExists);
                 if (!jobExists)
                 {
-                    if (DebugDontCreateWorkerIfNoneFound)
-                        createWorker = false; // useful to confirm job is still cancelled in Configure activity
-                    else
-                        forceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
+                    forceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
                 }
             }
         }
