@@ -42,12 +42,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
+public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 {
     final protected Context mContext;
     final String mTAG;
 
-    public OnTheHourWorker(Context context, String tag)
+    public WorkHelper(Context context, String tag)
     {
         mContext = context;
         mTAG = tag;
@@ -63,6 +63,11 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
     public void close()
     {
         DestroyLifecycle();
+    }
+
+    public String GetDebugTag()
+    {
+        return mTAG;
     }
 
     //
@@ -192,13 +197,17 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
 
     LiveData<List<WorkInfo>> mSavedWorkerInfo;
 
+    /* this logically can't be done synchronously, so disabling for clarity
     private boolean JobExists()
     {
-        /* this always returns null, idk why. as does getWorkInfosByTagLiveData
-        LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
-        List<WorkInfo> workInfos = listLiveData.getValue();
-         */
+        // this always returns null, idk why. as does getWorkInfosByTagLiveData
+        // ^ this is because you can't .getValue(), you have to setup an observer and wait
+        //   see StartCreateWorker() below
+        //LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
+        //List<WorkInfo> workInfos = listLiveData.getValue();
+        //
 
+        // this approach only kinda works, see comment below
         JobScheduler jobScheduler = (JobScheduler) mContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         List<JobInfo> jobInfos = jobScheduler.getAllPendingJobs();
         for(JobInfo jobInfo : jobInfos)
@@ -207,7 +216,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             return true; // note this is just "any job scheduled by our task exists". very placeholder as i can't identify them
         }
         return false;
-    }
+    }*/
 
     public static class Params
     {
@@ -216,14 +225,43 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         public boolean mIsRequeue = false;
     };
 
-    // createWorker is false in initial call from weather configure activity, for debugging,
-    // in that case we just want to observe the current state, otherwise we want a worker
-    protected void CreateWorker(Params params)
+    // - some of the later flow requires we check the job exists
+    //   before we decide what we're going to do
+    // - android doesn't expose a synchronous way of doing this,
+    //   if you try to getValue() the LiveData<> you always null
+    // - afaics their intended approach is you create an observer,
+    //   and when it is ready it will give you an onChanged()
+    //   for the *current* value (ie. this is pretty counter-intuitive imo,
+    //   because it gives you a changed event for something which
+    //   happened in the past - but in the absence of anything sync it kinda makes sense)
+    protected void StartCreateWorker(Params params)
     {
         String tag = GetWorkerTag();
         FLogger.Log(mTAG, "CreateWorker " + tag);
 
         WorkManager workManager = WorkManager.getInstance(mContext);
+        LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
+        WorkHelper thisHelper = this;
+        listLiveData.observe(this, new Observer<List<WorkInfo>>()
+        {
+            @Override
+            public void onChanged(List<WorkInfo> workInfos)
+            {
+                boolean jobExists = (workInfos != null);
+
+                thisHelper.ActuallyCreateWorker(params, jobExists);
+
+                listLiveData.removeObserver(this);
+            }
+        });
+    }
+
+    abstract protected void CreateWorkerComplete();
+
+    void ActuallyCreateWorker(Params params, boolean jobExists)
+    {
+        WorkManager workManager = WorkManager.getInstance(mContext);
+        String tag = GetWorkerTag();
 
         if (params.mCreateWorker)
         {
@@ -232,7 +270,7 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             {
                 // should occur on first use, ie. there is no scheduled job
                 // or when we've manually cancelled the job
-                boolean jobExists = JobExists();
+                //boolean jobExists = JobExists();
                 FLogger.Log(mTAG, "JobExists:" + jobExists);
                 if (!jobExists)
                 {
@@ -289,6 +327,8 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
             workManager.enqueueUniqueWork(tag, existingPolicy, widgetWorkRequest);
         }
 
+        FLogger.Log(mTAG, "Observer stuff");
+
         if (mSavedWorkerInfo != null)
             mSavedWorkerInfo.removeObservers(this);
 
@@ -335,6 +375,9 @@ public abstract class OnTheHourWorker implements LifecycleOwner, AutoCloseable
         // - if we get mSavedWorkerInfo, same
         WorkInfo.State state = GetWorkerState();
         FLogger.Log(TAG, "Query mSavedWorkerInfo got " + (state != null ? state.toString() : "null"));*/
+
+        FLogger.Log(mTAG, "Queue item completed");
+        CreateWorkerComplete();
     }
 
     public void CancelWorker()

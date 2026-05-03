@@ -17,6 +17,7 @@ import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
 import com.mappy.weather.activity.WeatherActivity;
 import com.mappy.weather.common.Preferences;
+import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
@@ -188,7 +189,7 @@ public class WeatherWidget
         }
 
         @Override
-        public void StatusChanged(Context context, int handle, WorkInfo.State newState)
+        public void StatusChanged(Context context, int handle, /*WorkInfo.State*/String newState)
         {
         }
     }
@@ -200,7 +201,7 @@ public class WeatherWidget
         FLogger.Log(TAG, "weather updateAppWidget");
 
         // ensure a cache is created for this appWidgetId
-        Cache.Params params = new Cache.Params();
+        WorkHelper.Params params = new WorkHelper.Params();
         params.mCreateWorker = true;
         params.mForceRefresh = forceRefresh;
         Cache cache = Cache.Get(context, appWidgetId, params);

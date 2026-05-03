@@ -42,6 +42,7 @@ import com.mappy.weather.common.CheckableLinearLayout;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
 import com.mappy.weather.common.Preferences;
+import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.location.LocationData;
@@ -135,12 +136,8 @@ public class WeatherActivity
         //   the only exceptional case is when the user deletes the location the current widget is using,
         //   invalidating it in the hash map, and in this case we will actually new a Cache,
         //   but we won't (and previously didn't) create a worker or trigger a refresh
-        mCache = Cache.Get(this, mWidgetId, new Cache.Params());
+        mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
         mCache.Register(this);
-
-        // debug log the current worker state, probably not especially interesting tbh
-        WorkInfo.State state = mCache.GetWorkerState();
-        FLogger.Log(TAG, "RefreshCache() state:" + ((state != null) ? state.toString() : "null"));
     }
 
     @Override
@@ -494,11 +491,10 @@ public class WeatherActivity
 
     void UpdateWorkManagerState()
     {
-        // R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time
-        WorkInfo.State state = mCache.GetWorkerState();
+        String state = mCache.GetWorkerState();
 
         TextView textView = findViewById(R.id.widget_cfg_widget_stauts);
-        textView.setText((state != null) ? state.toString() : "null");
+        textView.setText(state);
     }
 
     void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
@@ -547,7 +543,12 @@ public class WeatherActivity
     void ForceFetch()
     {
         if (mWidgetId != -1)
+        {
             mCache.RefreshWorker();
+
+            // DEBUG: call a second time so we trigger queue behaviour
+            //mCache.RefreshWorker();
+        }
     }
 
     void CancelWorker()
@@ -566,8 +567,9 @@ public class WeatherActivity
 
     // forecast.Cache.Callback
     @Override
-    public void StatusChanged(Context context, int handle, WorkInfo.State newState)
+    public void StatusChanged(Context context, int handle, String newState)
     {
+        // because UpdateWorkManagerState() is called during startup, we don't actually use 'newState'
         if (handle == mWidgetId)
             UpdateWorkManagerState();
     }

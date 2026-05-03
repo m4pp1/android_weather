@@ -19,7 +19,7 @@ import androidx.work.WorkerParameters;
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
 import com.mappy.weather.common.Preferences;
-import com.mappy.weather.util.OnTheHourWorker;
+import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.location.LocationData;
 
 import org.json.JSONException;
@@ -36,13 +36,15 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
-public class Cache extends OnTheHourWorker
+public class Cache implements AutoCloseable
 {
     private static final String TAG = "Weather.Forecast.Cache";
 
@@ -55,7 +57,7 @@ public class Cache extends OnTheHourWorker
 
     static HashMap<Integer, Cache> mHashMap = new HashMap<>();
 
-    public static Cache Get(Context context, int widgetId, Params params)
+    public static Cache Get(Context context, int widgetId, WorkHelper.Params params)
     {
         if (!mHashMap.containsKey(widgetId))
         {
@@ -96,18 +98,21 @@ public class Cache extends OnTheHourWorker
     // members
     //
 
+    Context mContext;
     int mWidgetId;
     LocationData mLocation;
     String mCacheFilename;
     Forecast mForecast;
+    FetchDataHelper mFetchDataHelper;
+    String mWorkerState;
 
     //
     // main lifetime stuff
     //
 
-    Cache(Context context, int widgetId, Params params)
+    Cache(Context context, int widgetId, WorkHelper.Params params)
     {
-        super(context, TAG);
+        mContext = context; //super(context, TAG);
 
         FLogger.Log(TAG, "ctor(widgetId=" + widgetId + ", createWorker=" + params.mCreateWorker + ")");
 
@@ -119,7 +124,8 @@ public class Cache extends OnTheHourWorker
 
         LoadCache();
 
-        CreateWorker(params);
+        mFetchDataHelper = new FetchDataHelper(context, TAG, this, mWidgetId, mLocation, mCacheFilename);
+        mFetchDataHelper.QueueCreate(params);
     }
 
     @Override
@@ -127,7 +133,7 @@ public class Cache extends OnTheHourWorker
     {
         FLogger.Log(TAG, "close()");
 
-        super.close();
+        mFetchDataHelper.close();
     }
 
     //
@@ -142,7 +148,7 @@ public class Cache extends OnTheHourWorker
         void ForecastComplete(Context context, int handle, Forecast forecast);
 
         // intended for debugging
-        void StatusChanged(Context context, int handle, WorkInfo.State newState);
+        void StatusChanged(Context context, int handle, String newState);
     };
 
     public void Register(Callback callback)
@@ -206,10 +212,22 @@ public class Cache extends OnTheHourWorker
     // gentler version of Invalidate() which just resets the worker (and triggers an update)
     public void RefreshWorker()
     {
-        Params params = new Params();
+        WorkHelper.Params params = new WorkHelper.Params();
         params.mCreateWorker = true;
         params.mForceRefresh = true;
-        CreateWorker(params);
+        mFetchDataHelper.QueueCreate(params);
+    }
+
+    public void CancelWorker()
+    {
+        mFetchDataHelper.CancelWorker();
+    }
+
+    // this is clunky, but simplifies WeatherActivity startup logic
+    // as it can't know the state until something happens
+    public String GetWorkerState()
+    {
+        return mWorkerState;
     }
 
     //
@@ -290,300 +308,372 @@ public class Cache extends OnTheHourWorker
         return true;
     }
 
-
-    //
-    // private helpers for Worker and its MainThread_ProcessResult()
-    // https://stackoverflow.com/a/62009097
-    //
-
-    static void Compress(String json, Data.Builder builder)
+    // FetchDataHelper impl
+    void MainThread_StatusChanged(/*WorkInfo.State*/String state)
     {
-        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
-        String compressedJson = null;
-        try
-        {
-            GZIPOutputStream zipStream = new GZIPOutputStream(byteStream);
-            zipStream.write(json.getBytes(StandardCharsets.UTF_8));
-            zipStream.close();
-            byte[] byteArray = byteStream.toByteArray();
-            compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
-        }
-        catch (Exception e)
-        {
-            FLogger.Log(TAG, "Execption in Compress: " + e);
-        }
+        mWorkerState = state;
 
-        builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
-    }
-
-    static String Decompress(Data output)
-    {
-        String uncompressedJson = null;
-
-        // decompress json
-        try
-        {
-            String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON); // definitely produces null on FAILURE, guarded by caller
-            byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
-
-            ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
-            GZIPInputStream gzipInputStream = new GZIPInputStream(byteInputStream);
-
-            // write to decompressed output stream
-            ByteArrayOutputStream byteOutputStream = new ByteArrayOutputStream();
-            {
-                final int smolSize = 256;
-                byte[] smol = new byte[smolSize];
-                int numRead;
-                while ((numRead = gzipInputStream.read(smol, 0, smolSize)) >= 0)
-                    byteOutputStream.write(smol, 0, numRead);
-            }
-
-            // produce a string from the decompressed output
-            byte[] decompressedBytes = byteOutputStream.toByteArray();
-            uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
-
-            gzipInputStream.close();
-        }
-        catch (Exception e)
-        {
-            FLogger.Log(TAG, "Execption in Decompress: " + e);
-        }
-
-        return uncompressedJson;
-    }
-
-    //
-    // implement OnTheHourWorker classes
-    //
-
-    public static class RefreshWorker extends PotentiallyExpeditedWorker
-    {
-        public static final String KEY_IN_CACHE_NAME = "CacheName";
-        public static final String KEY_IN_FORCE_UPDATE = "ForceUpdate";
-        public static final String KEY_IN_LAT = "Lat";
-        public static final String KEY_IN_LON = "Lon";
-        public static final String KEY_IN_TAG = "Tag";
-        public static final String KEY_IN_REFRESH_HOURS = "RefreshHours";
-
-        public static final String KEY_OUT_BASE64_JSON = "BASE64_JSON";
-
-        public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
-        {
-            super(context, workerParams);
-        }
-
-        @NonNull
-        @Override
-        public Result doWork()
-        {
-            Data inputData = getInputData();
-            String name = inputData.getString(KEY_IN_TAG);
-            FLogger.Log(TAG, "doWork() " + name);
-
-            if (DebugArtificialWaitInWorker)
-            {
-                try
-                {
-                    Thread.sleep(1000);
-                }
-                catch(Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-
-            if (needsCacheUpdate(inputData))
-            {
-                return download(inputData, name);
-            }
-
-            return Result.success();
-        }
-
-        private boolean needsCacheUpdate(Data inputData)
-        {
-            boolean forceUpdate = inputData.getBoolean(KEY_IN_FORCE_UPDATE, false);
-
-            if (forceUpdate)
-                return true;
-
-            String cacheName = inputData.getString(KEY_IN_CACHE_NAME);
-            File cacheFile = new File(cacheName);
-            if (!cacheFile.exists())
-                return true;
-
-            long lastModified = cacheFile.lastModified();
-            long now = Calendar.getInstance().getTimeInMillis();
-            long timeSinceLastRead = now - lastModified;
-
-            long oneMinute = 60 * 1000;
-            long oneHour = 60 * oneMinute;
-            long numHours = inputData.getInt(KEY_IN_REFRESH_HOURS, Preferences.DefaultFetchFrequencyHours);
-            long tooLong = DebugFrequentUpdates ? oneMinute : numHours * oneHour;
-
-            return (timeSinceLastRead > tooLong);
-        }
-
-        private Result download(Data inputData, String name)
-        {
-            long startTime = System.currentTimeMillis();
-            Context context = getApplicationContext();
-
-            // read inputs
-            float lat = inputData.getFloat(KEY_IN_LAT, 0);
-            float lon = inputData.getFloat(KEY_IN_LON, 0);
-
-            FLogger.Log(TAG, "Download forecast");
-
-            // download and build Record[]s
-            // - it's slightly redundant to json encode the records here,
-            //   and then decode them out again on the main thread
-            // - but we would have had to at least json encode it
-            //   to write them to the cache, so it's not horrific
-            // - we use Compress()/Decompress() as Worker can only handle 10k of data
-            //   so it can guarantee it can persist it
-            //   see https://medium.com/@mahmoud.selim.mahmoud/workmanager-pitfall-why-you-should-never-pass-large-data-to-a-worker-192194f0ef63
-            // other options available
-            // - hashmap write (with locks everywhere) from here: feels dodgy
-            // - write to 'room' (android sqlite wrapper)
-            //   or sharedprefs (actaully viable: visible in data/data/X/shared_prefs/BLAH.xml)
-            ListenableWorker.Result result;
-            Forecast records = Query.DownloadForecast(context, lat, lon);
-            boolean success = (records != null);
-            if (success)
-            {
-                String json = null;
-                try
-                {
-                    json = Forecast.WriteArrayToString(records);
-                }
-                catch (JSONException e)
-                {
-                    throw new RuntimeException(e);
-                }
-
-                Data.Builder builder = new Data.Builder();
-                Compress(json, builder);
-
-                Data outputData = builder.build();
-                result = Result.success(outputData);
-            }
-            else
-                result = Result.failure();
-
-            // log
-            long time = System.currentTimeMillis() - startTime;
-            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms" + " " + (success ? "success" : "failure"));
-
-            return result;
-        }
-
-        @Override protected NotificationDetails GetNotificationDetails(Context context)
-        {
-            NotificationDetails details = new NotificationDetails();
-            details.mChannelID = "notify.forecast.channel";
-            details.mChannelName = "Notify forecast channel";
-            details.mText = context.getString(R.string.expedited_download_text);
-            return details;
-        }
-    }
-
-    //
-    // implement OnTheHourWorker methods
-    //
-
-    @Override
-    protected Calendar GetNextTime()
-    {
-        Calendar nextTime = Calendar.getInstance();
-
-        if (DebugFrequentUpdates)
-            nextTime.add(Calendar.SECOND, 20);
-        else
-        {
-            nextTime.add(Calendar.HOUR_OF_DAY, 1);
-            nextTime.set(Calendar.MINUTE, 0);
-            nextTime.set(Calendar.SECOND, 0);
-            nextTime.set(Calendar.MILLISECOND, 0);
-        }
-
-        return nextTime;
-    }
-
-    @Override protected String GetWorkerTag()
-    {
-        return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
-    }
-
-    @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag)
-    {
-        int numHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
-        builder.putString(RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
-        builder.putBoolean(RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
-        builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
-        builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
-        builder.putString(RefreshWorker.KEY_IN_TAG, tag);
-        builder.putInt(RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);
-    }
-
-    @Override protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass()
-    {
-        return RefreshWorker.class;
-    }
-
-    @Override protected void MainThread_StatusChanged(WorkInfo.State state)
-    {
         for(Callback callback : mRegisteredCallbacks)
-        {
             callback.StatusChanged(mContext, mWidgetId, state);
-        }
     }
 
-    @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
+    // FetchDataHelper impl
+    void MainThread_ForecastUpdated(String json, Forecast forecast)
     {
-        FLogger.Log(TAG, "Worker_ProcessResult()");
-
-        // decompress the worker results into json
-        String json;
-        if (state == WorkInfo.State.SUCCEEDED)
-            json = Decompress(output);
-        else
-            json = null; // FAILED etc is the most likely issue, let's not even try (and we can log in exceptional cases)
-
-        // build records from the json
-        Forecast forecast;
-        if (json != null)
-            forecast = Forecast.ReadArrayFromString(json);
-        else
-            forecast = null;
-
-        // on the main thread...
-        Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() ->
+        // if data is valid, update the cache
+        // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
+        if (forecast != null)
         {
-            // if data is valid, update the cache
-            // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
-            if (forecast != null)
+            mForecast = forecast;
+            SaveCache(json); // we already have json, so write it out instead of encoding 'records' again
+        }
+
+        // fire forecast complete callbacks
+        for (Callback callback : mRegisteredCallbacks)
+            callback.ForecastComplete(mContext, mWidgetId, forecast);
+    }
+
+    //
+    //
+    //
+
+    static class FetchDataHelper extends WorkHelper
+    {
+        final int mWidgetId;
+        final LocationData mLocation;
+        final String mCacheFilename;
+        final Cache mHolder;
+
+        //
+        // construct
+        //
+
+        public FetchDataHelper(Context context, String tag, Cache holder, int widgetId, LocationData location, String cacheFilename)
+        {
+            super(context, tag);
+
+            mWidgetId = widgetId;
+
+            // TODO: strictly, we need to be able to update these when the user changes location
+            //       and have the job paramters update. afaics this bug has always existed
+            mLocation = location;
+            mCacheFilename = cacheFilename;
+            mHolder = holder;
+        }
+
+        //
+        // queueing logic
+        //
+
+        boolean mBusy = false;
+        Queue<Params> mPendingParams = new LinkedList<>();
+
+        // because JobExists() is async, we have to queue CreateWorker() calls
+        public void QueueCreate(WorkHelper.Params params)
+        {
+            if (mBusy == false)
+                DoCreate(params);
+            else
+                mPendingParams.add(params);
+        }
+
+        @Override
+        protected void CreateWorkerComplete()
+        {
+            Params nextParams = mPendingParams.poll();
+            if (nextParams != null)
+                DoCreate(nextParams);
+            else
+                mBusy = false;
+        }
+
+        void DoCreate(Params params)
+        {
+            mBusy = true;
+            StartCreateWorker(params);
+        }
+
+        //
+        // private helpers for Worker and its MainThread_ProcessResult()
+        // https://stackoverflow.com/a/62009097
+        //
+
+        static void Compress(String json, Data.Builder builder)
+        {
+            ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+            String compressedJson = null;
+            try
             {
-                mForecast = forecast;
-                SaveCache(json); // we already have json, so write it out instead of encoding 'records' again
+                GZIPOutputStream zipStream = new GZIPOutputStream(byteStream);
+                zipStream.write(json.getBytes(StandardCharsets.UTF_8));
+                zipStream.close();
+                byte[] byteArray = byteStream.toByteArray();
+                compressedJson = Base64.encodeToString(byteArray, Base64.DEFAULT);
+            }
+            catch (Exception e)
+            {
+                FLogger.Log(TAG, "Execption in Compress: " + e);
             }
 
-            // fire forecast complete callbacks
-            for(Callback callback : mRegisteredCallbacks)
-                callback.ForecastComplete(mContext, mWidgetId, forecast);
+            builder.putString(RefreshWorker.KEY_OUT_BASE64_JSON, compressedJson); // may be null
+        }
 
-            // re-queue
-            if (state.equals(WorkInfo.State.CANCELLED))
-                FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
+        static String Decompress(Data output)
+        {
+            String uncompressedJson = null;
+
+            // decompress json
+            try
+            {
+                String base64Json = output.getString(RefreshWorker.KEY_OUT_BASE64_JSON); // definitely produces null on FAILURE, guarded by caller
+                byte[] decoded = Base64.decode(base64Json, Base64.DEFAULT);
+
+                ByteArrayInputStream byteInputStream = new ByteArrayInputStream(decoded);
+                GZIPInputStream gzipInputStream = new GZIPInputStream(byteInputStream);
+
+                // write to decompressed output stream
+                ByteArrayOutputStream byteOutputStream = new ByteArrayOutputStream();
+                {
+                    final int smolSize = 256;
+                    byte[] smol = new byte[smolSize];
+                    int numRead;
+                    while ((numRead = gzipInputStream.read(smol, 0, smolSize)) >= 0)
+                        byteOutputStream.write(smol, 0, numRead);
+                }
+
+                // produce a string from the decompressed output
+                byte[] decompressedBytes = byteOutputStream.toByteArray();
+                uncompressedJson = new String(decompressedBytes, StandardCharsets.UTF_8);
+
+                gzipInputStream.close();
+            }
+            catch (Exception e)
+            {
+                FLogger.Log(TAG, "Execption in Decompress: " + e);
+            }
+
+            return uncompressedJson;
+        }
+
+        //
+        // implement OnTheHourWorker classes
+        //
+
+        public static class RefreshWorker extends PotentiallyExpeditedWorker
+        {
+            public static final String KEY_IN_CACHE_NAME = "CacheName";
+            public static final String KEY_IN_FORCE_UPDATE = "ForceUpdate";
+            public static final String KEY_IN_LAT = "Lat";
+            public static final String KEY_IN_LON = "Lon";
+            public static final String KEY_IN_TAG = "Tag";
+            public static final String KEY_IN_REFRESH_HOURS = "RefreshHours";
+
+            public static final String KEY_OUT_BASE64_JSON = "BASE64_JSON";
+
+            public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
+            {
+                super(context, workerParams);
+            }
+
+            @NonNull
+            @Override
+            public Result doWork()
+            {
+                Data inputData = getInputData();
+                String name = inputData.getString(KEY_IN_TAG);
+                FLogger.Log(TAG, "doWork() " + name);
+
+                if (DebugArtificialWaitInWorker)
+                {
+                    try
+                    {
+                        Thread.sleep(1000);
+                    }
+                    catch(Exception e)
+                    {
+                        e.printStackTrace();
+                    }
+                }
+
+                if (needsCacheUpdate(inputData))
+                {
+                    return download(inputData, name);
+                }
+
+                return Result.success();
+            }
+
+            private boolean needsCacheUpdate(Data inputData)
+            {
+                boolean forceUpdate = inputData.getBoolean(KEY_IN_FORCE_UPDATE, false);
+
+                if (forceUpdate)
+                    return true;
+
+                String cacheName = inputData.getString(KEY_IN_CACHE_NAME);
+                File cacheFile = new File(cacheName);
+                if (!cacheFile.exists())
+                    return true;
+
+                long lastModified = cacheFile.lastModified();
+                long now = Calendar.getInstance().getTimeInMillis();
+                long timeSinceLastRead = now - lastModified;
+
+                long oneMinute = 60 * 1000;
+                long oneHour = 60 * oneMinute;
+                long numHours = inputData.getInt(KEY_IN_REFRESH_HOURS, Preferences.DefaultFetchFrequencyHours);
+                long tooLong = DebugFrequentUpdates ? oneMinute : numHours * oneHour;
+
+                return (timeSinceLastRead > tooLong);
+            }
+
+            private Result download(Data inputData, String name)
+            {
+                long startTime = System.currentTimeMillis();
+                Context context = getApplicationContext();
+
+                // read inputs
+                float lat = inputData.getFloat(KEY_IN_LAT, 0);
+                float lon = inputData.getFloat(KEY_IN_LON, 0);
+
+                FLogger.Log(TAG, "Download forecast");
+
+                // download and build Record[]s
+                // - it's slightly redundant to json encode the records here,
+                //   and then decode them out again on the main thread
+                // - but we would have had to at least json encode it
+                //   to write them to the cache, so it's not horrific
+                // - we use Compress()/Decompress() as Worker can only handle 10k of data
+                //   so it can guarantee it can persist it
+                //   see https://medium.com/@mahmoud.selim.mahmoud/workmanager-pitfall-why-you-should-never-pass-large-data-to-a-worker-192194f0ef63
+                // other options available
+                // - hashmap write (with locks everywhere) from here: feels dodgy
+                // - write to 'room' (android sqlite wrapper)
+                //   or sharedprefs (actaully viable: visible in data/data/X/shared_prefs/BLAH.xml)
+                ListenableWorker.Result result;
+                Forecast records = Query.DownloadForecast(context, lat, lon);
+                boolean success = (records != null);
+                if (success)
+                {
+                    String json = null;
+                    try
+                    {
+                        json = Forecast.WriteArrayToString(records);
+                    }
+                    catch (JSONException e)
+                    {
+                        throw new RuntimeException(e);
+                    }
+
+                    Data.Builder builder = new Data.Builder();
+                    Compress(json, builder);
+
+                    Data outputData = builder.build();
+                    result = Result.success(outputData);
+                }
+                else
+                    result = Result.failure();
+
+                // log
+                long time = System.currentTimeMillis() - startTime;
+                FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms" + " " + (success ? "success" : "failure"));
+
+                return result;
+            }
+
+            @Override protected NotificationDetails GetNotificationDetails(Context context)
+            {
+                NotificationDetails details = new NotificationDetails();
+                details.mChannelID = "notify.forecast.channel";
+                details.mChannelName = "Notify forecast channel";
+                details.mText = context.getString(R.string.expedited_download_text);
+                return details;
+            }
+        }
+
+        //
+        // implement OnTheHourWorker methods
+        //
+
+        @Override
+        protected Calendar GetNextTime()
+        {
+            Calendar nextTime = Calendar.getInstance();
+
+            if (DebugFrequentUpdates)
+                nextTime.add(Calendar.SECOND, 20);
             else
             {
-                Params params = new Params();
-                params.mCreateWorker = true;
-                params.mIsRequeue = true;
-                CreateWorker(params);
+                nextTime.add(Calendar.HOUR_OF_DAY, 1);
+                nextTime.set(Calendar.MINUTE, 0);
+                nextTime.set(Calendar.SECOND, 0);
+                nextTime.set(Calendar.MILLISECOND, 0);
             }
-        });
+
+            return nextTime;
+        }
+
+        @Override protected String GetWorkerTag()
+        {
+            return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
+        }
+
+        @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag)
+        {
+            int numHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+            builder.putString(RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
+            builder.putBoolean(RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
+            builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
+            builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
+            builder.putString(RefreshWorker.KEY_IN_TAG, tag);
+            builder.putInt(RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);
+        }
+
+        @Override protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass()
+        {
+            return RefreshWorker.class;
+        }
+
+        @Override protected void MainThread_StatusChanged(WorkInfo.State state)
+        {
+            mHolder.MainThread_StatusChanged(state.toString());
+        }
+
+        @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
+        {
+            FLogger.Log(TAG, "Worker_ProcessResult()");
+
+            // decompress the worker results into json
+            String json;
+            if (state == WorkInfo.State.SUCCEEDED)
+                json = Decompress(output);
+            else
+                json = null; // FAILED etc is the most likely issue, let's not even try (and we can log in exceptional cases)
+
+            // build records from the json
+            Forecast forecast;
+            if (json != null)
+                forecast = Forecast.ReadArrayFromString(json);
+            else
+                forecast = null;
+
+            // on the main thread...
+            Handler handler = new Handler(Looper.getMainLooper());
+            handler.post(() ->
+            {
+                mHolder.MainThread_ForecastUpdated(json, forecast);
+
+                // re-queue
+                if (state.equals(WorkInfo.State.CANCELLED))
+                    FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
+                else
+                {
+                    WorkHelper.Params params = new WorkHelper.Params();
+                    params.mCreateWorker = true;
+                    params.mIsRequeue = true;
+                    StartCreateWorker(params);
+                }
+            });
+        }
     }
 }

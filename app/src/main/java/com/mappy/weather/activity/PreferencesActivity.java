@@ -13,6 +13,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
 import com.mappy.weather.common.Preferences;
+import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
 
 public class PreferencesActivity extends AppCompatActivity
@@ -27,7 +28,7 @@ public class PreferencesActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         mWidgetId = getIntent().getIntExtra(EXTRA_WIDGET_ID, -1);
-        mCache = Cache.Get(this, mWidgetId, new Cache.Params()); // just get existing Cache
+        mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params()); // just get existing Cache
 
         setContentView(R.layout.preferences);
 
