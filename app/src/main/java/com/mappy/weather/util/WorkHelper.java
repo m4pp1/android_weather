@@ -249,6 +249,10 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
                 public void onChanged(List<WorkInfo> workInfos)
                 {
                     boolean jobMissing = (workInfos == null);
+                    if (!jobMissing)
+                        for(WorkInfo workInfo : workInfos)
+                            if (workInfo.getState().isFinished()) // strictly i only care about CANCELLED, but handle all these
+                                jobMissing = true;
 
                     thisHelper.ActuallyCreateWorker(params, jobMissing);
 
