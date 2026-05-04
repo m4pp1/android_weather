@@ -374,7 +374,11 @@ public class Cache implements AutoCloseable
             if (mBusy == false)
                 DoCreate(params);
             else
+            {
+                // we'll handle this, but tbh it's unusual, so log
+                FLogger.Log(GetDebugTag(), "Queued CreateWorker");
                 mPendingParams.add(params);
+            }
         }
 
         @Override
