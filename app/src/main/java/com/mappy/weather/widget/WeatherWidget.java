@@ -11,7 +11,10 @@ import android.content.Intent;
 import android.os.StrictMode;
 import android.widget.RemoteViews;
 
+import androidx.annotation.NonNull;
+import androidx.work.Data;
 import androidx.work.WorkInfo;
+import androidx.work.WorkerParameters;
 
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
@@ -171,6 +174,8 @@ public class WeatherWidget
                 updateAppWidget(context, appWidgetManager, appWidgetId, false);
             }
         }
+
+        SetupHourlyWorker(context);
     }
 
     // single static callback
@@ -186,6 +191,8 @@ public class WeatherWidget
                 AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
                 updateAppWidget(context, appWidgetManager, handle, false);
             }
+
+            SetupHourlyWorker(context);
         }
 
         @Override
@@ -211,6 +218,9 @@ public class WeatherWidget
 
         // start the widget update process
         PopulateWidget(context, appWidgetManager, appWidgetId, cache);
+
+        // it would be simpler to call SetupHourlyWorker() here,
+        // but several places call it multiple times in succession, so let's not
     }
 
     @Override
@@ -263,6 +273,8 @@ public class WeatherWidget
                 FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
                 updateAppWidget(context, appWidgetManager, widgetId, false);
             }
+
+            SetupHourlyWorker(context);
         }
     }
 
@@ -283,5 +295,90 @@ public class WeatherWidget
         // which will cause it to recreate its repaint the widget (and add the cache in the process)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         updateAppWidget(context, appWidgetManager, appWidgetId, forceRefresh);
+
+        SetupHourlyWorker(context);
+    }
+
+    static class OnTheHourWorkHelper extends WorkHelper
+    {
+        static final String TAG = "WidgetUpdate";
+
+        public OnTheHourWorkHelper(Context context)
+        {
+            super(context, TAG);
+        }
+
+        public void Go()
+        {
+            Params params = new Params();
+            params.mCreateWorker = true;
+            params.mForceReplace = true; // next time can only be specified as 'ms' relative to now, so we need this
+            StartCreateWorker(params, false);
+        }
+
+        @Override protected String GetWorkerTag() { return "widget_update"; }
+        @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag) {}
+        @Override
+        protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass() { return Worker.class; }
+
+        @Override protected Calendar GetNextTime()
+        {
+            Calendar nextTime = Calendar.getInstance();
+            nextTime.add(Calendar.HOUR_OF_DAY, 1);
+            nextTime.set(Calendar.MINUTE, 0);
+            nextTime.set(Calendar.SECOND, 0);
+            nextTime.set(Calendar.MILLISECOND, 0);
+            return nextTime;
+        }
+
+        @Override protected void MainThread_StatusChanged(WorkInfo.State state)
+        {
+            FLogger.Log(TAG, "Status: " + state.toString());
+        }
+
+        @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
+        {
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(mContext);
+            int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(mContext, WeatherWidget.class));
+            for(int widgetId : widgetIds)
+                updateAppWidget(mContext, appWidgetManager, widgetId, false); // note: will recreate us
+
+            SetupHourlyWorker(mContext);
+        }
+
+        @Override protected void CreateWorkerComplete() {}
+
+        public static class Worker extends PotentiallyExpeditedWorker
+        {
+            public Worker(@NonNull Context context, @NonNull WorkerParameters workerParams)
+            {
+                super(context, workerParams);
+            }
+
+            @NonNull @Override public Result doWork()
+            {
+                return Result.success();
+            }
+
+            // implementing, but afaics as this is never expedited, we never need it
+            @Override protected NotificationDetails GetNotificationDetails(Context context)
+            {
+                NotificationDetails details = new NotificationDetails();
+                details.mChannelID = "weather.update_widget";
+                details.mChannelName = "Weather: update widget";
+                details.mText = context.getString(R.string.widget_refresh);
+                return details;
+            }
+        }
+    }
+
+    static OnTheHourWorkHelper mOnTheHourWorkerHelper = null;
+
+    static void SetupHourlyWorker(Context context)
+    {
+        if (mOnTheHourWorkerHelper == null)
+            mOnTheHourWorkerHelper = new OnTheHourWorkHelper(context);
+
+        mOnTheHourWorkerHelper.Go();
     }
 }

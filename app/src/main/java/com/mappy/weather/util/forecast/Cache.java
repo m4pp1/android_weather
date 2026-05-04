@@ -40,6 +40,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Random;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -218,6 +219,15 @@ public class Cache implements AutoCloseable
         mFetchDataHelper.QueueCreate(params);
     }
 
+    // similar to RefreshWorker, but we we don't want to refresh now, only to requeue
+    public void RequeueWorker()
+    {
+        WorkHelper.Params params = new WorkHelper.Params();
+        params.mCreateWorker = true;
+        params.mForceReplace = true;
+        mFetchDataHelper.QueueCreate(params);
+    }
+
     public void CancelWorker()
     {
         mFetchDataHelper.CancelWorker();
@@ -393,8 +403,63 @@ public class Cache implements AutoCloseable
 
         void DoCreate(Params params)
         {
+            String TAG = GetDebugTag();
+
             mBusy = true;
-            StartCreateWorker(params, true);
+            if (params.mForceRefresh)
+            {
+                // if a refresh has been requested, we definitely need to run now
+                FLogger.Log(TAG, "DoCreate: forceRefresh");
+                StartCreateWorker(params, false);
+            }
+            else
+            {
+                // otherwise, we'll check the last worker status
+                AsyncGetWorkerState(
+                    (List<WorkInfo> workInfos) ->
+                    {
+                        String soonReason = null;
+
+                        if (NeedsCacheUpdate())
+                            soonReason = "forecast stale or missing";
+                        else if (workInfos.isEmpty())
+                            soonReason = "no worker exists";
+                        else
+                            for (WorkInfo workInfo : workInfos)
+                                switch(workInfo.getState())
+                                {
+                                    case FAILED:
+                                    case CANCELLED:
+                                        soonReason = "previous result not success: " + workInfo.getState().toString();
+                                        break;
+                                }
+
+                        boolean isSoon = (soonReason != null);
+                        FLogger.Log(TAG, "DoCreate: " + (isSoon ? "soon: " + soonReason : "much later"));
+
+                        mNextTimeIsSoon = isSoon; // setup for GetNextTime() - tbh ideally we'd just pass this in
+                        StartCreateWorker(params, false);
+                    });
+            }
+        }
+
+        private boolean NeedsCacheUpdate()
+        {
+            int fetchHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+
+            File cacheFile = new File(mCacheFilename);
+            if (!cacheFile.exists())
+                return true;
+
+            long lastModified = cacheFile.lastModified();
+            long now = Calendar.getInstance().getTimeInMillis();
+            long timeSinceLastRead = now - lastModified;
+
+            long oneMinute = 60 * 1000;
+            long oneHour = 60 * oneMinute;
+            long tooLong = DebugFrequentUpdates ? oneMinute : fetchHours * oneHour;
+
+            return (timeSinceLastRead > tooLong);
         }
 
         //
@@ -465,12 +530,9 @@ public class Cache implements AutoCloseable
 
         public static class RefreshWorker extends PotentiallyExpeditedWorker
         {
-            public static final String KEY_IN_CACHE_NAME = "CacheName";
-            public static final String KEY_IN_FORCE_UPDATE = "ForceUpdate";
             public static final String KEY_IN_LAT = "Lat";
             public static final String KEY_IN_LON = "Lon";
             public static final String KEY_IN_TAG = "Tag";
-            public static final String KEY_IN_REFRESH_HOURS = "RefreshHours";
 
             public static final String KEY_OUT_BASE64_JSON = "BASE64_JSON";
 
@@ -499,36 +561,7 @@ public class Cache implements AutoCloseable
                     }
                 }
 
-                if (needsCacheUpdate(inputData))
-                {
-                    return download(inputData, name);
-                }
-
-                return Result.success();
-            }
-
-            private boolean needsCacheUpdate(Data inputData)
-            {
-                boolean forceUpdate = inputData.getBoolean(KEY_IN_FORCE_UPDATE, false);
-
-                if (forceUpdate)
-                    return true;
-
-                String cacheName = inputData.getString(KEY_IN_CACHE_NAME);
-                File cacheFile = new File(cacheName);
-                if (!cacheFile.exists())
-                    return true;
-
-                long lastModified = cacheFile.lastModified();
-                long now = Calendar.getInstance().getTimeInMillis();
-                long timeSinceLastRead = now - lastModified;
-
-                long oneMinute = 60 * 1000;
-                long oneHour = 60 * oneMinute;
-                long numHours = inputData.getInt(KEY_IN_REFRESH_HOURS, Preferences.DefaultFetchFrequencyHours);
-                long tooLong = DebugFrequentUpdates ? oneMinute : numHours * oneHour;
-
-                return (timeSinceLastRead > tooLong);
+                return download(inputData, name);
             }
 
             private Result download(Data inputData, String name)
@@ -588,8 +621,8 @@ public class Cache implements AutoCloseable
             @Override protected NotificationDetails GetNotificationDetails(Context context)
             {
                 NotificationDetails details = new NotificationDetails();
-                details.mChannelID = "notify.forecast.channel";
-                details.mChannelName = "Notify forecast channel";
+                details.mChannelID = "weather.download_forecast";
+                details.mChannelName = "Weather: download forecast";
                 details.mText = context.getString(R.string.expedited_download_text);
                 return details;
             }
@@ -598,6 +631,8 @@ public class Cache implements AutoCloseable
         //
         // implement OnTheHourWorker methods
         //
+
+        boolean mNextTimeIsSoon;
 
         @Override
         protected Calendar GetNextTime()
@@ -608,10 +643,15 @@ public class Cache implements AutoCloseable
                 nextTime.add(Calendar.SECOND, 20);
             else
             {
-                nextTime.add(Calendar.HOUR_OF_DAY, 1);
-                nextTime.set(Calendar.MINUTE, 0);
-                nextTime.set(Calendar.SECOND, 0);
-                nextTime.set(Calendar.MILLISECOND, 0);
+                int hourOffset;
+                if (mNextTimeIsSoon)
+                    hourOffset = 1;
+                else
+                    hourOffset = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
+                nextTime.add(Calendar.HOUR_OF_DAY, hourOffset);
+
+                int minuteOffset = new Random().nextInt(20) - 10;
+                nextTime.add(Calendar.MINUTE, minuteOffset);
             }
 
             return nextTime;
@@ -619,18 +659,16 @@ public class Cache implements AutoCloseable
 
         @Override protected String GetWorkerTag()
         {
-            return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
+            return "weather_refresh_" + mWidgetId;
         }
 
+        // we don't need 'forceRefresh' any more
         @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag)
         {
             int numHours = Preferences.GetInt(mContext, Preferences.KEY_FETCH_FREQUENCY_HOURS, Preferences.DefaultFetchFrequencyHours);
-            builder.putString(RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
-            builder.putBoolean(RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
             builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
             builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
             builder.putString(RefreshWorker.KEY_IN_TAG, tag);
-            builder.putInt(RefreshWorker.KEY_IN_REFRESH_HOURS, numHours);
         }
 
         @Override protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass()
@@ -674,7 +712,7 @@ public class Cache implements AutoCloseable
                 {
                     WorkHelper.Params params = new WorkHelper.Params();
                     params.mCreateWorker = true;
-                    StartCreateWorker(params, false);
+                    QueueCreate(params);
                 }
             });
         }

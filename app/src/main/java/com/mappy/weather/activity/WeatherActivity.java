@@ -212,6 +212,8 @@ public class WeatherActivity
         cancelButton.setOnClickListener(v -> { CancelWorker(); });
         Button forceButton = findViewById(R.id.weather_cfg_force_button);
         forceButton.setOnClickListener(v -> { ForceFetch(); });
+        Button requeueButton = findViewById(R.id.weather_cfg_requeue_button);
+        requeueButton.setOnClickListener(v -> { ForceRequeue(); });
 
         Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
 
@@ -549,6 +551,12 @@ public class WeatherActivity
             // DEBUG: call a second time so we trigger queue behaviour
             //mCache.RefreshWorker();
         }
+    }
+
+    void ForceRequeue()
+    {
+        if (mWidgetId != -1)
+            mCache.RequeueWorker();
     }
 
     void CancelWorker()

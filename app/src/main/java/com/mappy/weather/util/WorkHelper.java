@@ -7,8 +7,6 @@ import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.job.JobInfo;
-import android.app.job.JobScheduler;
 import android.content.Context;
 import android.os.Build;
 import android.os.Handler;
@@ -197,31 +195,37 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 
     LiveData<List<WorkInfo>> mSavedWorkerInfo;
 
-    /* this logically can't be done synchronously, so disabling for clarity
-    private boolean JobExists()
+    protected interface WorkerStateCallback
     {
-        // this always returns null, idk why. as does getWorkInfosByTagLiveData
-        // ^ this is because you can't .getValue(), you have to setup an observer and wait
-        //   see StartCreateWorker() below
-        //LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
-        //List<WorkInfo> workInfos = listLiveData.getValue();
-        //
+        void Call(List<WorkInfo> workInfos);
+    }
 
-        // this approach only kinda works, see comment below
-        JobScheduler jobScheduler = (JobScheduler) mContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-        List<JobInfo> jobInfos = jobScheduler.getAllPendingJobs();
-        for(JobInfo jobInfo : jobInfos)
+    protected void AsyncGetWorkerState(WorkerStateCallback callback)
+    {
+        WorkManager workManager = WorkManager.getInstance(mContext);
+        String tag = GetWorkerTag();
+
+        // note: listLiveData.getValue() always returns null,
+        // to get current status you must observe
+        // and will then (confusingly?) be sent the current status
+        LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
+        listLiveData.observe(this, new Observer<List<WorkInfo>>()
         {
-            FLogger.Log(mTAG, jobInfo.toString());
-            return true; // note this is just "any job scheduled by our task exists". very placeholder as i can't identify them
-        }
-        return false;
-    }*/
+            @Override
+            public void onChanged(List<WorkInfo> workInfos)
+            {
+                callback.Call(workInfos);
+
+                listLiveData.removeObserver(this);
+            }
+        });
+    }
 
     public static class Params
     {
         public boolean mCreateWorker = false;
         public boolean mForceRefresh = false;
+        public boolean mForceReplace = false;
     };
 
     // - some of the later flow requires we check the job exists
@@ -326,7 +330,7 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 
             OneTimeWorkRequest widgetWorkRequest = widgetWorkRequestBuilder.build();
 
-            ExistingWorkPolicy existingPolicy = params.mForceRefresh ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
+            ExistingWorkPolicy existingPolicy = (params.mForceRefresh || params.mForceReplace) ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
             FLogger.Log(mTAG, "CreateWorker with policy " + existingPolicy.toString());
 
             workManager.enqueueUniqueWork(tag, existingPolicy, widgetWorkRequest);
