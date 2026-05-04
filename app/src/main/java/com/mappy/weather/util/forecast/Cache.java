@@ -674,7 +674,6 @@ public class Cache implements AutoCloseable
                 {
                     WorkHelper.Params params = new WorkHelper.Params();
                     params.mCreateWorker = true;
-                    params.mIsRequeue = true;
                     StartCreateWorker(params, false);
                 }
             });

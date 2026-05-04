@@ -222,7 +222,6 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
     {
         public boolean mCreateWorker = false;
         public boolean mForceRefresh = false;
-        public boolean mIsRequeue = false;
     };
 
     // - some of the later flow requires we check the job exists
@@ -272,16 +271,12 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 
         if (params.mCreateWorker)
         {
-            // if it's a requeue, there won't be a job anyway, so skip logic
-            if (!params.mIsRequeue)
+            // should occur on first use, ie. there is no scheduled job
+            // or when we've manually cancelled the job
+            FLogger.Log(mTAG, "JobMissing:" + jobMissing);
+            if (jobMissing)
             {
-                // should occur on first use, ie. there is no scheduled job
-                // or when we've manually cancelled the job
-                FLogger.Log(mTAG, "JobExists:" + !jobMissing);
-                if (jobMissing)
-                {
-                    params.mForceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
-                }
+                params.mForceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
             }
         }
 
