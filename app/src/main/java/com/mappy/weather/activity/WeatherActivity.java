@@ -136,7 +136,6 @@ public class WeatherActivity
         //   the only exceptional case is when the user deletes the location the current widget is using,
         //   invalidating it in the hash map, and in this case we will actually new a Cache,
         //   but we won't (and previously didn't) create a worker or trigger a refresh
-        //   ^ currently, even this isn't causing a cache miss either
         mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
         mCache.Register(this);
     }
