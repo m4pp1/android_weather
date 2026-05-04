@@ -33,7 +33,6 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.work.WorkInfo;
 
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
@@ -56,7 +55,7 @@ import java.util.Date;
 
 public class WeatherActivity
     extends AppCompatActivity
-    implements Cache.Callback
+    implements Cache.Callback, WeatherWidget.HourlyWorker_Listener
 {
     private static final String TAG = "Weather.Configure";
 
@@ -149,6 +148,8 @@ public class WeatherActivity
 
         RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
+
+        WeatherWidget.HourlyWorker_Register(this, this);
     }
 
     @Override
@@ -156,6 +157,7 @@ public class WeatherActivity
     {
         super.onDestroy();
         mCache.Unregister(this);
+        WeatherWidget.HourlyWorker_Unregister(this, this);
     }
 
     // overflow menu
@@ -208,12 +210,14 @@ public class WeatherActivity
         else
             lastFetchTectView.setText("-");
 
-        Button cancelButton = findViewById(R.id.weather_cfg_cancel_button);
-        cancelButton.setOnClickListener(v -> { CancelWorker(); });
-        Button forceButton = findViewById(R.id.weather_cfg_force_button);
-        forceButton.setOnClickListener(v -> { ForceFetch(); });
-        Button requeueButton = findViewById(R.id.weather_cfg_requeue_button);
+        Button downloadCancelButton = findViewById(R.id.weather_cfg_download_cancel_button);
+        downloadCancelButton.setOnClickListener(v -> { CancelWorker(); });
+        Button downloadForceButton = findViewById(R.id.weather_cfg_download_force_button);
+        downloadForceButton.setOnClickListener(v -> { ForceFetch(); });
+        Button requeueButton = findViewById(R.id.weather_cfg_download_requeue_button);
         requeueButton.setOnClickListener(v -> { ForceRequeue(); });
+        Button widgetForceButton = findViewById(R.id.weather_cfg_widget_force_button);
+        widgetForceButton.setOnClickListener(v -> { WidgetForce(); });
 
         Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
 
@@ -491,11 +495,25 @@ public class WeatherActivity
         }
     }
 
+    // HourlyWorker_Listener
+    @Override
+    public void HourlyWorker_OnStatusChanged(String status)
+    {
+        TextView textView = findViewById(R.id.widget_cfg_widget_status);
+        textView.setText(status);
+    }
+
+    void WidgetForce()
+    {
+        if (mWidgetId != -1)
+            WeatherWidget.HourlyWorker_Now(this);
+    }
+
     void UpdateWorkManagerState()
     {
         String state = mCache.GetWorkerState();
 
-        TextView textView = findViewById(R.id.widget_cfg_widget_stauts);
+        TextView textView = findViewById(R.id.widget_cfg_download_status);
         textView.setText(state);
     }
 

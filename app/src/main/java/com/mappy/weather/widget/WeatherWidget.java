@@ -8,6 +8,8 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.StrictMode;
 import android.widget.RemoteViews;
 
@@ -26,6 +28,7 @@ import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -175,7 +178,7 @@ public class WeatherWidget
             }
         }
 
-        SetupHourlyWorker(context);
+        HourlyWorker_Queue(context);
     }
 
     // single static callback
@@ -192,7 +195,7 @@ public class WeatherWidget
                 updateAppWidget(context, appWidgetManager, handle, false);
             }
 
-            SetupHourlyWorker(context);
+            HourlyWorker_Queue(context);
         }
 
         @Override
@@ -274,7 +277,7 @@ public class WeatherWidget
                 updateAppWidget(context, appWidgetManager, widgetId, false);
             }
 
-            SetupHourlyWorker(context);
+            HourlyWorker_Queue(context);
         }
     }
 
@@ -296,24 +299,58 @@ public class WeatherWidget
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         updateAppWidget(context, appWidgetManager, appWidgetId, forceRefresh);
 
-        SetupHourlyWorker(context);
+        HourlyWorker_Queue(context);
+    }
+
+    //
+    //
+    //
+
+    public interface HourlyWorker_Listener
+    {
+        void HourlyWorker_OnStatusChanged(String status);
     }
 
     static class OnTheHourWorkHelper extends WorkHelper
     {
         static final String TAG = "WidgetUpdate";
 
+        ArrayList<HourlyWorker_Listener> mListeners = new ArrayList<>();
+        String mCurrentStatus;
+
         public OnTheHourWorkHelper(Context context)
         {
             super(context, TAG);
+            mCurrentStatus = context.getString(R.string.weather_act_debug_status_label);
         }
 
-        public void Go()
+        public void Queue()
         {
             Params params = new Params();
             params.mCreateWorker = true;
             params.mForceReplace = true; // next time can only be specified as 'ms' relative to now, so we need this
             StartCreateWorker(params, false);
+        }
+
+        public void Now()
+        {
+            Params params = new Params();
+            params.mCreateWorker = true;
+            params.mForceRefresh = true;
+            StartCreateWorker(params, false);
+        }
+
+        public void AddListener(HourlyWorker_Listener listener)
+        {
+            mListeners.add(listener);
+
+            // bit odd, but quite useful for WeatherActivity: follow Observer design
+            listener.HourlyWorker_OnStatusChanged(mCurrentStatus);
+        }
+
+        public void RemoveListener(HourlyWorker_Listener listener)
+        {
+            mListeners.remove(listener);
         }
 
         @Override protected String GetWorkerTag() { return "widget_update"; }
@@ -333,17 +370,28 @@ public class WeatherWidget
 
         @Override protected void MainThread_StatusChanged(WorkInfo.State state)
         {
-            FLogger.Log(TAG, "Status: " + state.toString());
+            mCurrentStatus = state.toString();
+
+            FLogger.Log(TAG, "Status: " + mCurrentStatus);
+            for(HourlyWorker_Listener listener : mListeners)
+                listener.HourlyWorker_OnStatusChanged(mCurrentStatus);
         }
 
         @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
         {
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(mContext);
-            int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(mContext, WeatherWidget.class));
-            for(int widgetId : widgetIds)
-                updateAppWidget(mContext, appWidgetManager, widgetId, false); // note: will recreate us
+            // defer the work to the main thread
+            // tbh mainly because: without this we'll set the status to ENQUEUED before it has sent SUCCEEDED
+            // ie. the 'SUCCEEDED' is also deferred, so match that
+            Handler handler = new Handler(Looper.getMainLooper());
+            handler.post(() ->
+            {
+                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(mContext);
+                int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(mContext, WeatherWidget.class));
+                for (int widgetId : widgetIds)
+                    updateAppWidget(mContext, appWidgetManager, widgetId, false); // note: will recreate us
 
-            SetupHourlyWorker(mContext);
+                HourlyWorker_Queue(mContext);
+            });
         }
 
         @Override protected void CreateWorkerComplete() {}
@@ -374,11 +422,31 @@ public class WeatherWidget
 
     static OnTheHourWorkHelper mOnTheHourWorkerHelper = null;
 
-    static void SetupHourlyWorker(Context context)
+    static OnTheHourWorkHelper HourlyWorker_Get(Context context)
     {
         if (mOnTheHourWorkerHelper == null)
             mOnTheHourWorkerHelper = new OnTheHourWorkHelper(context);
 
-        mOnTheHourWorkerHelper.Go();
+        return mOnTheHourWorkerHelper;
+    }
+
+    static void HourlyWorker_Queue(Context context)
+    {
+        HourlyWorker_Get(context).Queue();
+    }
+
+    static public void HourlyWorker_Now(Context context)
+    {
+        HourlyWorker_Get(context).Now();
+    }
+
+    static public void HourlyWorker_Register(Context context, HourlyWorker_Listener listener)
+    {
+        HourlyWorker_Get(context).AddListener(listener);
+    }
+
+    static public void HourlyWorker_Unregister(Context context, HourlyWorker_Listener listener)
+    {
+        HourlyWorker_Get(context).RemoveListener(listener);
     }
 }

@@ -16,12 +16,13 @@
 
     <!-- weather activity -->
     <string name="weather_act_debug_widget_id">Widget ID:</string>
-    <string name="weather_act_debug_worker_label">Worker:</string>
+    <string name="weather_act_debug_worker_label">Refresh:</string>
     <string name="weather_act_debug_status_label">-</string>
     <string name="weather_act_debug_force_button">NOW</string>
+    <string name="weather_act_debug_widget_label">Widget:</string>
     <string name="weather_act_debug_requeue_button">Re-Q</string>
     <string name="weather_act_debug_cancel_button">X</string>
-    <string name="weather_act_debug_last_fetch_label">Last fetch:</string>
+    <string name="weather_act_debug_last_fetch_label">Stamp:</string>
     <string name="weather_act_debug_logs">Open logs</string>
     <string name="weather_act_debug_show">Show debug info</string>
 
