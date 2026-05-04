@@ -234,31 +234,38 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
     //   for the *current* value (ie. this is pretty counter-intuitive imo,
     //   because it gives you a changed event for something which
     //   happened in the past - but in the absence of anything sync it kinda makes sense)
-    protected void StartCreateWorker(Params params)
+    protected void StartCreateWorker(Params params, boolean checkJobExists)
     {
         String tag = GetWorkerTag();
         FLogger.Log(mTAG, "CreateWorker " + tag);
 
-        WorkManager workManager = WorkManager.getInstance(mContext);
-        LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
-        WorkHelper thisHelper = this;
-        listLiveData.observe(this, new Observer<List<WorkInfo>>()
+        if (checkJobExists)
         {
-            @Override
-            public void onChanged(List<WorkInfo> workInfos)
+            WorkManager workManager = WorkManager.getInstance(mContext);
+            LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
+            WorkHelper thisHelper = this;
+            listLiveData.observe(this, new Observer<List<WorkInfo>>()
             {
-                boolean jobExists = (workInfos != null);
+                @Override
+                public void onChanged(List<WorkInfo> workInfos)
+                {
+                    boolean jobMissing = (workInfos == null);
 
-                thisHelper.ActuallyCreateWorker(params, jobExists);
+                    thisHelper.ActuallyCreateWorker(params, jobMissing);
 
-                listLiveData.removeObserver(this);
-            }
-        });
+                    listLiveData.removeObserver(this);
+                }
+            });
+        }
+        else
+        {
+            ActuallyCreateWorker(params, false);
+        }
     }
 
     abstract protected void CreateWorkerComplete();
 
-    void ActuallyCreateWorker(Params params, boolean jobExists)
+    void ActuallyCreateWorker(Params params, boolean jobMissing)
     {
         WorkManager workManager = WorkManager.getInstance(mContext);
         String tag = GetWorkerTag();
@@ -270,9 +277,8 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
             {
                 // should occur on first use, ie. there is no scheduled job
                 // or when we've manually cancelled the job
-                //boolean jobExists = JobExists();
-                FLogger.Log(mTAG, "JobExists:" + jobExists);
-                if (!jobExists)
+                FLogger.Log(mTAG, "JobExists:" + !jobMissing);
+                if (jobMissing)
                 {
                     params.mForceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
                 }

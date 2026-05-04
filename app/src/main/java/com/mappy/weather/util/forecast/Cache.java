@@ -394,7 +394,7 @@ public class Cache implements AutoCloseable
         void DoCreate(Params params)
         {
             mBusy = true;
-            StartCreateWorker(params);
+            StartCreateWorker(params, true);
         }
 
         //
@@ -675,7 +675,7 @@ public class Cache implements AutoCloseable
                     WorkHelper.Params params = new WorkHelper.Params();
                     params.mCreateWorker = true;
                     params.mIsRequeue = true;
-                    StartCreateWorker(params);
+                    StartCreateWorker(params, false);
                 }
             });
         }
