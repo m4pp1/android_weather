@@ -140,16 +140,22 @@
                         <Button
                             android:id="@+id/weather_cfg_download_cancel_button"
                             android:layout_weight="1"
+                            android:maxLines="1"
+                            android:textSize="@dimen/debug_button_text_size"
                             android:text="@string/weather_act_debug_cancel_button" />
 
                         <Button
                             android:id="@+id/weather_cfg_download_force_button"
                             android:layout_weight="1"
+                            android:maxLines="1"
+                            android:textSize="@dimen/debug_button_text_size"
                             android:text="@string/weather_act_debug_force_button" />
 
                         <Button
                             android:id="@+id/weather_cfg_download_requeue_button"
                             android:layout_weight="1"
+                            android:maxLines="1"
+                            android:textSize="@dimen/debug_button_text_size"
                             android:text="@string/weather_act_debug_requeue_button" />
                     </TableRow>
 
@@ -194,6 +200,8 @@
                         <Button
                             android:id="@+id/weather_cfg_widget_force_button"
                             android:layout_weight="1"
+                            android:maxLines="1"
+                            android:textSize="@dimen/debug_button_text_size"
                             android:text="@string/weather_act_debug_requeue_button" />
                     </TableRow>
 
