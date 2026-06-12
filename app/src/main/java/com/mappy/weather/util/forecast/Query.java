@@ -200,8 +200,11 @@ class Query
     }
 
     static final boolean mNeedsWakeLock = true;
+    static final boolean mDebugDownload = false;
     static String DownloadForecastToString(Context context, String urlPath, String params)
     {
+        FLogger.Log(TAG, "- Downloading " + urlPath + "?" + params);
+
         String result = null;
 
         // just wrap a wakelock around the download, potentially we can wrap the whole process
@@ -210,7 +213,7 @@ class Query
         PowerManager.WakeLock wakeLock = null;
         if (mNeedsWakeLock)
         {
-            FLogger.Log(TAG, "Taking wakelock");
+            if (mDebugDownload) FLogger.Log(TAG, "-- Taking wakelock");
 
             PowerManager powerManager = (PowerManager)context.getSystemService(POWER_SERVICE);
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
@@ -224,16 +227,16 @@ class Query
 
         try
         {
-            FLogger.Log(TAG, "new URL");
+            if (mDebugDownload) FLogger.Log(TAG, "-- new URL");
 
             URL url = new URL(urlPath);
 
-            FLogger.Log(TAG, "openConnection");
+            if (mDebugDownload) FLogger.Log(TAG, "-- openConnection");
             HttpURLConnection connection = (HttpURLConnection)url.openConnection();
             connection.setConnectTimeout(15 * 1000);
             connection.setReadTimeout(15 * 1000);
 
-            FLogger.Log(TAG, "POST");
+            if (mDebugDownload) FLogger.Log(TAG, "-- POST");
             byte[] out = params.getBytes(StandardCharsets.UTF_8);
             int length = out.length;
 
@@ -245,7 +248,7 @@ class Query
             outputStream.write(out);
             outputStream.close();
 
-            FLogger.Log(TAG, "create readers");
+            if (mDebugDownload) FLogger.Log(TAG, "-- create readers");
             InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
 
@@ -254,27 +257,27 @@ class Query
             for(int numRead = 0; (numRead = inputStreamReader.read(buffer, 0, buffer.length)) > 0; )
                 builder.append(buffer, 0, numRead);
 
-            FLogger.Log(TAG, "close");
+            if (mDebugDownload) FLogger.Log(TAG, "-- close");
             inputStream.close();
 
-            FLogger.Log(TAG, "toString");
+            if (mDebugDownload) FLogger.Log(TAG, "-- toString");
             result = builder.toString();
         }
         catch(Exception e)
         {
-            FLogger.Log(TAG, "DownloadForecastToString: " + e);
+            FLogger.Log(TAG, "-- DownloadForecastToString: " + e);
         }
 
         if (mNeedsWakeLock)
         {
             if (wakeLock.isHeld())
             {
-                FLogger.Log(TAG, "release");
+                if (mDebugDownload) FLogger.Log(TAG, "-- release");
                 wakeLock.release();
             }
             else
             {
-                FLogger.Log(TAG, "wakelock was already released - likely timed out");
+                FLogger.Log(TAG, "-- wakelock was already released - likely timed out");
             }
         }
 
