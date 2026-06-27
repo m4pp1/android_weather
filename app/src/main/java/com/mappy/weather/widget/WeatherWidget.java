@@ -207,6 +207,10 @@ public class WeatherWidget
         if (mCompleted == null)
         {
             // singleton init
+            // leak 1: we AddCompletedCallback() this, but there's no way to remove it.
+            // this is compounded by the problem we are a static method (lots of widget seems to work out this way),
+            // and further complicated by the fact we need a Context.
+            // using a singleton seemed a reasonable workaround, as we at least always get a hook and no duplicates.
             mCompleted = new WorkHelper.Completed<Cache.OwnerData>()
             {
                 @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData ownerData)
@@ -386,6 +390,7 @@ public class WeatherWidget
     static OnTheHourWorkHelper HourlyWorker_Create(Context context)
     {
         OnTheHourWorkHelper worker = new OnTheHourWorkHelper(context);
+        // leak 2: Main_Completed is logically leaked, though similarly to leak 1 is guarded via a static
         worker.AddCompletedCallback(-1, new WorkHelper.Completed<Object>()
         {
             // o is what Worker_CreateOwnerData returned
