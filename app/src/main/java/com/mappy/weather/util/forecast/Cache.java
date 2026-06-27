@@ -143,23 +143,23 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     // external monitoring
     //
 
-    public void Register(WorkHelper.StatusChanged callback)
+    public void AddStatusChangedCallback(WorkHelper.StatusChanged callback)
     {
         mFetchDataHelper.AddStatusChangedCallback(mWidgetId, callback);
         // TODO: something about a first call maybe?
     }
 
-    public void Unregister(WorkHelper.StatusChanged callback)
+    public void RemoveStatusChangedCallback(WorkHelper.StatusChanged callback)
     {
         mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, callback);
     }
 
-    public void Register(WorkHelper.Completed callback)
+    public void AddCompletedCallback(WorkHelper.Completed callback)
     {
         mFetchDataHelper.AddCompletedCallback(mWidgetId, callback);
     }
 
-    public void Unregister(WorkHelper.Completed callback)
+    public void RemoveCompletedCallback(WorkHelper.Completed callback)
     {
         mFetchDataHelper.RemoveCompletedCallback(mWidgetId, callback);
     }

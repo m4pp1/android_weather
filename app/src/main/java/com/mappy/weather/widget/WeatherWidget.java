@@ -8,8 +8,6 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.StrictMode;
 import android.widget.RemoteViews;
 
@@ -28,7 +26,6 @@ import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -220,7 +217,7 @@ public class WeatherWidget
         }
 
         // hook us up as a callback
-        cache.Register(mCompleted);
+        cache.AddCompletedCallback(mCompleted);
 
         // start the widget update process
         PopulateWidget(context, appWidgetManager, appWidgetId, cache);
@@ -424,12 +421,12 @@ public class WeatherWidget
         HourlyWorker_Get(context).Now();
     }
 
-    static public void HourlyWorker_Register(Context context, int id, WorkHelper.StatusChanged callback)
+    static public void HourlyWorker_AddStatusChangedCallback(Context context, int id, WorkHelper.StatusChanged callback)
     {
         HourlyWorker_Get(context).AddStatusChangedCallback(id, callback);
     }
 
-    static public void HourlyWorker_Unregister(Context context, int id, WorkHelper.StatusChanged callback)
+    static public void HourlyWorker_RemoveStatusChangedCallback(Context context, int id, WorkHelper.StatusChanged callback)
     {
         HourlyWorker_Get(context).RemoveStatusChangedCallback(id, callback);
     }

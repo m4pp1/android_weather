@@ -135,8 +135,8 @@ public class WeatherActivity
 
     void UnregisterCache()
     {
-        mCache.Unregister(mCacheCompleted);
-        mCache.Unregister(mCacheStatusChanged);
+        mCache.RemoveCompletedCallback(mCacheCompleted);
+        mCache.RemoveStatusChangedCallback(mCacheStatusChanged);
         mCache = null;
     }
 
@@ -161,8 +161,8 @@ public class WeatherActivity
         //   invalidating it in the hash map, and in this case we will actually new a Cache,
         //   but we won't (and previously didn't) create a worker or trigger a refresh
         mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
-        mCache.Register(mCacheCompleted);
-        mCache.Register(mCacheStatusChanged);
+        mCache.AddCompletedCallback(mCacheCompleted);
+        mCache.AddStatusChangedCallback(mCacheStatusChanged);
     }
 
     @Override
@@ -176,7 +176,7 @@ public class WeatherActivity
         CompletedOnMainThread();
 
         // does this run multiply compared to onDestroy?
-        WeatherWidget.HourlyWorker_Register(this, mWidgetId, mWidgetStatusChanged);
+        WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetId, mWidgetStatusChanged);
     }
 
     @Override
@@ -185,7 +185,7 @@ public class WeatherActivity
         super.onDestroy();
 
         UnregisterCache();
-        WeatherWidget.HourlyWorker_Unregister(this, mWidgetId, mWidgetStatusChanged);
+        WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetId, mWidgetStatusChanged);
     }
 
     // overflow menu
