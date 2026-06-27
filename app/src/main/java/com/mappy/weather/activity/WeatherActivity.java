@@ -33,6 +33,7 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.WorkInfo;
 
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
@@ -55,7 +56,6 @@ import java.util.Date;
 
 public class WeatherActivity
     extends AppCompatActivity
-    implements Cache.Callback, WeatherWidget.HourlyWorker_Listener
 {
     private static final String TAG = "Weather.Configure";
 
@@ -68,6 +68,27 @@ public class WeatherActivity
     //
 
     public static final String EXTRA_WIDGET_ID = "widgetId";
+
+    WorkHelper.Completed mCacheCompleted = new WorkHelper.Completed() {
+        @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+        {
+            Main_CacheCompleted(id, state, o);
+        }
+    };
+    WorkHelper.StatusChanged mCacheStatusChanged = new WorkHelper.StatusChanged()
+    {
+        @Override public void Main_StatusChanged(int id, WorkInfo.State state)
+        {
+            Main_CacheStatusChanged(id, state);
+        }
+    };
+    WorkHelper.StatusChanged mWidgetStatusChanged = new WorkHelper.StatusChanged()
+    {
+        @Override public void Main_StatusChanged(int id, WorkInfo.State state)
+        {
+            Main_WidgetStatusChanged(id, state);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -112,13 +133,17 @@ public class WeatherActivity
         Full,
     };
 
+    void UnregisterCache()
+    {
+        mCache.Unregister(mCacheCompleted);
+        mCache.Unregister(mCacheStatusChanged);
+        mCache = null;
+    }
+
     void RefreshCache(RefreshCacheAction refreshCacheAction)
     {
         if (mCache != null)
-        {
-            mCache.Unregister(this);
-            mCache = null;
-        }
+            UnregisterCache();
 
         // indirectly call Cache.Invalidate() to unload our cache entry
         boolean forceRefresh = false;
@@ -136,7 +161,8 @@ public class WeatherActivity
         //   invalidating it in the hash map, and in this case we will actually new a Cache,
         //   but we won't (and previously didn't) create a worker or trigger a refresh
         mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
-        mCache.Register(this);
+        mCache.Register(mCacheCompleted);
+        mCache.Register(mCacheStatusChanged);
     }
 
     @Override
@@ -149,15 +175,17 @@ public class WeatherActivity
         RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
 
-        WeatherWidget.HourlyWorker_Register(this, this);
+        // does this run multiply compared to onDestroy?
+        WeatherWidget.HourlyWorker_Register(this, mWidgetId, mWidgetStatusChanged);
     }
 
     @Override
     protected void onDestroy()
     {
         super.onDestroy();
-        mCache.Unregister(this);
-        WeatherWidget.HourlyWorker_Unregister(this, this);
+
+        UnregisterCache();
+        WeatherWidget.HourlyWorker_Unregister(this, mWidgetId, mWidgetStatusChanged);
     }
 
     // overflow menu
@@ -495,12 +523,13 @@ public class WeatherActivity
         }
     }
 
-    // HourlyWorker_Listener
-    @Override
-    public void HourlyWorker_OnStatusChanged(String status)
+    void Main_WidgetStatusChanged(int id, WorkInfo.State state)
     {
-        TextView textView = findViewById(R.id.widget_cfg_widget_status);
-        textView.setText(status);
+        if (id == mWidgetId)
+        {
+            TextView textView = findViewById(R.id.widget_cfg_widget_status);
+            textView.setText(state.toString());
+        }
     }
 
     void WidgetForce()
@@ -583,20 +612,16 @@ public class WeatherActivity
             mCache.CancelWorker();
     }
 
-    // forecast.Cache.Callback
-    @Override
-    public void ForecastComplete(Context context, int handle, Forecast records)
+    void Main_CacheCompleted(int id, WorkInfo.State state, Object o)
     {
-        if (handle == mWidgetId)
+        if (id == mWidgetId)
             CompletedOnMainThread();
     }
 
-    // forecast.Cache.Callback
-    @Override
-    public void StatusChanged(Context context, int handle, String newState)
+    void Main_CacheStatusChanged(int id, WorkInfo.State state)
     {
         // because UpdateWorkManagerState() is called during startup, we don't actually use 'newState'
-        if (handle == mWidgetId)
+        if (id == mWidgetId)
             UpdateWorkManagerState();
     }
 

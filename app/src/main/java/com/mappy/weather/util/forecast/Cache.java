@@ -6,8 +6,6 @@
 package com.mappy.weather.util.forecast;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Base64;
 
 import androidx.annotation.NonNull;
@@ -45,7 +43,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
-public class Cache implements AutoCloseable
+public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelper.Completed
 {
     private static final String TAG = "Weather.Forecast.Cache";
 
@@ -125,7 +123,9 @@ public class Cache implements AutoCloseable
 
         LoadCache();
 
-        mFetchDataHelper = new FetchDataHelper(context, TAG, this, mWidgetId, mLocation, mCacheFilename);
+        mFetchDataHelper = new FetchDataHelper(context, TAG, mWidgetId, mLocation, mCacheFilename);
+        mFetchDataHelper.AddStatusChangedCallback(widgetId, this);
+        mFetchDataHelper.AddCompletedCallback(widgetId, this);
         mFetchDataHelper.QueueCreate(params);
     }
 
@@ -134,6 +134,8 @@ public class Cache implements AutoCloseable
     {
         FLogger.Log(TAG, "close()");
 
+        mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, this);
+        mFetchDataHelper.RemoveCompletedCallback(mWidgetId, this);
         mFetchDataHelper.close();
     }
 
@@ -141,27 +143,25 @@ public class Cache implements AutoCloseable
     // external monitoring
     //
 
-    List<Callback> mRegisteredCallbacks = new ArrayList<>();
-
-    public interface Callback
+    public void Register(WorkHelper.StatusChanged callback)
     {
-       // receiving updated forecasts
-        void ForecastComplete(Context context, int handle, Forecast forecast);
-
-        // intended for debugging
-        void StatusChanged(Context context, int handle, String newState);
-    };
-
-    public void Register(Callback callback)
-    {
-        if (!mRegisteredCallbacks.contains(callback))
-            mRegisteredCallbacks.add(callback);
+        mFetchDataHelper.AddStatusChangedCallback(mWidgetId, callback);
         // TODO: something about a first call maybe?
     }
 
-    public void Unregister(Callback callback)
+    public void Unregister(WorkHelper.StatusChanged callback)
     {
-        mRegisteredCallbacks.remove(callback);
+        mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, callback);
+    }
+
+    public void Register(WorkHelper.Completed callback)
+    {
+        mFetchDataHelper.AddCompletedCallback(mWidgetId, callback);
+    }
+
+    public void Unregister(WorkHelper.Completed callback)
+    {
+        mFetchDataHelper.RemoveCompletedCallback(mWidgetId, callback);
     }
 
     //
@@ -318,29 +318,40 @@ public class Cache implements AutoCloseable
         return true;
     }
 
-    // FetchDataHelper impl
-    void MainThread_StatusChanged(/*WorkInfo.State*/String state)
+    // WorkHelper.StatusChanged
+    @Override public void Main_StatusChanged(int id, WorkInfo.State state)
     {
-        mWorkerState = state;
-
-        for(Callback callback : mRegisteredCallbacks)
-            callback.StatusChanged(mContext, mWidgetId, state);
+        mWorkerState = state.toString();
     }
 
-    // FetchDataHelper impl
-    void MainThread_ForecastUpdated(String json, Forecast forecast)
+    public static class OwnerData
     {
+        public Forecast mForecast;
+        public String   mJson;
+    }
+
+    // WorkHelper.Main_Completed
+    @Override public void Main_Completed(int id, WorkInfo.State state, Object object)
+    {
+        OwnerData cacheData = (OwnerData)object;
+
         // if data is valid, update the cache
         // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
-        if (forecast != null)
+        if (cacheData.mForecast != null)
         {
-            mForecast = forecast;
-            SaveCache(json); // we already have json, so write it out instead of encoding 'records' again
+            mForecast = cacheData.mForecast;
+            SaveCache(cacheData.mJson); // we already have json, so write it out instead of encoding 'records' again
         }
 
-        // fire forecast complete callbacks
-        for (Callback callback : mRegisteredCallbacks)
-            callback.ForecastComplete(mContext, mWidgetId, forecast);
+        // re-queue (code moved from Worker_CreateOwnerData)
+        if (state.equals(WorkInfo.State.CANCELLED))
+            FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
+        else
+        {
+            WorkHelper.Params params = new WorkHelper.Params();
+            params.mCreateWorker = true;
+            mFetchDataHelper.QueueCreate(params);
+        }
     }
 
     //
@@ -352,13 +363,12 @@ public class Cache implements AutoCloseable
         final int mWidgetId;
         final LocationData mLocation;
         final String mCacheFilename;
-        final Cache mHolder;
 
         //
         // construct
         //
 
-        public FetchDataHelper(Context context, String tag, Cache holder, int widgetId, LocationData location, String cacheFilename)
+        public FetchDataHelper(Context context, String tag, int widgetId, LocationData location, String cacheFilename)
         {
             super(context, tag);
 
@@ -368,7 +378,6 @@ public class Cache implements AutoCloseable
             //       and have the job paramters update. afaics this bug has always existed
             mLocation = location;
             mCacheFilename = cacheFilename;
-            mHolder = holder;
         }
 
         //
@@ -676,12 +685,8 @@ public class Cache implements AutoCloseable
             return RefreshWorker.class;
         }
 
-        @Override protected void MainThread_StatusChanged(WorkInfo.State state)
-        {
-            mHolder.MainThread_StatusChanged(state.toString());
-        }
 
-        @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
+        protected @Override Object Worker_CreateOwnerData(Data output, WorkInfo.State state)
         {
             FLogger.Log(TAG, "Worker_ProcessResult()");
 
@@ -699,22 +704,11 @@ public class Cache implements AutoCloseable
             else
                 forecast = null;
 
-            // on the main thread...
-            Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(() ->
-            {
-                mHolder.MainThread_ForecastUpdated(json, forecast);
+            OwnerData ownerData = new OwnerData();
+            ownerData.mForecast = forecast;
+            ownerData.mJson = json;
 
-                // re-queue
-                if (state.equals(WorkInfo.State.CANCELLED))
-                    FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
-                else
-                {
-                    WorkHelper.Params params = new WorkHelper.Params();
-                    params.mCreateWorker = true;
-                    QueueCreate(params);
-                }
-            });
+            return ownerData;
         }
     }
 }

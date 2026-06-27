@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
@@ -35,6 +36,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.mappy.loglib.FLogger;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -42,8 +44,38 @@ import java.util.concurrent.TimeUnit;
 
 public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 {
+    public interface StatusChanged { void Main_StatusChanged(int id, WorkInfo.State state); }
+    public interface Completed { void Main_Completed(int id, WorkInfo.State state, Object o); }
+
+    static class CallbackWithID<T>
+    {
+        public CallbackWithID(int id, T callback)
+        {
+            mID = id;
+            mCallback = callback;
+        }
+
+        @Override
+        public boolean equals(@Nullable Object obj)
+        {
+            if (obj == null)
+                return false;
+
+            if (obj.getClass() != this.getClass())
+                return false;
+
+            CallbackWithID<T> other = (CallbackWithID<T>)obj;
+            return mID == other.mID && mCallback == other.mCallback;
+        }
+
+        int mID;
+        T mCallback;
+    }
+
     final protected Context mContext;
     final String mTAG;
+    List< CallbackWithID<StatusChanged> > mStatusChangedCallbacks = new ArrayList<>();
+    List< CallbackWithID<Completed> >     mCompletedCallbacks     = new ArrayList<>();
 
     public WorkHelper(Context context, String tag)
     {
@@ -66,6 +98,30 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
     public String GetDebugTag()
     {
         return mTAG;
+    }
+
+    public void AddStatusChangedCallback(int id, StatusChanged statusChanged)
+    {
+        CallbackWithID<StatusChanged> wrappedCallback = new CallbackWithID<StatusChanged>(id, statusChanged);
+        if (!mStatusChangedCallbacks.contains(wrappedCallback))
+            mStatusChangedCallbacks.add(new CallbackWithID<StatusChanged>(id, statusChanged));
+    }
+
+    public void RemoveStatusChangedCallback(int id, StatusChanged statusChanged)
+    {
+        mStatusChangedCallbacks.remove(new CallbackWithID<StatusChanged>(id, statusChanged));
+    }
+
+    public void AddCompletedCallback(int id, Completed completed)
+    {
+        CallbackWithID<Completed> wrappedCallback = new CallbackWithID<Completed>(id, completed);
+        if (!mCompletedCallbacks.contains(wrappedCallback))
+            mCompletedCallbacks.add(wrappedCallback);
+    }
+
+    public void RemoveCompletedCallback(int id, Completed completed)
+    {
+        mCompletedCallbacks.remove(new CallbackWithID<Completed>(id, completed));
     }
 
     //
@@ -104,8 +160,7 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
     abstract protected Calendar GetNextTime();
     abstract protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag);
     abstract protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass();
-    abstract protected void MainThread_StatusChanged(WorkInfo.State state);
-    abstract protected void Worker_ProcessResult(Data output, WorkInfo.State state);
+    abstract protected Object Worker_CreateOwnerData(Data output, WorkInfo.State state);
     abstract protected String GetWorkerTag();
 
     //
@@ -364,12 +419,19 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
                     Handler handler = new Handler(Looper.getMainLooper());
                     handler.post(() ->
                     {
-                        MainThread_StatusChanged(state);
+                        for (CallbackWithID<StatusChanged> callback : mStatusChangedCallbacks)
+                            callback.mCallback.Main_StatusChanged(callback.mID, state);
                     });
 
                     if (state.isFinished())
                     {
-                        Worker_ProcessResult(workInfo.getOutputData(), state); // NOTE: as-is you need to requeue
+                        Object ownerData = Worker_CreateOwnerData(workInfo.getOutputData(), state);
+                        handler.post(() ->
+                            {
+                                // NOTE: as-is *you* need to requeue
+                                for (CallbackWithID<Completed> callback : mCompletedCallbacks)
+                                    callback.mCallback.Main_Completed(callback.mID, state, ownerData);
+                            });
 
                         // self-destruct this observer, while we still can
                         // we don't want these stacking up

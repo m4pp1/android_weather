@@ -181,29 +181,20 @@ public class WeatherWidget
         HourlyWorker_Queue(context);
     }
 
-    // single static callback
-    static class CacheChangedHandler implements Cache.Callback
+    static void Main_CacheCompleted(int id, Forecast forecast, Context context)
     {
-        @Override
-        public void ForecastComplete(Context context, int handle, Forecast forecast)
+        if (forecast != null) // no point updating if there is no data
         {
-            if (forecast != null) // no point updating if there is no data
-            {
-                // trigger an update on the widget,
-                // which will cause it to recreate its repaint the widget (and add the cache in the process)
-                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-                updateAppWidget(context, appWidgetManager, handle, false);
-            }
-
-            HourlyWorker_Queue(context);
+            // trigger an update on the widget,
+            // which will cause it to recreate its repaint the widget (and add the cache in the process)
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+            updateAppWidget(context, appWidgetManager, id, false);
         }
 
-        @Override
-        public void StatusChanged(Context context, int handle, /*WorkInfo.State*/String newState)
-        {
-        }
+        HourlyWorker_Queue(context);
     }
-    static CacheChangedHandler mHandler = new CacheChangedHandler();
+
+    static WorkHelper.Completed mCompleted = null;
 
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId, boolean forceRefresh)
     {
@@ -216,8 +207,22 @@ public class WeatherWidget
         params.mForceRefresh = forceRefresh;
         Cache cache = Cache.Get(context, appWidgetId, params);
 
+        if (mCompleted == null)
+        {
+            // singleton init
+            mCompleted = new WorkHelper.Completed()
+            {
+                @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+                {
+                    Cache.OwnerData ownerData = (Cache.OwnerData)o;
+
+                    Main_CacheCompleted(id, ownerData.mForecast, context);
+                }
+            };
+        }
+
         // hook us up as a callback
-        cache.Register(mHandler);
+        cache.Register(mCompleted);
 
         // start the widget update process
         PopulateWidget(context, appWidgetManager, appWidgetId, cache);
@@ -306,16 +311,10 @@ public class WeatherWidget
     //
     //
 
-    public interface HourlyWorker_Listener
-    {
-        void HourlyWorker_OnStatusChanged(String status);
-    }
-
     static class OnTheHourWorkHelper extends WorkHelper
     {
         static final String TAG = "WidgetUpdate";
 
-        ArrayList<HourlyWorker_Listener> mListeners = new ArrayList<>();
         String mCurrentStatus;
 
         public OnTheHourWorkHelper(Context context)
@@ -340,19 +339,6 @@ public class WeatherWidget
             StartCreateWorker(params, false);
         }
 
-        public void AddListener(HourlyWorker_Listener listener)
-        {
-            mListeners.add(listener);
-
-            // bit odd, but quite useful for WeatherActivity: follow Observer design
-            listener.HourlyWorker_OnStatusChanged(mCurrentStatus);
-        }
-
-        public void RemoveListener(HourlyWorker_Listener listener)
-        {
-            mListeners.remove(listener);
-        }
-
         @Override protected String GetWorkerTag() { return "widget_update"; }
         @Override protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag) {}
         @Override
@@ -368,30 +354,10 @@ public class WeatherWidget
             return nextTime;
         }
 
-        @Override protected void MainThread_StatusChanged(WorkInfo.State state)
+        // WorkHelper impl
+        protected @Override Object Worker_CreateOwnerData(Data output, WorkInfo.State state)
         {
-            mCurrentStatus = state.toString();
-
-            FLogger.Log(TAG, "Status: " + mCurrentStatus);
-            for(HourlyWorker_Listener listener : mListeners)
-                listener.HourlyWorker_OnStatusChanged(mCurrentStatus);
-        }
-
-        @Override protected void Worker_ProcessResult(Data output, WorkInfo.State state)
-        {
-            // defer the work to the main thread
-            // tbh mainly because: without this we'll set the status to ENQUEUED before it has sent SUCCEEDED
-            // ie. the 'SUCCEEDED' is also deferred, so match that
-            Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(() ->
-            {
-                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(mContext);
-                int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(mContext, WeatherWidget.class));
-                for (int widgetId : widgetIds)
-                    updateAppWidget(mContext, appWidgetManager, widgetId, false); // note: will recreate us
-
-                HourlyWorker_Queue(mContext);
-            });
+            return null;
         }
 
         @Override protected void CreateWorkerComplete() {}
@@ -422,10 +388,30 @@ public class WeatherWidget
 
     static OnTheHourWorkHelper mOnTheHourWorkerHelper = null;
 
+    static OnTheHourWorkHelper HourlyWorker_Create(Context context)
+    {
+        OnTheHourWorkHelper worker = new OnTheHourWorkHelper(context);
+        worker.AddCompletedCallback(-1, new WorkHelper.Completed()
+        {
+            // o is what Worker_CreateOwnerData returned
+            @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+            {
+                // ignore id, we didn't have one to start with
+                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+                int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, WeatherWidget.class));
+                for (int widgetId : widgetIds)
+                    updateAppWidget(context, appWidgetManager, widgetId, false); // note: will recreate us
+
+                HourlyWorker_Queue(context);
+            }
+        });
+        return worker;
+    }
+
     static OnTheHourWorkHelper HourlyWorker_Get(Context context)
     {
         if (mOnTheHourWorkerHelper == null)
-            mOnTheHourWorkerHelper = new OnTheHourWorkHelper(context);
+            mOnTheHourWorkerHelper = HourlyWorker_Create(context);
 
         return mOnTheHourWorkerHelper;
     }
@@ -440,13 +426,13 @@ public class WeatherWidget
         HourlyWorker_Get(context).Now();
     }
 
-    static public void HourlyWorker_Register(Context context, HourlyWorker_Listener listener)
+    static public void HourlyWorker_Register(Context context, int id, WorkHelper.StatusChanged callback)
     {
-        HourlyWorker_Get(context).AddListener(listener);
+        HourlyWorker_Get(context).AddStatusChangedCallback(id, callback);
     }
 
-    static public void HourlyWorker_Unregister(Context context, HourlyWorker_Listener listener)
+    static public void HourlyWorker_Unregister(Context context, int id, WorkHelper.StatusChanged callback)
     {
-        HourlyWorker_Get(context).RemoveListener(listener);
+        HourlyWorker_Get(context).RemoveStatusChangedCallback(id, callback);
     }
 }
