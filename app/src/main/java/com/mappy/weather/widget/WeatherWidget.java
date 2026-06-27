@@ -306,7 +306,7 @@ public class WeatherWidget
     //
     //
 
-    static class OnTheHourWorkHelper extends WorkHelper
+    static class OnTheHourWorkHelper extends WorkHelper<Object>
     {
         static final String TAG = "WidgetUpdate";
 
@@ -386,7 +386,7 @@ public class WeatherWidget
     static OnTheHourWorkHelper HourlyWorker_Create(Context context)
     {
         OnTheHourWorkHelper worker = new OnTheHourWorkHelper(context);
-        worker.AddCompletedCallback(-1, new WorkHelper.Completed()
+        worker.AddCompletedCallback(-1, new WorkHelper.Completed<Object>()
         {
             // o is what Worker_CreateOwnerData returned
             @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
