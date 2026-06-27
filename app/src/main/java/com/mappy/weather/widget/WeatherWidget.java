@@ -191,7 +191,7 @@ public class WeatherWidget
         HourlyWorker_Queue(context);
     }
 
-    static WorkHelper.Completed mCompleted = null;
+    static WorkHelper.Completed<Cache.OwnerData> mCompleted = null;
 
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId, boolean forceRefresh)
     {
