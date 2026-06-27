@@ -175,7 +175,7 @@ public class WeatherActivity
         RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
 
-        // does this run multiply compared to onDestroy?
+        // runs multiply compared to onDestroy, but WorkHelper strips duplicate adds
         WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetId, mWidgetStatusChanged);
     }
 
