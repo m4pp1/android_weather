@@ -42,10 +42,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
+public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, AutoCloseable
 {
     public interface StatusChanged { void Main_StatusChanged(int id, WorkInfo.State state); }
-    public interface Completed { void Main_Completed(int id, WorkInfo.State state, Object o); }
+    public interface Completed<TCompletionData> { void Main_Completed(int id, WorkInfo.State state, TCompletionData o); }
 
     static class CallbackWithID<T>
     {
@@ -160,7 +160,7 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
     abstract protected Calendar GetNextTime();
     abstract protected void BuildInputData(Data.Builder builder, boolean forceRefresh, String tag);
     abstract protected Class<? extends PotentiallyExpeditedWorker> GetWorkerClass();
-    abstract protected Object Worker_CreateOwnerData(Data output, WorkInfo.State state);
+    abstract protected TCompletionData Worker_CreateOwnerData(Data output, WorkInfo.State state);
     abstract protected String GetWorkerTag();
 
     //
@@ -425,7 +425,7 @@ public abstract class WorkHelper implements LifecycleOwner, AutoCloseable
 
                     if (state.isFinished())
                     {
-                        Object ownerData = Worker_CreateOwnerData(workInfo.getOutputData(), state);
+                        TCompletionData ownerData = Worker_CreateOwnerData(workInfo.getOutputData(), state);
                         handler.post(() ->
                             {
                                 // NOTE: as-is *you* need to requeue

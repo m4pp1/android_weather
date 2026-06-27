@@ -69,8 +69,8 @@ public class WeatherActivity
 
     public static final String EXTRA_WIDGET_ID = "widgetId";
 
-    WorkHelper.Completed mCacheCompleted = new WorkHelper.Completed() {
-        @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+    WorkHelper.Completed mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
+        @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData o)
         {
             Main_CacheCompleted(id, state, o);
         }
@@ -612,7 +612,7 @@ public class WeatherActivity
             mCache.CancelWorker();
     }
 
-    void Main_CacheCompleted(int id, WorkInfo.State state, Object o)
+    void Main_CacheCompleted(int id, WorkInfo.State state, Cache.OwnerData o)
     {
         if (id == mWidgetId)
             CompletedOnMainThread();

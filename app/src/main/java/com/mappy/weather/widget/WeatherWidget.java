@@ -210,12 +210,10 @@ public class WeatherWidget
         if (mCompleted == null)
         {
             // singleton init
-            mCompleted = new WorkHelper.Completed()
+            mCompleted = new WorkHelper.Completed<Cache.OwnerData>()
             {
-                @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+                @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData ownerData)
                 {
-                    Cache.OwnerData ownerData = (Cache.OwnerData)o;
-
                     Main_CacheCompleted(id, ownerData.mForecast, context);
                 }
             };

@@ -43,7 +43,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
-public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelper.Completed
+public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelper.Completed<Cache.OwnerData>
 {
     private static final String TAG = "Weather.Forecast.Cache";
 
@@ -331,7 +331,7 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     }
 
     // WorkHelper.Main_Completed
-    @Override public void Main_Completed(int id, WorkInfo.State state, Object object)
+    @Override public void Main_Completed(int id, WorkInfo.State state, OwnerData object)
     {
         OwnerData cacheData = (OwnerData)object;
 
@@ -358,7 +358,7 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     //
     //
 
-    static class FetchDataHelper extends WorkHelper
+    static class FetchDataHelper extends WorkHelper<OwnerData>
     {
         final int mWidgetId;
         final LocationData mLocation;
@@ -686,7 +686,7 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
         }
 
 
-        protected @Override Object Worker_CreateOwnerData(Data output, WorkInfo.State state)
+        protected @Override OwnerData Worker_CreateOwnerData(Data output, WorkInfo.State state)
         {
             FLogger.Log(TAG, "Worker_ProcessResult()");
 
@@ -707,7 +707,6 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
             OwnerData ownerData = new OwnerData();
             ownerData.mForecast = forecast;
             ownerData.mJson = json;
-
             return ownerData;
         }
     }
