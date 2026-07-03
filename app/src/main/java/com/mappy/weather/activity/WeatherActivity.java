@@ -106,6 +106,8 @@ public class WeatherActivity
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_act_appdrawer_open, R.string.weather_act_appdrawer_close);
         mDrawer.addDrawerListener(toggle);
         toggle.syncState();
+
+        mInvalidStatusString = getString(R.string.weather_act_debug_status_label);;
     }
 
     DrawerLayout mDrawer;
@@ -170,6 +172,7 @@ public class WeatherActivity
     {
         super.onResume();
 
+        FLogger.Init(this); // i have managed to get here with no logger
         FLogger.Log(TAG, "onResume");
 
         RefreshCache(RefreshCacheAction.None);
@@ -227,7 +230,6 @@ public class WeatherActivity
         // TODO: figure out how we can show this
         //ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
         //ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
-        UpdateWorkManagerState();
         TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
         Date lastFetchTime = mCache.GetLastFetchTime();
         if (lastFetchTime != null)
@@ -479,6 +481,7 @@ public class WeatherActivity
     //
 
     int mWidgetId;
+    String mInvalidStatusString;
     ArrayList<LocationData> mLocations;
 
     static class Row
@@ -526,21 +529,13 @@ public class WeatherActivity
     void Main_WidgetStatusChanged(WorkInfo.State state)
     {
         TextView textView = findViewById(R.id.widget_cfg_widget_status);
-        textView.setText(state.toString());
+        textView.setText( (state != null) ? state.toString() : mInvalidStatusString);
     }
 
     void WidgetForce()
     {
         if (mWidgetId != -1)
             WeatherWidget.HourlyWorker_Now(this);
-    }
-
-    void UpdateWorkManagerState()
-    {
-        String state = mCache.GetWorkerState();
-
-        TextView textView = findViewById(R.id.widget_cfg_download_status);
-        textView.setText(state);
     }
 
     void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
@@ -616,8 +611,8 @@ public class WeatherActivity
 
     void Main_CacheStatusChanged(WorkInfo.State state)
     {
-        // because UpdateWorkManagerState() is called during startup, we don't actually use 'newState'
-        UpdateWorkManagerState();
+        TextView textView = findViewById(R.id.widget_cfg_download_status);
+        textView.setText((state != null) ? state.toString() : mInvalidStatusString);
     }
 
     static Date GetAlignedDate()

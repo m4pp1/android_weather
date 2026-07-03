@@ -49,6 +49,7 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
 
     final protected Context mContext;
     final String mTAG;
+    WorkInfo.State mCachedStatus = null;
     List< StatusChanged >               mStatusChangedCallbacks = new ArrayList<>();
     List< Completed<TCompletionData> >  mCompletedCallbacks     = new ArrayList<>();
 
@@ -79,6 +80,10 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
     {
         if (!mStatusChangedCallbacks.contains(statusChanged))
             mStatusChangedCallbacks.add(statusChanged);
+
+        // follow android Observer design: registration triggers the callback
+        // note that the state may be null
+        statusChanged.Main_StatusChanged(mCachedStatus);
     }
 
     public void RemoveStatusChangedCallback(StatusChanged statusChanged)
@@ -392,6 +397,7 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
                     Handler handler = new Handler(Looper.getMainLooper());
                     handler.post(() ->
                     {
+                        mCachedStatus = state;
                         for (StatusChanged callback : mStatusChangedCallbacks)
                             callback.Main_StatusChanged(state);
                     });

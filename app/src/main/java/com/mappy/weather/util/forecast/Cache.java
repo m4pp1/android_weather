@@ -103,7 +103,6 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     String mCacheFilename;
     Forecast mForecast;
     FetchDataHelper mFetchDataHelper;
-    String mWorkerState;
 
     //
     // main lifetime stuff
@@ -233,13 +232,6 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
         mFetchDataHelper.CancelWorker();
     }
 
-    // this is clunky, but simplifies WeatherActivity startup logic
-    // as it can't know the state until something happens
-    public String GetWorkerState()
-    {
-        return mWorkerState;
-    }
-
     //
     // remaining private interface
     //
@@ -321,7 +313,7 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     // WorkHelper.StatusChanged
     @Override public void Main_StatusChanged(WorkInfo.State state)
     {
-        mWorkerState = state.toString();
+        // due to refactoring of the caller, we don't actually need this currently
     }
 
     public static class OwnerData

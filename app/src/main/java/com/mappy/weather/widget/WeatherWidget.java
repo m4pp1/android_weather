@@ -314,12 +314,9 @@ public class WeatherWidget
     {
         static final String TAG = "WidgetUpdate";
 
-        String mCurrentStatus;
-
         public OnTheHourWorkHelper(Context context)
         {
             super(context, TAG);
-            mCurrentStatus = context.getString(R.string.weather_act_debug_status_label);
         }
 
         public void Queue()
