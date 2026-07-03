@@ -74,8 +74,8 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
 
     final protected Context mContext;
     final String mTAG;
-    List< CallbackWithID<StatusChanged> > mStatusChangedCallbacks = new ArrayList<>();
-    List< CallbackWithID<Completed> >     mCompletedCallbacks     = new ArrayList<>();
+    List< CallbackWithID<StatusChanged> >               mStatusChangedCallbacks = new ArrayList<>();
+    List< CallbackWithID<Completed<TCompletionData>> >  mCompletedCallbacks     = new ArrayList<>();
 
     public WorkHelper(Context context, String tag)
     {
@@ -112,16 +112,16 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
         mStatusChangedCallbacks.remove(new CallbackWithID<StatusChanged>(id, statusChanged));
     }
 
-    public void AddCompletedCallback(int id, Completed completed)
+    public void AddCompletedCallback(int id, Completed<TCompletionData> completed)
     {
-        CallbackWithID<Completed> wrappedCallback = new CallbackWithID<Completed>(id, completed);
+        CallbackWithID<Completed<TCompletionData>> wrappedCallback = new CallbackWithID<Completed<TCompletionData>>(id, completed);
         if (!mCompletedCallbacks.contains(wrappedCallback))
             mCompletedCallbacks.add(wrappedCallback);
     }
 
-    public void RemoveCompletedCallback(int id, Completed completed)
+    public void RemoveCompletedCallback(int id, Completed<TCompletionData> completed)
     {
-        mCompletedCallbacks.remove(new CallbackWithID<Completed>(id, completed));
+        mCompletedCallbacks.remove(new CallbackWithID<Completed<TCompletionData>>(id, completed));
     }
 
     //
@@ -301,7 +301,7 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
         {
             WorkManager workManager = WorkManager.getInstance(mContext);
             LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
-            WorkHelper thisHelper = this;
+            WorkHelper<TCompletionData> thisHelper = this;
             listLiveData.observe(this, new Observer<List<WorkInfo>>()
             {
                 @Override
@@ -429,7 +429,7 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
                         handler.post(() ->
                             {
                                 // NOTE: as-is *you* need to requeue
-                                for (CallbackWithID<Completed> callback : mCompletedCallbacks)
+                                for (CallbackWithID<Completed<TCompletionData>> callback : mCompletedCallbacks)
                                     callback.mCallback.Main_Completed(callback.mID, state, ownerData);
                             });
 

@@ -69,7 +69,7 @@ public class WeatherActivity
 
     public static final String EXTRA_WIDGET_ID = "widgetId";
 
-    WorkHelper.Completed mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
+    WorkHelper.Completed<Cache.OwnerData> mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
         @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData o)
         {
             Main_CacheCompleted(id, state, o);

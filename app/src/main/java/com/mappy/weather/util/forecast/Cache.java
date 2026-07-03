@@ -154,12 +154,12 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
         mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, callback);
     }
 
-    public void AddCompletedCallback(WorkHelper.Completed callback)
+    public void AddCompletedCallback(WorkHelper.Completed<Cache.OwnerData> callback)
     {
         mFetchDataHelper.AddCompletedCallback(mWidgetId, callback);
     }
 
-    public void RemoveCompletedCallback(WorkHelper.Completed callback)
+    public void RemoveCompletedCallback(WorkHelper.Completed<Cache.OwnerData> callback)
     {
         mFetchDataHelper.RemoveCompletedCallback(mWidgetId, callback);
     }
