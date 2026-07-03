@@ -124,8 +124,8 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
         LoadCache();
 
         mFetchDataHelper = new FetchDataHelper(context, TAG, mWidgetId, mLocation, mCacheFilename);
-        mFetchDataHelper.AddStatusChangedCallback(widgetId, this);
-        mFetchDataHelper.AddCompletedCallback(widgetId, this);
+        mFetchDataHelper.AddStatusChangedCallback(this);
+        mFetchDataHelper.AddCompletedCallback(this);
         mFetchDataHelper.QueueCreate(params);
     }
 
@@ -134,8 +134,8 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     {
         FLogger.Log(TAG, "close()");
 
-        mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, this);
-        mFetchDataHelper.RemoveCompletedCallback(mWidgetId, this);
+        mFetchDataHelper.RemoveStatusChangedCallback(this);
+        mFetchDataHelper.RemoveCompletedCallback(this);
         mFetchDataHelper.close();
     }
 
@@ -145,23 +145,23 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
 
     public void AddStatusChangedCallback(WorkHelper.StatusChanged callback)
     {
-        mFetchDataHelper.AddStatusChangedCallback(mWidgetId, callback);
+        mFetchDataHelper.AddStatusChangedCallback(callback);
         // TODO: something about a first call maybe?
     }
 
     public void RemoveStatusChangedCallback(WorkHelper.StatusChanged callback)
     {
-        mFetchDataHelper.RemoveStatusChangedCallback(mWidgetId, callback);
+        mFetchDataHelper.RemoveStatusChangedCallback(callback);
     }
 
     public void AddCompletedCallback(WorkHelper.Completed<Cache.OwnerData> callback)
     {
-        mFetchDataHelper.AddCompletedCallback(mWidgetId, callback);
+        mFetchDataHelper.AddCompletedCallback(callback);
     }
 
     public void RemoveCompletedCallback(WorkHelper.Completed<Cache.OwnerData> callback)
     {
-        mFetchDataHelper.RemoveCompletedCallback(mWidgetId, callback);
+        mFetchDataHelper.RemoveCompletedCallback(callback);
     }
 
     //
@@ -319,19 +319,20 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
     }
 
     // WorkHelper.StatusChanged
-    @Override public void Main_StatusChanged(int id, WorkInfo.State state)
+    @Override public void Main_StatusChanged(WorkInfo.State state)
     {
         mWorkerState = state.toString();
     }
 
     public static class OwnerData
     {
+        public int      mWidgetId;
         public Forecast mForecast;
         public String   mJson;
     }
 
     // WorkHelper.Main_Completed
-    @Override public void Main_Completed(int id, WorkInfo.State state, OwnerData object)
+    @Override public void Main_Completed(WorkInfo.State state, OwnerData object)
     {
         OwnerData cacheData = (OwnerData)object;
 
@@ -705,6 +706,7 @@ public class Cache implements AutoCloseable, WorkHelper.StatusChanged, WorkHelpe
                 forecast = null;
 
             OwnerData ownerData = new OwnerData();
+            ownerData.mWidgetId = mWidgetId;
             ownerData.mForecast = forecast;
             ownerData.mJson = json;
             return ownerData;

@@ -178,14 +178,14 @@ public class WeatherWidget
         HourlyWorker_Queue(context);
     }
 
-    static void Main_CacheCompleted(int id, Forecast forecast, Context context)
+    static void Main_CacheCompleted(Cache.OwnerData ownerData, Context context)
     {
-        if (forecast != null) // no point updating if there is no data
+        if (ownerData.mForecast != null) // no point updating if there is no data
         {
             // trigger an update on the widget,
             // which will cause it to recreate its repaint the widget (and add the cache in the process)
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            updateAppWidget(context, appWidgetManager, id, false);
+            updateAppWidget(context, appWidgetManager, ownerData.mWidgetId, false);
         }
 
         HourlyWorker_Queue(context);
@@ -213,9 +213,9 @@ public class WeatherWidget
             // using a singleton seemed a reasonable workaround, as we at least always get a hook and no duplicates.
             mCompleted = new WorkHelper.Completed<Cache.OwnerData>()
             {
-                @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData ownerData)
+                @Override public void Main_Completed(WorkInfo.State state, Cache.OwnerData ownerData)
                 {
-                    Main_CacheCompleted(id, ownerData.mForecast, context);
+                    Main_CacheCompleted(ownerData, context);
                 }
             };
         }
@@ -391,10 +391,10 @@ public class WeatherWidget
     {
         OnTheHourWorkHelper worker = new OnTheHourWorkHelper(context);
         // leak 2: Main_Completed is logically leaked, though similarly to leak 1 is guarded via a static
-        worker.AddCompletedCallback(-1, new WorkHelper.Completed<Object>()
+        worker.AddCompletedCallback(new WorkHelper.Completed<Object>()
         {
             // o is what Worker_CreateOwnerData returned
-            @Override public void Main_Completed(int id, WorkInfo.State state, Object o)
+            @Override public void Main_Completed(WorkInfo.State state, Object o)
             {
                 // ignore id, we didn't have one to start with
                 AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
@@ -426,13 +426,13 @@ public class WeatherWidget
         HourlyWorker_Get(context).Now();
     }
 
-    static public void HourlyWorker_AddStatusChangedCallback(Context context, int id, WorkHelper.StatusChanged callback)
+    static public void HourlyWorker_AddStatusChangedCallback(Context context, WorkHelper.StatusChanged callback)
     {
-        HourlyWorker_Get(context).AddStatusChangedCallback(id, callback);
+        HourlyWorker_Get(context).AddStatusChangedCallback(callback);
     }
 
-    static public void HourlyWorker_RemoveStatusChangedCallback(Context context, int id, WorkHelper.StatusChanged callback)
+    static public void HourlyWorker_RemoveStatusChangedCallback(Context context, WorkHelper.StatusChanged callback)
     {
-        HourlyWorker_Get(context).RemoveStatusChangedCallback(id, callback);
+        HourlyWorker_Get(context).RemoveStatusChangedCallback(callback);
     }
 }

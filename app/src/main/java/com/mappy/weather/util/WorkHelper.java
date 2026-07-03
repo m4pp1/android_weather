@@ -44,38 +44,13 @@ import java.util.concurrent.TimeUnit;
 
 public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, AutoCloseable
 {
-    public interface StatusChanged { void Main_StatusChanged(int id, WorkInfo.State state); }
-    public interface Completed<TCompletionData> { void Main_Completed(int id, WorkInfo.State state, TCompletionData o); }
-
-    static class CallbackWithID<T>
-    {
-        public CallbackWithID(int id, T callback)
-        {
-            mID = id;
-            mCallback = callback;
-        }
-
-        @Override
-        public boolean equals(@Nullable Object obj)
-        {
-            if (obj == null)
-                return false;
-
-            if (obj.getClass() != this.getClass())
-                return false;
-
-            CallbackWithID<T> other = (CallbackWithID<T>)obj;
-            return mID == other.mID && mCallback == other.mCallback;
-        }
-
-        int mID;
-        T mCallback;
-    }
+    public interface StatusChanged { void Main_StatusChanged(WorkInfo.State state); }
+    public interface Completed<TCompletionData> { void Main_Completed(WorkInfo.State state, TCompletionData o); }
 
     final protected Context mContext;
     final String mTAG;
-    List< CallbackWithID<StatusChanged> >               mStatusChangedCallbacks = new ArrayList<>();
-    List< CallbackWithID<Completed<TCompletionData>> >  mCompletedCallbacks     = new ArrayList<>();
+    List< StatusChanged >               mStatusChangedCallbacks = new ArrayList<>();
+    List< Completed<TCompletionData> >  mCompletedCallbacks     = new ArrayList<>();
 
     public WorkHelper(Context context, String tag)
     {
@@ -100,28 +75,26 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
         return mTAG;
     }
 
-    public void AddStatusChangedCallback(int id, StatusChanged statusChanged)
+    public void AddStatusChangedCallback(StatusChanged statusChanged)
     {
-        CallbackWithID<StatusChanged> wrappedCallback = new CallbackWithID<StatusChanged>(id, statusChanged);
-        if (!mStatusChangedCallbacks.contains(wrappedCallback))
-            mStatusChangedCallbacks.add(new CallbackWithID<StatusChanged>(id, statusChanged));
+        if (!mStatusChangedCallbacks.contains(statusChanged))
+            mStatusChangedCallbacks.add(statusChanged);
     }
 
-    public void RemoveStatusChangedCallback(int id, StatusChanged statusChanged)
+    public void RemoveStatusChangedCallback(StatusChanged statusChanged)
     {
-        mStatusChangedCallbacks.remove(new CallbackWithID<StatusChanged>(id, statusChanged));
+        mStatusChangedCallbacks.remove(statusChanged);
     }
 
-    public void AddCompletedCallback(int id, Completed<TCompletionData> completed)
+    public void AddCompletedCallback(Completed<TCompletionData> completed)
     {
-        CallbackWithID<Completed<TCompletionData>> wrappedCallback = new CallbackWithID<Completed<TCompletionData>>(id, completed);
-        if (!mCompletedCallbacks.contains(wrappedCallback))
-            mCompletedCallbacks.add(wrappedCallback);
+        if (!mCompletedCallbacks.contains(completed))
+            mCompletedCallbacks.add(completed);
     }
 
-    public void RemoveCompletedCallback(int id, Completed<TCompletionData> completed)
+    public void RemoveCompletedCallback(Completed<TCompletionData> completed)
     {
-        mCompletedCallbacks.remove(new CallbackWithID<Completed<TCompletionData>>(id, completed));
+        mCompletedCallbacks.remove(completed);
     }
 
     //
@@ -419,8 +392,8 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
                     Handler handler = new Handler(Looper.getMainLooper());
                     handler.post(() ->
                     {
-                        for (CallbackWithID<StatusChanged> callback : mStatusChangedCallbacks)
-                            callback.mCallback.Main_StatusChanged(callback.mID, state);
+                        for (StatusChanged callback : mStatusChangedCallbacks)
+                            callback.Main_StatusChanged(state);
                     });
 
                     if (state.isFinished())
@@ -429,8 +402,8 @@ public abstract class WorkHelper<TCompletionData> implements LifecycleOwner, Aut
                         handler.post(() ->
                             {
                                 // NOTE: as-is *you* need to requeue
-                                for (CallbackWithID<Completed<TCompletionData>> callback : mCompletedCallbacks)
-                                    callback.mCallback.Main_Completed(callback.mID, state, ownerData);
+                                for (Completed<TCompletionData> callback : mCompletedCallbacks)
+                                    callback.Main_Completed(state, ownerData);
                             });
 
                         // self-destruct this observer, while we still can

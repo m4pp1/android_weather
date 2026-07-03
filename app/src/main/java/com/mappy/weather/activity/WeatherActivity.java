@@ -70,23 +70,23 @@ public class WeatherActivity
     public static final String EXTRA_WIDGET_ID = "widgetId";
 
     WorkHelper.Completed<Cache.OwnerData> mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
-        @Override public void Main_Completed(int id, WorkInfo.State state, Cache.OwnerData o)
+        @Override public void Main_Completed(WorkInfo.State state, Cache.OwnerData o)
         {
-            Main_CacheCompleted(id, state, o);
+            Main_CacheCompleted(state, o);
         }
     };
     WorkHelper.StatusChanged mCacheStatusChanged = new WorkHelper.StatusChanged()
     {
-        @Override public void Main_StatusChanged(int id, WorkInfo.State state)
+        @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            Main_CacheStatusChanged(id, state);
+            Main_CacheStatusChanged(state);
         }
     };
     WorkHelper.StatusChanged mWidgetStatusChanged = new WorkHelper.StatusChanged()
     {
-        @Override public void Main_StatusChanged(int id, WorkInfo.State state)
+        @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            Main_WidgetStatusChanged(id, state);
+            Main_WidgetStatusChanged(state);
         }
     };
 
@@ -176,7 +176,7 @@ public class WeatherActivity
         CompletedOnMainThread();
 
         // runs multiply compared to onDestroy, but WorkHelper strips duplicate adds
-        WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetId, mWidgetStatusChanged);
+        WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetStatusChanged);
     }
 
     @Override
@@ -185,7 +185,7 @@ public class WeatherActivity
         super.onDestroy();
 
         UnregisterCache();
-        WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetId, mWidgetStatusChanged);
+        WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetStatusChanged);
     }
 
     // overflow menu
@@ -523,13 +523,10 @@ public class WeatherActivity
         }
     }
 
-    void Main_WidgetStatusChanged(int id, WorkInfo.State state)
+    void Main_WidgetStatusChanged(WorkInfo.State state)
     {
-        if (id == mWidgetId)
-        {
-            TextView textView = findViewById(R.id.widget_cfg_widget_status);
-            textView.setText(state.toString());
-        }
+        TextView textView = findViewById(R.id.widget_cfg_widget_status);
+        textView.setText(state.toString());
     }
 
     void WidgetForce()
@@ -612,17 +609,15 @@ public class WeatherActivity
             mCache.CancelWorker();
     }
 
-    void Main_CacheCompleted(int id, WorkInfo.State state, Cache.OwnerData o)
+    void Main_CacheCompleted(WorkInfo.State state, Cache.OwnerData o)
     {
-        if (id == mWidgetId)
-            CompletedOnMainThread();
+        CompletedOnMainThread();
     }
 
-    void Main_CacheStatusChanged(int id, WorkInfo.State state)
+    void Main_CacheStatusChanged(WorkInfo.State state)
     {
         // because UpdateWorkManagerState() is called during startup, we don't actually use 'newState'
-        if (id == mWidgetId)
-            UpdateWorkManagerState();
+        UpdateWorkManagerState();
     }
 
     static Date GetAlignedDate()
