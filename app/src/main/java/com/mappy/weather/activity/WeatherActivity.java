@@ -816,11 +816,11 @@ public class WeatherActivity
             holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
         }
 
-        String FormatDouble(double d, boolean isTemperature)
+        String FormatDouble(double d, boolean isTemperature, boolean isRainfall)
         {
             boolean isShort;
             if (mFormattingData.mShortActivityData)
-                isShort = true;
+                isShort = (isRainfall == false);
             else
                 isShort = isTemperature && mFormattingData.UnitRemoveFractional();
 
@@ -849,26 +849,29 @@ public class WeatherActivity
                 case IntPercent:
                 {
                     int value = mRecord.GetElementInt(element);
-                    holder.mTextView.setText(Integer.toString(value) + "%");
+                    String text = Integer.toString(value);
+                    if (mFormattingData.mShortActivityData == false)
+                        text += "%";
+                    holder.mTextView.setText(text);
                 }
                 break;
                 case DoubleTemp:
                 {
                     double value = mRecord.GetElementDouble(element);
                     double localisedValue = mFormattingData.LocaliseTemperature(value);
-                    holder.mTextView.setText(FormatDouble(localisedValue, true) + "°");
+                    holder.mTextView.setText(FormatDouble(localisedValue, true, false) + "°");
                 }
                 break;
                 case DoubleSpeed:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText(FormatDouble(value, false));
+                    holder.mTextView.setText(FormatDouble(value, false, false));
                 }
                 break;
                 case DoubleMM:
                 {
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value > 0) ? FormatDouble(value, false) : "-");
+                    holder.mTextView.setText((value > 0) ? FormatDouble(value, false, true) : "-");
                 }
                 break;
                 case DoublePollen:
@@ -877,7 +880,7 @@ public class WeatherActivity
                     //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
                     //   grains of pollen in one cubic metre of air, exceeds 50
                     double value = mRecord.GetElementDouble(element);
-                    holder.mTextView.setText((value >= 0) ? FormatDouble(value, false) : "-");
+                    holder.mTextView.setText((value >= 0) ? FormatDouble(value, false, false) : "-");
                 }
                 break;
                 case IntUVIndex:
