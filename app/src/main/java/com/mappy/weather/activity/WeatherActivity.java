@@ -17,7 +17,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -30,7 +29,6 @@ import androidx.work.WorkInfo;
 
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
-import com.mappy.weather.common.Alarm;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
 import com.mappy.weather.common.Preferences;
@@ -303,7 +301,6 @@ public class WeatherActivity
         // location selection, via drawer
         mLocations = LocationData.GetMutableLocations(this);
         NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
-
         {
             View header = navigationView.getHeaderView(0);
             TextView version = header.findViewById(R.id.nav_version);
@@ -317,7 +314,6 @@ public class WeatherActivity
             {
             }
         }
-
         InitMenu(navigationView, localisationData);
 
         // set toolbar title
@@ -438,6 +434,12 @@ public class WeatherActivity
             });
     }
 
+    void ShowDebugs(boolean showDebugs)
+    {
+        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
+        layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
+    }
+
     //
     // debug ui: widget status
     //
@@ -452,12 +454,6 @@ public class WeatherActivity
     {
         if (mWidgetId != -1)
             WeatherWidget.HourlyWorker_Now(this);
-    }
-
-    void ShowDebugs(boolean showDebugs)
-    {
-        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
-        layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
     }
 
     //
@@ -644,7 +640,7 @@ public class WeatherActivity
     // column management
     //
 
-    static Forecast.Element[] mDefaultColumns =
+    static final Forecast.Element[] DEFAULT_COLUMNS =
     {
         Forecast.Record.ELEMENT_DATE,
         Forecast.Record.ELEMENT_RAIN_CHANCE,
@@ -654,6 +650,7 @@ public class WeatherActivity
         Forecast.Record.ELEMENT_WIND_SPEED,
     };
     Forecast.Element[] mEnabledColumns;
+
     void LoadEnabledColumns()
     {
         ArrayList<Forecast.Element> enabledElements = new ArrayList<>();
@@ -673,9 +670,10 @@ public class WeatherActivity
         }
         else
         {
-            mEnabledColumns = mDefaultColumns.clone();
+            mEnabledColumns = DEFAULT_COLUMNS.clone();
         }
     }
+
     boolean IsColumnEnabled(Forecast.Element searchElement)
     {
         for(Forecast.Element testElement : mEnabledColumns)
@@ -683,6 +681,7 @@ public class WeatherActivity
                 return true;
         return false;
     }
+
     void SetColumnEnabled(Forecast.Element changeElement, boolean enable)
     {
         ArrayList<Forecast.Element> newColumns = new ArrayList<>();
