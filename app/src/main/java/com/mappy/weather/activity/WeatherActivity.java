@@ -341,47 +341,7 @@ public class WeatherActivity
             }
         }
 
-        Menu menu = navigationView.getMenu();
-
-        MenuItem subMenuItem = menu.findItem(R.id.action_nav_locations_submenu);
-        if (subMenuItem != null)
-        {
-            SubMenu subMenu = subMenuItem.getSubMenu();
-            subMenu.clear();
-
-            int index = MENU_ID_LOCATIONS_BASE;
-            for(LocationData location : LocationData.GetMutableLocations(this))
-            {
-                MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
-                item.setIcon(android.R.drawable.ic_menu_mylocation);
-            }
-
-            {
-                MenuItem item = subMenu.add(0, MENU_ID_MANAGE_LOCATIONS, Menu.NONE, R.string.weather_act_appdrawer_manage_locations);
-                item.setIcon(android.R.drawable.ic_menu_edit);
-            }
-        }
-
-        subMenuItem = menu.findItem(R.id.action_nav_elements_submenu);
-        if (subMenuItem != null)
-        {
-            SubMenu subMenu = subMenuItem.getSubMenu();
-            subMenu.clear();
-
-            int index = MENU_ID_ELEMENTS_BASE;
-            for(Forecast.Element element : Forecast.Record.GetElements())
-            {
-                MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
-
-                boolean checked = IsColumnEnabled(element);
-                SetMenuItemIcon(item, checked);
-            }
-        }
-
-        navigationView.setNavigationItemSelectedListener( menuItem ->
-            {
-                return OnMenuItemClicked(localisationData, menuItem);
-            });
+        InitMenu(navigationView, localisationData);
 
         // set toolbar title
         if (mCache != null)
@@ -563,6 +523,50 @@ public class WeatherActivity
     //
     // menu handling
     //
+
+    void InitMenu(NavigationView navigationView, Forecast.FormattingData localisationData)
+    {
+        Menu menu = navigationView.getMenu();
+
+        MenuItem subMenuItem = menu.findItem(R.id.action_nav_locations_submenu);
+        if (subMenuItem != null)
+        {
+            SubMenu subMenu = subMenuItem.getSubMenu();
+            subMenu.clear();
+
+            int index = MENU_ID_LOCATIONS_BASE;
+            for(LocationData location : LocationData.GetMutableLocations(this))
+            {
+                MenuItem item = subMenu.add(0, index++, Menu.NONE, location.mName);
+                item.setIcon(android.R.drawable.ic_menu_mylocation);
+            }
+
+            {
+                MenuItem item = subMenu.add(0, MENU_ID_MANAGE_LOCATIONS, Menu.NONE, R.string.weather_act_appdrawer_manage_locations);
+                item.setIcon(android.R.drawable.ic_menu_edit);
+            }
+        }
+
+        subMenuItem = menu.findItem(R.id.action_nav_elements_submenu);
+        if (subMenuItem != null)
+        {
+            SubMenu subMenu = subMenuItem.getSubMenu();
+            subMenu.clear();
+
+            int index = MENU_ID_ELEMENTS_BASE;
+            for(Forecast.Element element : Forecast.Record.GetElements())
+            {
+                MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
+
+                boolean checked = IsColumnEnabled(element);
+                SetMenuItemIcon(item, checked);
+            }
+        }
+        navigationView.setNavigationItemSelectedListener( menuItem ->
+            {
+            return OnMenuItemClicked(localisationData, menuItem);
+            });
+    }
 
     boolean OnMenuItemClicked(Forecast.FormattingData localisationData, @NonNull MenuItem menuItem)
     {
