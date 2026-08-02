@@ -59,27 +59,6 @@ public class WeatherActivity
 
     public static final String EXTRA_WIDGET_ID = "widgetId";
 
-    WorkHelper.Completed<Cache.OwnerData> mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
-        @Override public void Main_Completed(WorkInfo.State state, Cache.OwnerData o)
-        {
-            Main_CacheCompleted(state, o);
-        }
-    };
-    WorkHelper.StatusChanged mCacheStatusChanged = new WorkHelper.StatusChanged()
-    {
-        @Override public void Main_StatusChanged(WorkInfo.State state)
-        {
-            Main_CacheStatusChanged(state);
-        }
-    };
-    WorkHelper.StatusChanged mWidgetStatusChanged = new WorkHelper.StatusChanged()
-    {
-        @Override public void Main_StatusChanged(WorkInfo.State state)
-        {
-            Main_WidgetStatusChanged(state);
-        }
-    };
-
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -118,45 +97,6 @@ public class WeatherActivity
         return true;
     }
 
-    enum RefreshCacheAction
-    {
-        None,
-        JustInvalidateHashMap,
-        Full,
-    };
-
-    void UnregisterCache()
-    {
-        mCache.RemoveCompletedCallback(mCacheCompleted);
-        mCache.RemoveStatusChangedCallback(mCacheStatusChanged);
-        mCache = null;
-    }
-
-    void RefreshCache(RefreshCacheAction refreshCacheAction)
-    {
-        if (mCache != null)
-            UnregisterCache();
-
-        // indirectly call Cache.Invalidate() to unload our cache entry
-        boolean forceRefresh = false;
-        if (refreshCacheAction != RefreshCacheAction.None)
-        {
-            WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId, refreshCacheAction == RefreshCacheAction.Full);
-            forceRefresh = true;
-        }
-
-        // fetch Cache from hashmap for our widget id
-        // - when refreshCacheAction != None, we will have just invalidated and recreated the cache
-        //   and optionally triggered a refresh
-        // - for None, in most cases the hashmap will hit, so we would never attempt to create (or refresh).
-        //   the only exceptional case is when the user deletes the location the current widget is using,
-        //   invalidating it in the hash map, and in this case we will actually new a Cache,
-        //   but we won't (and previously didn't) create a worker or trigger a refresh
-        mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
-        mCache.AddCompletedCallback(mCacheCompleted);
-        mCache.AddStatusChangedCallback(mCacheStatusChanged);
-    }
-
     @Override
     protected void onResume()
     {
@@ -168,8 +108,7 @@ public class WeatherActivity
         RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
 
-        // runs multiply compared to onDestroy, but WorkHelper strips duplicate adds
-        WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetStatusChanged);
+        Widget_Register();
     }
 
     @Override
@@ -178,7 +117,7 @@ public class WeatherActivity
         super.onDestroy();
 
         UnregisterCache();
-        WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetStatusChanged);
+        Widget_Unregister();
     }
 
     private void StartPreferencesActivity()
@@ -353,6 +292,86 @@ public class WeatherActivity
             // not specifically at the top
             listView.getLayoutManager().scrollToPosition(selectedRow);
         }
+    }
+
+    //
+    // Cache hooks
+    //
+
+    WorkHelper.Completed<Cache.OwnerData> mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
+        @Override public void Main_Completed(WorkInfo.State state, Cache.OwnerData o)
+        {
+            Main_CacheCompleted(state, o);
+        }
+    };
+    WorkHelper.StatusChanged mCacheStatusChanged = new WorkHelper.StatusChanged()
+    {
+        @Override public void Main_StatusChanged(WorkInfo.State state)
+        {
+            Main_CacheStatusChanged(state);
+        }
+    };
+
+    enum RefreshCacheAction
+    {
+        None,
+        JustInvalidateHashMap,
+        Full,
+    };
+
+    void UnregisterCache()
+    {
+        mCache.RemoveCompletedCallback(mCacheCompleted);
+        mCache.RemoveStatusChangedCallback(mCacheStatusChanged);
+        mCache = null;
+    }
+
+    void RefreshCache(RefreshCacheAction refreshCacheAction)
+    {
+        if (mCache != null)
+            UnregisterCache();
+
+        // indirectly call Cache.Invalidate() to unload our cache entry
+        boolean forceRefresh = false;
+        if (refreshCacheAction != RefreshCacheAction.None)
+        {
+            WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId, refreshCacheAction == RefreshCacheAction.Full);
+            forceRefresh = true;
+        }
+
+        // fetch Cache from hashmap for our widget id
+        // - when refreshCacheAction != None, we will have just invalidated and recreated the cache
+        //   and optionally triggered a refresh
+        // - for None, in most cases the hashmap will hit, so we would never attempt to create (or refresh).
+        //   the only exceptional case is when the user deletes the location the current widget is using,
+        //   invalidating it in the hash map, and in this case we will actually new a Cache,
+        //   but we won't (and previously didn't) create a worker or trigger a refresh
+        mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
+        mCache.AddCompletedCallback(mCacheCompleted);
+        mCache.AddStatusChangedCallback(mCacheStatusChanged);
+    }
+
+    //
+    // Widget hooks
+    //
+
+    WorkHelper.StatusChanged mWidgetStatusChanged = new WorkHelper.StatusChanged()
+    {
+        @Override public void Main_StatusChanged(WorkInfo.State state)
+        {
+            Main_WidgetStatusChanged(state);
+        }
+    };
+
+    void Widget_Register()
+    {
+        // runs multiply compared to onDestroy, but WorkHelper strips duplicate adds
+        WeatherWidget.HourlyWorker_AddStatusChangedCallback(this, mWidgetStatusChanged);
+    }
+
+    void Widget_Unregister()
+    {
+        WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetStatusChanged);
     }
 
     //
