@@ -1,2 +1,2 @@
 @echo off
-python %~dp0\incver.py
+python %~dp0\incver.py %*

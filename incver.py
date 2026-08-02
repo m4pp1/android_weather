@@ -2,6 +2,7 @@ import sys, subprocess, re, os
 
 remoteBranch = "github" # in most cases you probably want 'origin' instead
 debug = False
+checkLocalChanges = True # generally want this True (except when debugging this script)
 
 def run(text):
     print("running: " + text)
@@ -9,24 +10,25 @@ def run(text):
         # will throw on non-zero error code
         subprocess.check_call(text, shell=True)
 
-# check no unstaged changes
-results = subprocess.run("git diff --staged --name-only", capture_output = True)
-if len(results.stderr) or len(results.stdout):
-    print("checking staged changes produced output:")
-    print("stderr:\n" + results.stderr.decode("utf-8"))
-    print("stdout:\n" + results.stdout.decode("utf-8"))
-    sys.exit("ABORT: git diff implies you may still have local changes")
-
-# check no uncommited changes
-results = subprocess.run("git diff --name-only", capture_output = True)
-if len(results.stderr) or len(results.stdout):
-    print("checking unstaged changes produced output:")
-    print("stderr:\n" + results.stderr.decode("utf-8"))
-    print("stdout:\n" + results.stdout.decode("utf-8"))
-    if debug:
-        print("IGNORING UNSTAGED CHANGES")
-    else:
+if checkLocalChanges:
+    # check no unstaged changes
+    results = subprocess.run("git diff --staged --name-only", capture_output = True)
+    if len(results.stderr) or len(results.stdout):
+        print("checking staged changes produced output:")
+        print("stderr:\n" + results.stderr.decode("utf-8"))
+        print("stdout:\n" + results.stdout.decode("utf-8"))
         sys.exit("ABORT: git diff implies you may still have local changes")
+    
+    # check no uncommited changes
+    results = subprocess.run("git diff --name-only", capture_output = True)
+    if len(results.stderr) or len(results.stdout):
+        print("checking unstaged changes produced output:")
+        print("stderr:\n" + results.stderr.decode("utf-8"))
+        print("stdout:\n" + results.stdout.decode("utf-8"))
+        if debug:
+            print("IGNORING UNSTAGED CHANGES")
+        else:
+            sys.exit("ABORT: git diff implies you may still have local changes")
 
 # pull
 run("git pull " + remoteBranch + " main")
@@ -52,6 +54,12 @@ print("last tag: [" + lastTag + "]")
 # - first line
 commitMsg = "increase version to " + new + "\n\n"
 
+args = sys.argv[1:]
+if len(args):
+    for arg in args:
+       commitMsg += arg
+    commitMsg += "\n\n"
+
 # - summary changes since last tag
 results = subprocess.run("git log " +lastTag + "..HEAD --pretty=format:%s", capture_output = True)
 if len(results.stderr):
@@ -73,6 +81,8 @@ if len(results.stdout):
     commitMsg += "change detail:\n"
     commitMsg += results.stdout.decode("utf-8")
 print("commit message:\n" + commitMsg)
+
+#sys.exit() # uncomment when debugging commit message
 
 # only write back if not in debug mode
 if debug == False:
