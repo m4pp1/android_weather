@@ -16,7 +16,7 @@
 
     <!-- weather activity -->
     <string name="weather_act_debug_widget_id">Widget ID:</string>
-    <string name="weather_act_debug_worker_label">Refresh:</string>
+    <string name="weather_act_debug_worker_label">Cache:</string>
     <string name="weather_act_debug_status_label">-</string>
     <string name="weather_act_debug_force_button">NOW</string>
     <string name="weather_act_debug_widget_label">Widget:</string>

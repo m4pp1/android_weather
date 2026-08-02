@@ -18,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -382,55 +383,7 @@ public class WeatherActivity
 
         navigationView.setNavigationItemSelectedListener( menuItem ->
             {
-                int id = menuItem.getItemId();
-                boolean close = true;
-
-                if (id == R.id.actions_nav_app_preferences)
-                {
-                    StartPreferencesActivity();
-                }
-                else if (id == MENU_ID_MANAGE_LOCATIONS)
-                {
-                    Intent intent = new Intent(this, LocationManageActivity.class);
-                    intent.putExtra(LocationManageActivity.EXTRA_WIDGET_ID, mWidgetId);
-                    startActivity(intent);
-                }
-                else if (id < MENU_ID_ELEMENTS_BASE)
-                {
-                    LocationData location = mLocations.get(id);
-
-                    FLogger.Log(TAG, "loc select: " + location.mName);
-                    LocationData.Set(getApplicationContext(), mWidgetId, location);
-
-                    // - similar to onResume(), but we at least want to invalidate the
-                    //   widgetid -> location_guid hash map as we've changed the
-                    //   location for this widget
-                    // - arguably we could pass Full here, which would also cause
-                    //   cause the worker to be forced to update now,
-                    //   which tbh is probably desirable but imo it would be nice
-                    //   if it was optional
-                    RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
-                    CompletedOnMainThread();
-                }
-                else if (id - MENU_ID_ELEMENTS_BASE < Forecast.Record.GetElements().length)
-                {
-                    Forecast.Element element = Forecast.Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
-                    boolean checked = IsColumnEnabled(element);
-                    checked = !checked;
-                    SetColumnEnabled(element, checked);
-
-                    mWeatherAdapter.RefreshColumns(mEnabledColumns);
-                    setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
-
-                    SetMenuItemIcon(menuItem, checked);
-
-                    close = false;
-                }
-
-                if (close)
-                    mDrawer.closeDrawer(GravityCompat.START);
-
-                return true;
+                return OnMenuItemClicked(localisationData, menuItem);
             });
 
         // set toolbar title
@@ -517,6 +470,10 @@ public class WeatherActivity
         }
     }
 
+    //
+    // widget status
+    //
+
     void Main_WidgetStatusChanged(WorkInfo.State state)
     {
         TextView textView = findViewById(R.id.widget_cfg_widget_status);
@@ -554,6 +511,10 @@ public class WeatherActivity
         LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
     }
+
+    //
+    // cache status
+    //
 
     // relay to RefreshCache
     // this does what ForceFetch() does, and more.
@@ -606,6 +567,10 @@ public class WeatherActivity
         textView.setText((state != null) ? state.toString() : mInvalidStatusString);
     }
 
+    //
+    // internal helper
+    //
+
     static Date GetAlignedDate()
     {
         Calendar now = Calendar.getInstance();
@@ -618,7 +583,75 @@ public class WeatherActivity
         return dateNow;
     }
 
+    //
+    // menu handling
+    //
+
+    boolean OnMenuItemClicked(Forecast.FormattingData localisationData, @NonNull MenuItem menuItem)
+    {
+        int id = menuItem.getItemId();
+        boolean close = true;
+
+        if (id == R.id.actions_nav_app_preferences)
+        {
+            StartPreferencesActivity();
+        }
+        else if (id == MENU_ID_MANAGE_LOCATIONS)
+        {
+            Intent intent = new Intent(this, LocationManageActivity.class);
+            intent.putExtra(LocationManageActivity.EXTRA_WIDGET_ID, mWidgetId);
+            startActivity(intent);
+        }
+        else if (id < MENU_ID_ELEMENTS_BASE)
+        {
+            LocationData location = mLocations.get(id);
+
+            FLogger.Log(TAG, "loc select: " + location.mName);
+            LocationData.Set(getApplicationContext(), mWidgetId, location);
+
+            // - similar to onResume(), but we at least want to invalidate the
+            //   widgetid -> location_guid hash map as we've changed the
+            //   location for this widget
+            // - arguably we could pass Full here, which would also cause
+            //   cause the worker to be forced to update now,
+            //   which tbh is probably desirable but imo it would be nice
+            //   if it was optional
+            RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
+            CompletedOnMainThread();
+        }
+        else if (id - MENU_ID_ELEMENTS_BASE < Forecast.Record.GetElements().length)
+        {
+            Forecast.Element element = Forecast.Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
+            boolean checked = IsColumnEnabled(element);
+            checked = !checked;
+            SetColumnEnabled(element, checked);
+
+            mWeatherAdapter.RefreshColumns(mEnabledColumns);
+            setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
+
+            SetMenuItemIcon(menuItem, checked);
+
+            close = false;
+        }
+
+        if (close)
+            mDrawer.closeDrawer(GravityCompat.START);
+
+        return true;
+    }
+
+    void SetMenuItemIcon(MenuItem item, boolean checked)
+    {
+        item.setIcon(
+                checked ?
+                        R.mipmap.ic_menu_check_on :
+                        R.mipmap.ic_menu_check_off);
+    }
+
+    //
     // column management
+    //
+
     static Forecast.Element[] mDefaultColumns =
     {
         Forecast.Record.ELEMENT_DATE,
@@ -658,13 +691,6 @@ public class WeatherActivity
                 return true;
         return false;
     }
-    void SetMenuItemIcon(MenuItem item, boolean checked)
-    {
-        item.setIcon(
-            checked ?
-            R.mipmap.ic_menu_check_on :
-            R.mipmap.ic_menu_check_off);
-    }
     void SetColumnEnabled(Forecast.Element changeElement, boolean enable)
     {
         ArrayList<Forecast.Element> newColumns = new ArrayList<>();
@@ -688,8 +714,6 @@ public class WeatherActivity
             enabledColumnNames.add(element.mName);
         Preferences.SetColumns(this, enabledColumnNames); // this is quite slow :(
     }
-
-
 
     public void setColumnHeaders(LinearLayout linearLayout, Forecast.FormattingData formattingData)
     {
