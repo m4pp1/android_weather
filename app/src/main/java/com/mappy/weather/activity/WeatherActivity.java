@@ -71,8 +71,6 @@ public class WeatherActivity
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_act_appdrawer_open, R.string.weather_act_appdrawer_close);
         mDrawer.addDrawerListener(toggle);
         toggle.syncState();
-
-        mInvalidStatusString = getString(R.string.weather_act_debug_status_label);;
     }
 
     DrawerLayout mDrawer;
@@ -238,7 +236,6 @@ public class WeatherActivity
     //
 
     int mWidgetId;
-    String mInvalidStatusString;
     ArrayList<LocationData> mLocations;
 
     static class Row
@@ -257,6 +254,11 @@ public class WeatherActivity
     ArrayList<Row> mRecords;
     WeatherRecordAdapter mWeatherAdapter;
     Cache mCache;
+
+    String GetInvalidStatusString()
+    {
+        return getString(R.string.weather_act_debug_status_label);
+    }
 
     void ScrollToNow()
     {
@@ -428,7 +430,7 @@ public class WeatherActivity
     void Main_WidgetStatusChanged(WorkInfo.State state)
     {
         TextView textView = findViewById(R.id.widget_cfg_widget_status);
-        textView.setText( (state != null) ? state.toString() : mInvalidStatusString);
+        textView.setText( (state != null) ? state.toString() : GetInvalidStatusString());
     }
 
     void WidgetForce()
@@ -489,7 +491,7 @@ public class WeatherActivity
     void Main_CacheStatusChanged(WorkInfo.State state)
     {
         TextView textView = findViewById(R.id.widget_cfg_download_status);
-        textView.setText((state != null) ? state.toString() : mInvalidStatusString);
+        textView.setText((state != null) ? state.toString() : GetInvalidStatusString());
     }
 
     //
