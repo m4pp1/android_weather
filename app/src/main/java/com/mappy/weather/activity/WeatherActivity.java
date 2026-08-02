@@ -181,33 +181,6 @@ public class WeatherActivity
         WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetStatusChanged);
     }
 
-    // overflow menu
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu)
-    {
-        getMenuInflater().inflate(R.menu.weather_config_overflow, menu);
-        return true;
-    }
-
-    // overflow menu
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item)
-    {
-        int menuId = item.getItemId();
-        if (menuId == R.id.action_now)
-        {
-            ScrollToNow();
-            return true;
-        }
-        else if (menuId == R.id.action_refresh)
-        {
-            LoadCacheClicked();
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
-    }
-
     private void StartPreferencesActivity()
     {
         Intent intent = new Intent(this, PreferencesActivity.class);
@@ -528,7 +501,36 @@ public class WeatherActivity
     }
 
     //
-    // menu handling
+    // overflow menu
+    //
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu)
+    {
+        getMenuInflater().inflate(R.menu.weather_config_overflow, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        int menuId = item.getItemId();
+        if (menuId == R.id.action_now)
+        {
+            ScrollToNow();
+            return true;
+        }
+        else if (menuId == R.id.action_refresh)
+        {
+            LoadCacheClicked();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    //
+    // navigation bar menu handling
     //
 
     void InitMenu(NavigationView navigationView, Forecast.FormattingData localisationData)
@@ -571,11 +573,11 @@ public class WeatherActivity
         }
         navigationView.setNavigationItemSelectedListener( menuItem ->
             {
-            return OnMenuItemClicked(localisationData, menuItem);
+            return OnNavigationMenuItemClicked(localisationData, menuItem);
             });
     }
 
-    boolean OnMenuItemClicked(Forecast.FormattingData localisationData, @NonNull MenuItem menuItem)
+    boolean OnNavigationMenuItemClicked(Forecast.FormattingData localisationData, @NonNull MenuItem menuItem)
     {
         int id = menuItem.getItemId();
         boolean close = true;
