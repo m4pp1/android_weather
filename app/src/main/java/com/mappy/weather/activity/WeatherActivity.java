@@ -292,14 +292,15 @@ public class WeatherActivity
     WorkHelper.Completed<Cache.OwnerData> mCacheCompleted = new WorkHelper.Completed<Cache.OwnerData>() {
         @Override public void Main_Completed(WorkInfo.State state, Cache.OwnerData o)
         {
-            Main_CacheCompleted(state, o);
+            CompletedOnMainThread();
         }
     };
     WorkHelper.StatusChanged mCacheStatusChanged = new WorkHelper.StatusChanged()
     {
         @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            Main_CacheStatusChanged(state);
+            TextView textView = findViewById(R.id.widget_cfg_download_status);
+            textView.setText((state != null) ? state.toString() : GetInvalidStatusString());
         }
     };
 
@@ -309,13 +310,6 @@ public class WeatherActivity
         JustInvalidateHashMap,
         Full,
     };
-
-    void UnregisterCache()
-    {
-        mCache.RemoveCompletedCallback(mCacheCompleted);
-        mCache.RemoveStatusChangedCallback(mCacheStatusChanged);
-        mCache = null;
-    }
 
     void RefreshCache(RefreshCacheAction refreshCacheAction)
     {
@@ -342,6 +336,53 @@ public class WeatherActivity
         mCache.AddStatusChangedCallback(mCacheStatusChanged);
     }
 
+    void UnregisterCache()
+    {
+        mCache.RemoveCompletedCallback(mCacheCompleted);
+        mCache.RemoveStatusChangedCallback(mCacheStatusChanged);
+        mCache = null;
+    }
+
+    // relay to RefreshCache
+    // this does what ForceFetch() does, and more.
+    // specifically
+    // - clear/recreate Cache's HashMap entries
+    // - explicitly reset the widget
+    void LoadCacheClicked()
+    {
+        if (mWidgetId == -1)
+            FLogger.Log(TAG, "mWidgetId == -1");
+        else
+        {
+            RefreshCache(RefreshCacheAction.Full);
+        }
+    }
+
+    // just instructs the current Cache to recreate its Worker and refresh.
+    // the only feedback the widget will get is the completed callback)
+    void ForceFetch()
+    {
+        if (mWidgetId != -1)
+        {
+            mCache.RefreshWorker();
+
+            // DEBUG: call a second time so we trigger queue behaviour
+            //mCache.RefreshWorker();
+        }
+    }
+
+    void ForceRequeue()
+    {
+        if (mWidgetId != -1)
+            mCache.RequeueWorker();
+    }
+
+    void CancelWorker()
+    {
+        if (mWidgetId != -1)
+            mCache.CancelWorker();
+    }
+
     //
     // Widget hooks
     //
@@ -350,7 +391,8 @@ public class WeatherActivity
     {
         @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            Main_WidgetStatusChanged(state);
+            TextView textView = findViewById(R.id.widget_cfg_widget_status);
+            textView.setText( (state != null) ? state.toString() : GetInvalidStatusString());
         }
     };
 
@@ -363,6 +405,12 @@ public class WeatherActivity
     void Widget_Unregister()
     {
         WeatherWidget.HourlyWorker_RemoveStatusChangedCallback(this, mWidgetStatusChanged);
+    }
+
+    void WidgetForce()
+    {
+        if (mWidgetId != -1)
+            WeatherWidget.HourlyWorker_Now(this);
     }
 
     //
@@ -421,77 +469,6 @@ public class WeatherActivity
     {
         LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
-    }
-
-    //
-    // debug ui: widget status
-    //
-
-    void Main_WidgetStatusChanged(WorkInfo.State state)
-    {
-        TextView textView = findViewById(R.id.widget_cfg_widget_status);
-        textView.setText( (state != null) ? state.toString() : GetInvalidStatusString());
-    }
-
-    void WidgetForce()
-    {
-        if (mWidgetId != -1)
-            WeatherWidget.HourlyWorker_Now(this);
-    }
-
-    //
-    // debug ui: cache status
-    //
-
-    // relay to RefreshCache
-    // this does what ForceFetch() does, and more.
-    // specifically
-    // - clear/recreate Cache's HashMap entries
-    // - explicitly reset the widget
-    void LoadCacheClicked()
-    {
-        if (mWidgetId == -1)
-            FLogger.Log(TAG, "mWidgetId == -1");
-        else
-        {
-            RefreshCache(RefreshCacheAction.Full);
-        }
-    }
-
-    // just instructs the current Cache to recreate its Worker and refresh.
-    // the only feedback the widget will get is the completed callback)
-    void ForceFetch()
-    {
-        if (mWidgetId != -1)
-        {
-            mCache.RefreshWorker();
-
-            // DEBUG: call a second time so we trigger queue behaviour
-            //mCache.RefreshWorker();
-        }
-    }
-
-    void ForceRequeue()
-    {
-        if (mWidgetId != -1)
-            mCache.RequeueWorker();
-    }
-
-    void CancelWorker()
-    {
-        if (mWidgetId != -1)
-            mCache.CancelWorker();
-    }
-
-    void Main_CacheCompleted(WorkInfo.State state, Cache.OwnerData o)
-    {
-        CompletedOnMainThread();
-    }
-
-    void Main_CacheStatusChanged(WorkInfo.State state)
-    {
-        TextView textView = findViewById(R.id.widget_cfg_download_status);
-        textView.setText((state != null) ? state.toString() : GetInvalidStatusString());
     }
 
     //
