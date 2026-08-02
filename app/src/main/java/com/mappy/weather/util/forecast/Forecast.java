@@ -23,6 +23,37 @@ public class Forecast implements Serializable
     private static final String TAG = "Weather.Forecast";
 
     //
+    // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
+    //
+
+    static public class Element
+    {
+        public Element(Type type, String name, String text)
+        {
+            mType = type;
+            mName = name;
+            mText = text;
+        }
+
+        public enum Type
+        {
+            Date,
+            IntPercent,
+            DoubleTemp,
+            DoubleSpeed,
+            DoubleMM,
+            CodeAndNight,
+            DoublePollen,
+            IntUVIndex,
+        }
+
+        ;
+        public Type mType;
+        public String mName;
+        public String mText; // TODO: localise
+    }
+
+    //
     // bulk of data will be Record[] type
     // - it's not really helpful to group these by Day
     //
@@ -31,37 +62,6 @@ public class Forecast implements Serializable
     public static class Record implements Serializable
     {
         private static final String TAG = "Weather.Forecast.Record";
-
-        //
-        // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
-        //
-
-        static public class Element
-        {
-            public Element(Type type, String name, String text)
-            {
-                mType = type;
-                mName = name;
-                mText = text;
-            }
-
-            public enum Type
-            {
-                Date,
-                IntPercent,
-                DoubleTemp,
-                DoubleSpeed,
-                DoubleMM,
-                CodeAndNight,
-                DoublePollen,
-                IntUVIndex,
-            }
-
-            ;
-            public Type mType;
-            public String mName;
-            public String mText; // TODO: localise
-        }
 
         //
         // data
