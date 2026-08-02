@@ -116,13 +116,6 @@ public class WeatherActivity
         Widget_Unregister();
     }
 
-    private void StartPreferencesActivity()
-    {
-        Intent intent = new Intent(this, PreferencesActivity.class);
-        intent.putExtra(PreferencesActivity.EXTRA_WIDGET_ID, mWidgetId);
-        startActivity(intent);
-    }
-
     private void CompletedOnMainThread()
     {
         Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
@@ -603,7 +596,9 @@ public class WeatherActivity
 
         if (id == R.id.actions_nav_app_preferences)
         {
-            StartPreferencesActivity();
+            Intent intent = new Intent(this, PreferencesActivity.class);
+            intent.putExtra(PreferencesActivity.EXTRA_WIDGET_ID, mWidgetId);
+            startActivity(intent);
         }
         else if (id == MENU_ID_MANAGE_LOCATIONS)
         {
