@@ -23,9 +23,9 @@ import androidx.recyclerview.widget.RecyclerView;
 //   the column count to get equal width columns.
 //   in my case, the column count won't be available until later, so we add a method
 // - use android studio's "layout inspector", it's very helpful!
-public class MyLinearLayoutManager extends LinearLayoutManager
+public class ColumnLinearLayoutManager extends LinearLayoutManager
 {
-    public MyLinearLayoutManager(Context context, View parent)
+    public ColumnLinearLayoutManager(Context context, View parent)
     {
         super(context);
     }

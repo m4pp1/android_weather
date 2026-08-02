@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.mappy.weather.R;
 import com.mappy.weather.common.CheckableLinearLayout;
-import com.mappy.weather.util.MyLinearLayoutManager;
+import com.mappy.weather.util.ColumnLinearLayoutManager;
 import com.mappy.weather.util.forecast.Forecast;
 
 import java.text.SimpleDateFormat;
@@ -76,7 +76,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
 
         RecyclerView          mElementsView;
         WeatherElementAdapter mElementAdapter;
-        MyLinearLayoutManager mElementLinearLayoutManager;
+        ColumnLinearLayoutManager mElementLinearLayoutManager;
 
         public ViewHolder_Mid(@NonNull View itemView, Forecast.Element[] columns, Forecast.FormattingData localisationData)
         {
@@ -86,7 +86,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
 
             mElementsView = itemView.findViewById(R.id.weatherrow_elements);
 
-            mElementLinearLayoutManager = new MyLinearLayoutManager(itemView.getContext(), itemView);
+            mElementLinearLayoutManager = new ColumnLinearLayoutManager(itemView.getContext(), itemView);
             mElementLinearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
             //mElementsView.setHasFixedSize(true);
             mElementsView.setLayoutManager(mElementLinearLayoutManager);

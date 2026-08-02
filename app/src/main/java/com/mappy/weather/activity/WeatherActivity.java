@@ -4,28 +4,20 @@
 // - change global preferences
 package com.mappy.weather.activity;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.graphics.Paint;
-import android.graphics.Rect;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -38,16 +30,14 @@ import androidx.work.WorkInfo;
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
 import com.mappy.weather.common.Alarm;
-import com.mappy.weather.common.CheckableLinearLayout;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
 import com.mappy.weather.common.Preferences;
-import com.mappy.weather.util.MyLinearLayoutManager;
+import com.mappy.weather.util.ColumnLinearLayoutManager;
 import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.location.LocationData;
-import com.mappy.weather.util.icons.WeatherIcons;
 import com.mappy.weather.widget.WeatherWidget;
 
 import java.text.SimpleDateFormat;
@@ -705,7 +695,7 @@ public class WeatherActivity
     {
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 
-        MyLinearLayoutManager linearLayoutManager = new MyLinearLayoutManager(recyclerView.getContext(), recyclerView);
+        ColumnLinearLayoutManager linearLayoutManager = new ColumnLinearLayoutManager(recyclerView.getContext(), recyclerView);
         linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
         linearLayoutManager.SetNumColumns(mEnabledColumns.length);
         recyclerView.setLayoutManager(linearLayoutManager);
