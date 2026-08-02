@@ -412,6 +412,7 @@ public class LocationEditActivity
                         public void onItemClick(AdapterView<?> parent, View view, int position, long id)
                         {
                             mResultSelection = position;
+                            HideVirtualKeyboard();
                             updateOkEnabled();
                         }
                     });
@@ -469,13 +470,7 @@ public class LocationEditActivity
                                 }
                             });
 
-                        // hide virtual keyboard
-                        View view = getCurrentFocus();
-                        if (view != null)
-                        {
-                            InputMethodManager imm = (InputMethodManager)mActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                        }
+                        HideVirtualKeyboard();
                     }
                 }).start();
             }
@@ -491,6 +486,16 @@ public class LocationEditActivity
             else if (v == mCancelButton)
             {
                 dismiss();
+            }
+        }
+
+        void HideVirtualKeyboard()
+        {
+            View view = getCurrentFocus();
+            if (view != null)
+            {
+                InputMethodManager imm = (InputMethodManager)mActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
             }
         }
 
