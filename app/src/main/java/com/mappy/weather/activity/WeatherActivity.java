@@ -49,10 +49,6 @@ public class WeatherActivity
 {
     private static final String TAG = "Weather.Activity";
 
-    static final int MENU_ID_MANAGE_LOCATIONS = -1;
-    static final int MENU_ID_LOCATIONS_BASE = 0;
-    static final int MENU_ID_ELEMENTS_BASE = 100;
-
     //
     // public
     //
@@ -551,6 +547,10 @@ public class WeatherActivity
     //
     // navigation bar menu handling
     //
+
+    static final int MENU_ID_MANAGE_LOCATIONS = -1;
+    static final int MENU_ID_LOCATIONS_BASE = 0;
+    static final int MENU_ID_ELEMENTS_BASE = 100;
 
     void InitMenu(NavigationView navigationView, Forecast.FormattingData localisationData)
     {
