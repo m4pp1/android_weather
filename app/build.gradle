@@ -46,7 +46,13 @@ try (FileInputStream stream = new FileInputStream(keystorePropertiesFile)) // us
 
 // read semantic version, and build int
 def appVersionString = rootProject.file('version.txt').text.trim()
-Long appVersionCode = 0;
+Long appVersionCode = 12;
+/* this seemed like a good idea at the time, but afaics version *codes* are actually intended for preventing downgrades.
+   i'd hope i'm very rarely going to introduce incompatibilities between versions, so would like to be able to change between version easily.
+
+   later: if we do want to submit to the play store, apparently version codes do need to bump.
+
+   see: "versionCode" here https://developer.android.com/guide/topics/manifest/manifest-element.html#vcode
 {
     def parts = appVersionString.split("\\.");
     long factor = 1;
@@ -63,7 +69,7 @@ Long appVersionCode = 0;
             throw new GradleException("Failed parsing version string part " + i + " with text '" + parts[i] + "'");
         }
     }
-}
+}*/
 System.out.println( "Version Name=" + appVersionString + " Code=" + appVersionCode);
 
 android {
