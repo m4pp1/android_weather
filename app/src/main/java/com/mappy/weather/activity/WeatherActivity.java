@@ -219,9 +219,6 @@ public class WeatherActivity
 
     private void CompletedOnMainThread()
     {
-        // TODO: figure out how we can show this
-        //ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
-        //ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
         TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
         Date lastFetchTime = mCache.GetLastFetchTime();
         if (lastFetchTime != null)
@@ -486,26 +483,6 @@ public class WeatherActivity
             WeatherWidget.HourlyWorker_Now(this);
     }
 
-    void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
-    {
-        Calendar alarmTime = Alarm.getNextTime(this, config);
-
-        CheckBox checkBox = findViewById(idEnabled);
-        checkBox.setChecked(Alarm.isSet(this, config));
-
-        TextView textView = findViewById(idTime);
-        String text = "?";
-        if (alarmTime != null)
-        {
-            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-            Date date = new Date();
-            date.setTime(alarmTime.getTimeInMillis());
-
-            text = format.format(date) + " " + this.getString(R.string.weather_act_approx_suffix);
-        }
-        textView.setText(text);
-    }
-
     void ShowDebugs(boolean showDebugs)
     {
         LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
@@ -715,7 +692,7 @@ public class WeatherActivity
         Preferences.SetColumns(this, enabledColumnNames); // this is quite slow :(
     }
 
-    public void setColumnHeaders(LinearLayout linearLayout, Forecast.FormattingData formattingData)
+    void setColumnHeaders(LinearLayout linearLayout, Forecast.FormattingData formattingData)
     {
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 
