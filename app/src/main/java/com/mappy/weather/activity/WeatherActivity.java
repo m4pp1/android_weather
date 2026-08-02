@@ -219,25 +219,6 @@ public class WeatherActivity
 
     private void CompletedOnMainThread()
     {
-        TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
-        Date lastFetchTime = mCache.GetLastFetchTime();
-        if (lastFetchTime != null)
-        {
-            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-            lastFetchTectView.setText(format.format(lastFetchTime));
-        }
-        else
-            lastFetchTectView.setText("-");
-
-        Button downloadCancelButton = findViewById(R.id.weather_cfg_download_cancel_button);
-        downloadCancelButton.setOnClickListener(v -> { CancelWorker(); });
-        Button downloadForceButton = findViewById(R.id.weather_cfg_download_force_button);
-        downloadForceButton.setOnClickListener(v -> { ForceFetch(); });
-        Button requeueButton = findViewById(R.id.weather_cfg_download_requeue_button);
-        requeueButton.setOnClickListener(v -> { ForceRequeue(); });
-        Button widgetForceButton = findViewById(R.id.weather_cfg_widget_force_button);
-        widgetForceButton.setOnClickListener(v -> { WidgetForce(); });
-
         Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
 
         // get records
@@ -319,10 +300,6 @@ public class WeatherActivity
             noDataTextView.setVisibility(hasValidData ? View.GONE    : View.VISIBLE);
         }
 
-        // widget id
-        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
-        widgetIdTextView.setText(Integer.toString(mWidgetId));
-
         // location selection, via drawer
         mLocations = LocationData.GetMutableLocations(this);
         NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
@@ -352,29 +329,11 @@ public class WeatherActivity
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
         setColumnHeaders(linearLayout, localisationData);
-
         int color = getResources().getColor(R.color.colorPrimary, getTheme());
         linearLayout.setBackgroundColor(color);
 
-        // debug
-        CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
-        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
-        debugsCheckBox.setChecked(debugs);
-        debugsCheckBox.setOnCheckedChangeListener(
-            (buttonView, isChecked) ->
-            {
-                ShowDebugs(isChecked);
-                com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
-            });
-        ShowDebugs(debugsCheckBox.isChecked());
-
-        // show logs
-        Button showLogsButton = findViewById(R.id.weather_cfg_logs);
-        showLogsButton.setOnClickListener(v ->
-        {
-            Intent intent = new Intent(this, LogViewActivity.class);
-            startActivity(intent);
-        });
+        //
+        InitDebugUI();
     }
 
     //
@@ -428,7 +387,59 @@ public class WeatherActivity
     }
 
     //
-    // widget status
+    // debug ui
+    //
+
+    void InitDebugUI()
+    {
+        // debug window toggle
+        CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
+        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
+        debugsCheckBox.setChecked(debugs);
+        debugsCheckBox.setOnCheckedChangeListener(
+                (buttonView, isChecked) ->
+                    {
+                    ShowDebugs(isChecked);
+                    com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
+                    });
+        ShowDebugs(debugsCheckBox.isChecked());
+
+        // cache status text
+        TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
+        Date lastFetchTime = mCache.GetLastFetchTime();
+        if (lastFetchTime != null)
+        {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            lastFetchTectView.setText(format.format(lastFetchTime));
+        }
+        else
+            lastFetchTectView.setText("-");
+
+        // cache status
+        Button downloadCancelButton = findViewById(R.id.weather_cfg_download_cancel_button);
+        downloadCancelButton.setOnClickListener(v -> { CancelWorker(); });
+        Button downloadForceButton = findViewById(R.id.weather_cfg_download_force_button);
+        downloadForceButton.setOnClickListener(v -> { ForceFetch(); });
+        Button requeueButton = findViewById(R.id.weather_cfg_download_requeue_button);
+        requeueButton.setOnClickListener(v -> { ForceRequeue(); });
+
+        // widget status
+        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
+        widgetIdTextView.setText(Integer.toString(mWidgetId));
+        Button widgetForceButton = findViewById(R.id.weather_cfg_widget_force_button);
+        widgetForceButton.setOnClickListener(v -> { WidgetForce(); });
+
+        // show logs
+        Button showLogsButton = findViewById(R.id.weather_cfg_logs);
+        showLogsButton.setOnClickListener(v ->
+            {
+                Intent intent = new Intent(this, LogViewActivity.class);
+                startActivity(intent);
+            });
+    }
+
+    //
+    // debug ui: widget status
     //
 
     void Main_WidgetStatusChanged(WorkInfo.State state)
@@ -450,7 +461,7 @@ public class WeatherActivity
     }
 
     //
-    // cache status
+    // debug ui: cache status
     //
 
     // relay to RefreshCache
