@@ -1,0 +1,77 @@
+name: push public
+
+# manually triggered. we don't need params
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+    # https://github.com/marketplace/actions/release-downloader
+    - name: download latest release
+      id: download # we can read outputs if we give our step an id
+      uses: robinraju/release-downloader@v1
+      with: 
+        #repository: ${{ github.repository }} # this already is the default
+        latest: true
+        token: ${{ secrets.ANDROID_READ_PAT }}
+        fileName: '*.apk'
+
+    - name: debug output results
+      run: |
+        echo tag: ${{steps.download.outputs.tag_name}}
+        echo release: ${{steps.download.outputs.release_name}}
+        echo path: ${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
+        echo find apks
+        find . -iname *.apk
+
+    # checkout target repo
+    - name: checkout public repo to public/
+      uses: actions/checkout@v3
+      with:
+        repository: m4pp1/public
+        path: public
+        submodules: recursive
+        token: ${{ secrets.PUBLIC_PAT }}
+
+    # cheers: https://some-natalie.dev/blog/multi-repo-actions/
+    # copy to target repo
+    - name: copy apk
+      shell: bash
+      run: |
+        # debug plz
+        set -x
+        
+        # read outputs
+        TAG=${{steps.download.outputs.tag_name}}
+        IN_APK=${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
+
+        # path to checked out repo
+        OUT_ROOT=public
+
+        # paths relative from OUT_ROOT
+        APP_DIR=${{ github.event.repository.name }}
+        APP_APK=${APP_DIR}/latest.apk
+        APP_VER=${APP_DIR}/VERSION.md
+
+        # debug
+        find .
+
+        # update files
+        mkdir -p ${OUT_ROOT}/${APP_DIR}
+        cp ${IN_APK} ${OUT_ROOT}/${APP_APK}
+        echo ${TAG} > ${OUT_ROOT}/${APP_VER}
+
+        # debug
+        find .
+
+        # commit
+        cd ${OUT_ROOT}
+        git config --global user.name "mappy scripts"
+        git config --global user.email "m4pp1@msn.com"
+        git add ${APP_APK}
+        git add ${APP_VER}
+        git commit -m "update to ${TAG}"
+        git push
