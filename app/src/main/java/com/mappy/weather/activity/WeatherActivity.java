@@ -31,6 +31,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
+import com.mappy.weather.common.Crypt;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.ColumnLinearLayoutManager;
 import com.mappy.weather.util.WorkHelper;
@@ -71,6 +72,8 @@ public class WeatherActivity
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.weather_act_appdrawer_open, R.string.weather_act_appdrawer_close);
         mDrawer.addDrawerListener(toggle);
         toggle.syncState();
+
+        //Crypt.Test("some string");
     }
 
     DrawerLayout mDrawer;
