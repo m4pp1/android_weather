@@ -140,83 +140,11 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
         holder.mImageView.setVisibility(  isText ? View.GONE : View.VISIBLE);
     }
 
-    String FormatDouble(double d, boolean isTemperature, boolean isRainfall)
-    {
-        boolean isShort;
-        if (mFormattingData.mShortActivityData)
-            isShort = (isRainfall == false);
-        else
-            isShort = isTemperature && mFormattingData.UnitRemoveFractional();
-
-        if (isShort)
-            return Long.toString(Math.round(d));
-        else
-            return String.format("%.1f", d);
-    }
-
     boolean SetHolderFromRecord(@NonNull WeatherElementAdapter.ViewHolder holder, Forecast.Element element)
     {
+        boolean isText;
         switch(element.mType)
         {
-            case Date:
-            {
-                Date value = mRecord.GetDate(element);
-                if (mFormattingData.mShortActivityData)
-                {
-                    String hourSuffixText = holder.mTextView.getContext().getString(R.string.weather_short_data_hour_suffix);
-                    holder.mTextView.setText(mShortDateFormat.format(value) + hourSuffixText);
-                }
-                else
-                    holder.mTextView.setText(mQuiteShortDateFormat.format(value));
-            }
-            break;
-            case IntPercent:
-            {
-                int value = mRecord.GetElementInt(element);
-                String text = Integer.toString(value);
-                if (mFormattingData.mShortActivityData == false)
-                    text += "%";
-                holder.mTextView.setText(text);
-            }
-            break;
-            case DoubleTemp:
-            {
-                double value = mRecord.GetElementDouble(element);
-                double localisedValue = mFormattingData.LocaliseTemperature(value);
-                holder.mTextView.setText(FormatDouble(localisedValue, true, false) + "°");
-            }
-            break;
-            case DoubleSpeed:
-            {
-                double value = mRecord.GetElementDouble(element);
-                holder.mTextView.setText(FormatDouble(value, false, false));
-            }
-            break;
-            case DoubleMM:
-            {
-                double value = mRecord.GetElementDouble(element);
-                holder.mTextView.setText((value > 0) ? FormatDouble(value, false, true) : "-");
-            }
-            break;
-            case DoublePollen:
-            {
-                // https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/health-wellbeing/pollen/pollen-allergies
-                //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
-                //   grains of pollen in one cubic metre of air, exceeds 50
-                double value = mRecord.GetElementDouble(element);
-                holder.mTextView.setText((value >= 0) ? FormatDouble(value, false, false) : "-");
-            }
-            break;
-            case IntUVIndex:
-            {
-                // open-meto:
-                //   UV index considering clouds and clear sky. See ECMWF UV Index recommendation for more information
-                // wiki:
-                //   https://en.wikipedia.org/wiki/Ultraviolet_index#Index_usage
-                int value = mRecord.GetElementInt(element);
-                holder.mTextView.setText((value >= 0) ? Integer.toString(value) : "-");
-            }
-            break;
             case CodeAndNight:
             {
                 Forecast.Record.CodeAndNight codeAndNight = mRecord.GetElementCodeAndNight(element);
@@ -229,16 +157,22 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 }
                 else
                     holder.mImageView.setImageResource(condition.mResource);
+                isText = false;
+            }
+            break;
+
+            default:
+            {
+                TextView textView = holder.mTextView;
+                String text = Forecast.FormatRecordText(textView.getContext(), mRecord, element, mFormattingData);
+                holder.mTextView.setText(text);
+                isText = true;
             }
             break;
         }
-
-        boolean isText = (element.mType != Forecast.Element.Type.CodeAndNight);
         return isText;
     }
 
-    final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
-    final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
     final Forecast.FormattingData mFormattingData;
     Forecast.Element[] mColumns;
     Forecast.Record mRecord;

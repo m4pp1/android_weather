@@ -79,7 +79,10 @@
     <string name="search_results_heading">Output</string>
 
     <!-- preferences -->
+
     <string name="prefs_header">Global preferences</string>
+
+    <string name="prefs_heading_options">Options</string>
     <string name="prefs_fetch_frequency_label">Fetch frequency (hours):</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
     <string name="prefs_widget_display_hours_label">Num hours on widget:</string>
@@ -89,6 +92,15 @@
         <item>Celsius</item>
         <item>Fahrenheit</item>
     </string-array>
+
+    <string name="prefs_heading_widget">Widget appearance</string>
+    <string name="prefs_widget_top">Top text</string>
+    <string name="prefs_widget_bot">Bottom text</string>
+    <string-array name="prefs_widget_data">
+        <item>Celsius</item>
+        <item>Fahrenheit</item>
+    </string-array>
+
 
     <!-- generic -->
     <string name="action_save">Save</string>

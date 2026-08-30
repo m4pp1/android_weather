@@ -9,12 +9,15 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.mappy.loglib.FLogger;
+import com.mappy.weather.R;
 import com.mappy.weather.common.Preferences;
+import com.mappy.weather.util.icons.WeatherIcons;
 
 import org.json.JSONException;
 
 import java.io.Serializable;
 import java.lang.reflect.Type;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Keep
@@ -159,9 +162,7 @@ public class Forecast implements Serializable
 
             public int mWMOCode;
             public boolean mIsNight;
-        }
-
-        ;
+        };
 
         public CodeAndNight GetElementCodeAndNight(Element element)
         {
@@ -170,6 +171,23 @@ public class Forecast implements Serializable
             else
                 throw new IllegalArgumentException();
         }
+    }
+
+    static public Record GetDefault()
+    {
+        Record dummy = new Record();
+        dummy.mDate = new Date();
+        dummy.mRainChance = 42;
+        dummy.mRainMM = 0.3;
+        dummy.mTempActual = 18;
+        dummy.mTempFeelsLike = 16;
+        dummy.mCloudCover = 25;
+        dummy.mWindSpeed = 17;
+        dummy.mWMOCode = 60;
+        dummy.mIsDay = true;
+        dummy.mMaxPollen = 4;
+        dummy.mUVIndex = 2;
+        return dummy;
     }
 
     //
@@ -194,6 +212,88 @@ public class Forecast implements Serializable
     //
     // this needs dumping anywhere common, here will do
     //
+
+    static String FormatDouble(double d, boolean isTemperature, boolean isRainfall, FormattingData formattingData)
+    {
+        boolean isShort;
+        if (formattingData.mShortActivityData)
+            isShort = (isRainfall == false);
+        else
+            isShort = isTemperature && formattingData.UnitRemoveFractional();
+
+        if (isShort)
+            return Long.toString(Math.round(d));
+        else
+            return String.format("%.1f", d);
+    }
+
+    public static String FormatRecordText(Context context, Record record, Element element, FormattingData formattingData)
+    {
+        switch(element.mType)
+        {
+            case Date:
+            {
+                Date value = record.GetDate(element);
+                if (formattingData.mShortActivityData)
+                {
+                    String hourSuffixText = context.getString(R.string.weather_short_data_hour_suffix);
+                    return (mShortDateFormat.format(value) + hourSuffixText);
+                }
+                else
+                    return (mQuiteShortDateFormat.format(value));
+            }
+            case IntPercent:
+            {
+                int value = record.GetElementInt(element);
+                String text = Integer.toString(value);
+                if (formattingData.mShortActivityData == false)
+                    text += "%";
+                return (text);
+            }
+            case DoubleTemp:
+            {
+                double value = record.GetElementDouble(element);
+                double localisedValue = formattingData.LocaliseTemperature(value);
+                return (FormatDouble(localisedValue, true, false, formattingData) + "°");
+            }
+            case DoubleSpeed:
+            {
+                double value = record.GetElementDouble(element);
+                return (FormatDouble(value, false, false, formattingData));
+            }
+            case DoubleMM:
+            {
+                double value = record.GetElementDouble(element);
+                return ((value > 0) ? FormatDouble(value, false, true, formattingData) : "-");
+            }
+            case DoublePollen:
+            {
+                // https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/health-wellbeing/pollen/pollen-allergies
+                //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
+                //   grains of pollen in one cubic metre of air, exceeds 50
+                double value = record.GetElementDouble(element);
+                return ((value >= 0) ? FormatDouble(value, false, false, formattingData) : "-");
+            }
+            case IntUVIndex:
+            {
+                // open-meto:
+                //   UV index considering clouds and clear sky. See ECMWF UV Index recommendation for more information
+                // wiki:
+                //   https://en.wikipedia.org/wiki/Ultraviolet_index#Index_usage
+                int value = record.GetElementInt(element);
+                return ((value >= 0) ? Integer.toString(value) : "-");
+            }
+            case CodeAndNight:
+            {
+                // invalid: throw or something?
+                break;
+            }
+        }
+        return "";
+    }
+
+    static final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
+    static final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
 
     public static class FormattingData
     {

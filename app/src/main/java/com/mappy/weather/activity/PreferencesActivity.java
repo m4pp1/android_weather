@@ -2,10 +2,14 @@
 package com.mappy.weather.activity;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,6 +19,9 @@ import com.mappy.weather.R;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.util.forecast.Forecast;
+
+import java.util.ArrayList;
 
 public class PreferencesActivity extends AppCompatActivity
 {
@@ -50,6 +57,7 @@ public class PreferencesActivity extends AppCompatActivity
     {
         super.onResume();
 
+        // options
         mNumDaysEdit = findViewById(R.id.weather_cfg_days);
         int numDays = Preferences.GetInt(this, Preferences.KEY_NUM_DAYS, Preferences.DefaultNumDays);
         mNumDaysEdit.setText(String.valueOf(numDays));
@@ -69,6 +77,74 @@ public class PreferencesActivity extends AppCompatActivity
         int temperatureUnit = Preferences.GetInt(this, Preferences.KEY_TEMPERATURE_UNIT, Preferences.DefaultTemperatureUnit);
         mTemperatureUnitSpinner = findViewById(R.id.spinner_temperature_unit);
         mTemperatureUnitSpinner.setSelection(temperatureUnit);
+
+        // widget
+        mValidElements = new ArrayList<>();
+        for (Forecast.Element element : Forecast.Record.GetElements())
+            if (element != Forecast.Record.ELEMENT_DATE &&
+                element != Forecast.Record.ELEMENT_CODE_AND_NIGHT)
+                mValidElements.add(element);
+
+        ArrayList<String> elementNames = new ArrayList<>();
+        int topIndex = -1;
+        int botIndex = -1;
+        int outIndex = 0;
+        for (Forecast.Element element : mValidElements)
+        {
+            if (element == Forecast.Record.ELEMENT_RAIN_CHANCE)
+                topIndex = outIndex;
+            else if (element == Forecast.Record.ELEMENT_TEMP_ACTUAL)
+                botIndex = outIndex;
+
+            elementNames.add(element.mName);
+            outIndex++;
+        }
+
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, elementNames);
+        AdapterView.OnItemSelectedListener anySpinnerListener = new AdapterView.OnItemSelectedListener()
+        {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id)
+            {
+                UpdateWeatherSpinners();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent)
+            {
+            }
+        };
+
+        mTopSpinner = findViewById(R.id.widget_data_top);
+        mTopSpinner.setAdapter(spinnerAdapter);
+        mTopSpinner.setSelection(topIndex);
+        mTopSpinner.setOnItemSelectedListener(anySpinnerListener);
+        mTopText = findViewById(R.id.rep_rain);
+
+        mBotSpinner = findViewById(R.id.widget_data_bot);
+        mBotSpinner.setAdapter(spinnerAdapter);
+        mBotSpinner.setSelection(botIndex);
+        mBotSpinner.setOnItemSelectedListener(anySpinnerListener);
+        mBotText = findViewById(R.id.rep_temp);
+
+        UpdateWeatherSpinners();
+    }
+
+    void UpdateWeatherSpinners()
+    {
+        UpdateWeatherSpinner(mTopSpinner, mTopText);
+        UpdateWeatherSpinner(mBotSpinner, mBotText);
+    }
+
+    void UpdateWeatherSpinner(Spinner spinner, TextView textView)
+    {
+        int index = spinner.getSelectedItemPosition();
+        Forecast.Element element = mValidElements.get(index);
+
+        Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
+        Forecast.Record record = Forecast.GetDefault();
+        String text = Forecast.FormatRecordText(this, record, element, formattingData);
+        textView.setText(text);
     }
 
     @Override
@@ -136,9 +212,16 @@ public class PreferencesActivity extends AppCompatActivity
 
     private int mWidgetId;
     private Cache mCache;
+    private ArrayList<Forecast.Element> mValidElements;
+
     private EditText mNumDaysEdit;
     private EditText mFetchFrequencyEdit;
     private EditText mNumHoursOnWidgetEdit;
     private CheckBox mShortActivityCheckBox;
     private Spinner mTemperatureUnitSpinner;
+
+    private Spinner mTopSpinner;
+    private Spinner mBotSpinner;
+    private TextView mTopText;
+    private TextView mBotText;
 }
