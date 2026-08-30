@@ -246,7 +246,7 @@ public class Forecast implements Serializable
             {
                 int value = record.GetElementInt(element);
                 String text = Integer.toString(value);
-                if (formattingData.mShortActivityData == false)
+                if (formattingData.mShortActivityData == false || formattingData.mWidgetMode)
                     text += "%";
                 return (text);
             }
@@ -254,7 +254,8 @@ public class Forecast implements Serializable
             {
                 double value = record.GetElementDouble(element);
                 double localisedValue = formattingData.LocaliseTemperature(value);
-                return (FormatDouble(localisedValue, true, false, formattingData) + "°");
+                String suffix = formattingData.mWidgetMode ? formattingData.GetTemperatureSuffix() : "°";
+                return (FormatDouble(localisedValue, true, false, formattingData) + suffix);
             }
             case DoubleSpeed:
             {
@@ -313,7 +314,7 @@ public class Forecast implements Serializable
 
         public boolean UnitRemoveFractional()
         {
-            return mUnit == Preferences.Temperature_Fahrenheit;
+            return (mUnit == Preferences.Temperature_Fahrenheit) || mWidgetMode;
         }
 
         public String GetTemperatureSuffix()
@@ -326,6 +327,7 @@ public class Forecast implements Serializable
 
         private final int mUnit;
         public boolean mShortActivityData;
+        public boolean mWidgetMode = false;
     }
 
     //
