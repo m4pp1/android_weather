@@ -110,4 +110,7 @@ public class Preferences
     public final static int Temperature_Celsius = 0;
     public final static int Temperature_Fahrenheit = 1;
     public final static int DefaultTemperatureUnit = Temperature_Celsius;
+
+    public final static String KEY_WIDGET_ELEMENT_TOP = "WidgetElementTop";
+    public final static String KEY_WIDGET_ELEMENT_BOT = "WidgetElementBot";
 }

@@ -94,9 +94,12 @@ public class WeatherWidget
             FLogger.Log(TAG, "Error: mRecords:" + (forecast != null) + " conditions:" + (conditions != null));
         }
 
+        Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.Record.WidgetPart.Top);
+        Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.Record.WidgetPart.Bottom);
+
         SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
-        String temperatureSuffix = formattingData.GetTemperatureSuffix();
+        formattingData.mWidgetMode = true;
         int numValidRecords = 0;
         for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
         {
@@ -111,8 +114,13 @@ public class WeatherWidget
             int icon = android.R.drawable.ic_delete;
             if (record != null)
             {
-                view.setTextViewText(R.id.rep_rain, record.mRainChance + "%");
-                view.setTextViewText(R.id.rep_temp, Math.round(formattingData.LocaliseTemperature(record.mTempActual)) + temperatureSuffix);
+                String text;
+
+                text = Forecast.FormatRecordText(context, record, topElement, formattingData);
+                view.setTextViewText(R.id.rep_rain, text);
+
+                text = Forecast.FormatRecordText(context, record, botElement, formattingData);
+                view.setTextViewText(R.id.rep_temp, text);
 
                 boolean day = record.mIsDay;
 

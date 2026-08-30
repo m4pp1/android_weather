@@ -86,14 +86,17 @@ public class PreferencesActivity extends AppCompatActivity
                 mValidElements.add(element);
 
         ArrayList<String> elementNames = new ArrayList<>();
+        Forecast.Element topElement = Forecast.Record.GetElementForName(this, Forecast.Record.WidgetPart.Top);
+        Forecast.Element botElement = Forecast.Record.GetElementForName(this, Forecast.Record.WidgetPart.Bottom);
+
         int topIndex = -1;
         int botIndex = -1;
         int outIndex = 0;
         for (Forecast.Element element : mValidElements)
         {
-            if (element == Forecast.Record.ELEMENT_RAIN_CHANCE)
+            if (element == topElement)
                 topIndex = outIndex;
-            else if (element == Forecast.Record.ELEMENT_TEMP_ACTUAL)
+            else if (element == botElement)
                 botIndex = outIndex;
 
             elementNames.add(element.mName);
@@ -117,13 +120,13 @@ public class PreferencesActivity extends AppCompatActivity
 
         mTopSpinner = findViewById(R.id.widget_data_top);
         mTopSpinner.setAdapter(spinnerAdapter);
-        mTopSpinner.setSelection(topIndex);
+        if (topIndex != -1) mTopSpinner.setSelection(topIndex);
         mTopSpinner.setOnItemSelectedListener(anySpinnerListener);
         mTopText = findViewById(R.id.rep_rain);
 
         mBotSpinner = findViewById(R.id.widget_data_bot);
         mBotSpinner.setAdapter(spinnerAdapter);
-        mBotSpinner.setSelection(botIndex);
+        if (botIndex != -1) mBotSpinner.setSelection(botIndex);
         mBotSpinner.setOnItemSelectedListener(anySpinnerListener);
         mBotText = findViewById(R.id.rep_temp);
 
@@ -197,12 +200,32 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
         Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
+        needsFetch |= WriteWidgetPartElementNameToPreferences(mTopSpinner, Forecast.Record.WidgetPart.Top);
+        needsFetch |= WriteWidgetPartElementNameToPreferences(mBotSpinner, Forecast.Record.WidgetPart.Bottom);
 
         // now we have completed, if there were no errors...
         if (needsFetch)
             ForceFetch();
 
         return true;
+    }
+
+    boolean WriteWidgetPartElementNameToPreferences(Spinner spinner, Forecast.Record.WidgetPart part)
+    {
+        String key = Forecast.Record.GetKeyForWidgetPart(part);
+        if (key != null)
+        {
+            Forecast.Element oldElement = Forecast.Record.GetElementForName(this, part);
+
+            int index = spinner.getSelectedItemPosition();
+            if (index >= 0 && index < mValidElements.size())
+            {
+                Forecast.Element newElement = mValidElements.get(index);
+                Preferences.SetString(this, key, newElement.mName);
+                return newElement != oldElement; // convenient way of forcing widget update
+            }
+        }
+        return false;
     }
 
     void ForceFetch()

@@ -116,6 +116,37 @@ public class Forecast implements Serializable
             return mElements;
         }
 
+        public enum WidgetPart
+        {
+            Top,
+            Bottom,
+        };
+
+        static public String GetKeyForWidgetPart(WidgetPart part)
+        {
+            if (part == WidgetPart.Top)
+                return Preferences.KEY_WIDGET_ELEMENT_TOP;
+            else
+                return Preferences.KEY_WIDGET_ELEMENT_BOT;
+        }
+
+        static public Element GetElementForName(Context context, WidgetPart part)
+        {
+            String key = GetKeyForWidgetPart(part);
+            Element def;
+            if (part == WidgetPart.Top)
+                def = ELEMENT_RAIN_CHANCE;
+            else
+                def = ELEMENT_TEMP_ACTUAL;
+
+            String value = Preferences.GetString(context, key, null);
+            if (value != null)
+                for (Element element : mElements)
+                    if (element.mName.equals(value))
+                        return element;
+            return def;
+        }
+
         public Date GetDate(Element element)
         {
             if (element == ELEMENT_DATE)
