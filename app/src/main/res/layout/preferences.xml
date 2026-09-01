@@ -168,8 +168,9 @@
 
         <include
             layout="@layout/widget_hour"
-            android:layout_width="match_parent"
-            android:layout_height="96dp" />
+            android:layout_width="70dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center" />
 
         <TableLayout
             android:layout_width="match_parent"
