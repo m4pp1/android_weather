@@ -122,13 +122,13 @@ public class PreferencesActivity extends AppCompatActivity
         mTopSpinner.setAdapter(spinnerAdapter);
         if (topIndex != -1) mTopSpinner.setSelection(topIndex);
         mTopSpinner.setOnItemSelectedListener(anySpinnerListener);
-        mTopText = findViewById(R.id.rep_rain);
+        mTopText = findViewById(R.id.rep_top);
 
         mBotSpinner = findViewById(R.id.widget_data_bot);
         mBotSpinner.setAdapter(spinnerAdapter);
         if (botIndex != -1) mBotSpinner.setSelection(botIndex);
         mBotSpinner.setOnItemSelectedListener(anySpinnerListener);
-        mBotText = findViewById(R.id.rep_temp);
+        mBotText = findViewById(R.id.rep_bot);
 
         UpdateWeatherSpinners();
     }

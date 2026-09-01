@@ -43,7 +43,7 @@
         android:paddingRight="2dp">
 
         <TextView
-            android:id="@+id/rep_rain"
+            android:id="@+id/rep_top"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -67,7 +67,7 @@
             app:srcCompat="@drawable/weather_d_01" />
 
         <TextView
-            android:id="@+id/rep_temp"
+            android:id="@+id/rep_bot"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

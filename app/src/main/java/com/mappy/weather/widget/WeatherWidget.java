@@ -117,10 +117,10 @@ public class WeatherWidget
                 String text;
 
                 text = Forecast.FormatRecordText(context, record, topElement, formattingData);
-                view.setTextViewText(R.id.rep_rain, text);
+                view.setTextViewText(R.id.rep_top, text);
 
                 text = Forecast.FormatRecordText(context, record, botElement, formattingData);
-                view.setTextViewText(R.id.rep_temp, text);
+                view.setTextViewText(R.id.rep_bot, text);
 
                 boolean day = record.mIsDay;
 
@@ -132,8 +132,8 @@ public class WeatherWidget
             }
             else
             {
-                view.setTextViewText(R.id.rep_rain, "0%");
-                view.setTextViewText(R.id.rep_temp, "0C");
+                view.setTextViewText(R.id.rep_top, "0%");
+                view.setTextViewText(R.id.rep_bot, "0C");
             }
 
             view.setImageViewResource(R.id.rep_icon_svg, icon);
