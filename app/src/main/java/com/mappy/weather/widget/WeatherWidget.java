@@ -110,9 +110,8 @@ public class WeatherWidget
             String shortTime = shortDateFormat.format(dateNow);
             view.setTextViewText(R.id.rep_time, shortTime);
 
-            Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : null;
+            Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : new Forecast.Record();
             int icon = android.R.drawable.ic_delete;
-            if (record != null)
             {
                 String text;
 
@@ -122,18 +121,16 @@ public class WeatherWidget
                 text = Forecast.FormatRecordText(context, record, botElement, formattingData);
                 view.setTextViewText(R.id.rep_bot, text);
 
-                boolean day = record.mIsDay;
+                if (gotData)
+                {
+                    boolean day = record.mIsDay;
+                    WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
+                    WeatherIcons.Condition condition = conditions.get(key);
+                    if (condition != null)
+                        icon = condition.mResource;
 
-                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
-                WeatherIcons.Condition condition = conditions.get(key);
-                if (condition != null)
-                    icon = condition.mResource;
-                numValidRecords++;
-            }
-            else
-            {
-                view.setTextViewText(R.id.rep_top, "0%");
-                view.setTextViewText(R.id.rep_bot, "0C");
+                    numValidRecords++;
+                }
             }
 
             view.setImageViewResource(R.id.rep_icon_svg, icon);
