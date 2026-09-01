@@ -143,7 +143,7 @@ public class PreferencesActivity extends AppCompatActivity
 
             Forecast.Record record = Forecast.GetSample();
 
-            String text = Forecast.FormatRecordText(this, record, element, formattingData);
+            String text = formattingData.FormatRecordText(this, record, element);
             preview.mTextView.setText(text);
         }
     }

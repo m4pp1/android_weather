@@ -164,7 +164,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             default:
             {
                 TextView textView = holder.mTextView;
-                String text = Forecast.FormatRecordText(textView.getContext(), mRecord, element, mFormattingData);
+                String text = mFormattingData.FormatRecordText(textView.getContext(), mRecord, element);
                 holder.mTextView.setText(text);
                 isText = true;
             }

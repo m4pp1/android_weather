@@ -249,88 +249,6 @@ public class Forecast implements Serializable
     // this needs dumping anywhere common, here will do
     //
 
-    static String FormatDouble(double d, boolean isTemperature, boolean isRainfall, FormattingData formattingData)
-    {
-        boolean isShort;
-        if (formattingData.mShortActivityData)
-            isShort = (isRainfall == false);
-        else
-            isShort = isTemperature && formattingData.UnitRemoveFractional();
-
-        if (isShort)
-            return Long.toString(Math.round(d));
-        else
-            return String.format("%.1f", d);
-    }
-
-    public static String FormatRecordText(Context context, Record record, Element element, FormattingData formattingData)
-    {
-        switch(element.mType)
-        {
-            case Date:
-            {
-                Date value = record.GetDate(element);
-                if (formattingData.mShortActivityData)
-                {
-                    String hourSuffixText = context.getString(R.string.weather_short_data_hour_suffix);
-                    return (mShortDateFormat.format(value) + hourSuffixText);
-                }
-                else
-                    return (mQuiteShortDateFormat.format(value));
-            }
-            case IntPercent:
-            {
-                int value = record.GetElementInt(element);
-                String text = Integer.toString(value);
-                if (formattingData.mShortActivityData == false || formattingData.mWidgetMode)
-                    text += "%";
-                return (text);
-            }
-            case DoubleTemp:
-            {
-                double value = record.GetElementDouble(element);
-                double localisedValue = formattingData.LocaliseTemperature(value);
-                String suffix = formattingData.mWidgetMode ? formattingData.GetTemperatureSuffix() : "°";
-                return (FormatDouble(localisedValue, true, false, formattingData) + suffix);
-            }
-            case DoubleSpeed:
-            {
-                double value = record.GetElementDouble(element);
-                return (FormatDouble(value, false, false, formattingData));
-            }
-            case DoubleMM:
-            {
-                double value = record.GetElementDouble(element);
-                return ((value > 0) ? FormatDouble(value, false, true, formattingData) : "-");
-            }
-            case DoublePollen:
-            {
-                // https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/health-wellbeing/pollen/pollen-allergies
-                //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
-                //   grains of pollen in one cubic metre of air, exceeds 50
-                double value = record.GetElementDouble(element);
-                return ((value >= 0) ? FormatDouble(value, false, false, formattingData) : "-");
-            }
-            case IntUVIndex:
-            {
-                // open-meto:
-                //   UV index considering clouds and clear sky. See ECMWF UV Index recommendation for more information
-                // wiki:
-                //   https://en.wikipedia.org/wiki/Ultraviolet_index#Index_usage
-                int value = record.GetElementInt(element);
-                return ((value >= 0) ? Integer.toString(value) : "-");
-            }
-            case CodeAndNight:
-            {
-                // invalid: throw or something?
-                break;
-            }
-        }
-        return "";
-    }
-
-    static final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
-    static final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
 
     public static class FormattingData
     {
@@ -340,7 +258,87 @@ public class Forecast implements Serializable
             mShortActivityData = Preferences.GetBool(context, Preferences.KEY_SHORT_ACTIVITY_DATA, Preferences.DefaultShortActivityData);
         }
 
-        public double LocaliseTemperature(double tempC)
+        String FormatDouble(double d, boolean isTemperature, boolean isRainfall)
+        {
+            boolean isShort;
+            if (mShortActivityData)
+                isShort = (isRainfall == false);
+            else
+                isShort = isTemperature && UnitRemoveFractional();
+
+            if (isShort)
+                return Long.toString(Math.round(d));
+            else
+                return String.format("%.1f", d);
+        }
+
+        public String FormatRecordText(Context context, Record record, Element element)
+        {
+            switch(element.mType)
+            {
+                case Date:
+                {
+                    Date value = record.GetDate(element);
+                    if (mShortActivityData)
+                    {
+                        String hourSuffixText = context.getString(R.string.weather_short_data_hour_suffix);
+                        return (mShortDateFormat.format(value) + hourSuffixText);
+                    }
+                    else
+                        return (mQuiteShortDateFormat.format(value));
+                }
+                case IntPercent:
+                {
+                    int value = record.GetElementInt(element);
+                    String text = Integer.toString(value);
+                    if (mShortActivityData == false || mWidgetMode)
+                        text += "%";
+                    return (text);
+                }
+                case DoubleTemp:
+                {
+                    double value = record.GetElementDouble(element);
+                    double localisedValue = LocaliseTemperature(value);
+                    String suffix = mWidgetMode ? GetTemperatureSuffix() : "°";
+                    return (FormatDouble(localisedValue, true, false) + suffix);
+                }
+                case DoubleSpeed:
+                {
+                    double value = record.GetElementDouble(element);
+                    return (FormatDouble(value, false, false));
+                }
+                case DoubleMM:
+                {
+                    double value = record.GetElementDouble(element);
+                    return ((value > 0) ? FormatDouble(value, false, true) : "-");
+                }
+                case DoublePollen:
+                {
+                    // https://weather.metoffice.gov.uk/warnings-and-advice/seasonal-advice/health-wellbeing/pollen/pollen-allergies
+                    //   Hay fever symptoms usually appear when the pollen count, which is a measure of the number of
+                    //   grains of pollen in one cubic metre of air, exceeds 50
+                    double value = record.GetElementDouble(element);
+                    return ((value >= 0) ? FormatDouble(value, false, false) : "-");
+                }
+                case IntUVIndex:
+                {
+                    // open-meto:
+                    //   UV index considering clouds and clear sky. See ECMWF UV Index recommendation for more information
+                    // wiki:
+                    //   https://en.wikipedia.org/wiki/Ultraviolet_index#Index_usage
+                    int value = record.GetElementInt(element);
+                    return ((value >= 0) ? Integer.toString(value) : "-");
+                }
+                case CodeAndNight:
+                {
+                    // invalid: throw or something?
+                    break;
+                }
+            }
+            return "";
+        }
+
+        double LocaliseTemperature(double tempC)
         {
             if (mUnit == Preferences.Temperature_Fahrenheit)
                 return (tempC * 9.0/5.0) + 32.0;
@@ -348,7 +346,7 @@ public class Forecast implements Serializable
                 return tempC;
         }
 
-        public boolean UnitRemoveFractional()
+        boolean UnitRemoveFractional()
         {
             return (mUnit == Preferences.Temperature_Fahrenheit) || mWidgetMode;
         }
@@ -364,6 +362,9 @@ public class Forecast implements Serializable
         private final int mUnit;
         public boolean mShortActivityData;
         public boolean mWidgetMode = false;
+
+        static final SimpleDateFormat mQuiteShortDateFormat = new SimpleDateFormat("HH:mm");
+        static final SimpleDateFormat mShortDateFormat = new SimpleDateFormat("HH");
     }
 
     //

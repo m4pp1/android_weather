@@ -115,10 +115,10 @@ public class WeatherWidget
             {
                 String text;
 
-                text = Forecast.FormatRecordText(context, record, topElement, formattingData);
+                text = formattingData.FormatRecordText(context, record, topElement);
                 view.setTextViewText(R.id.rep_top, text);
 
-                text = Forecast.FormatRecordText(context, record, botElement, formattingData);
+                text = formattingData.FormatRecordText(context, record, botElement);
                 view.setTextViewText(R.id.rep_bot, text);
 
                 if (gotData)
