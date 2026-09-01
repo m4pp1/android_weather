@@ -1,6 +1,7 @@
 // adjust global preferences
 package com.mappy.weather.activity;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -12,6 +13,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -79,6 +81,9 @@ public class PreferencesActivity extends AppCompatActivity
         mTemperatureUnitSpinner.setSelection(temperatureUnit);
 
         // widget
+        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.Record.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
+        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.Record.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
+
         mValidElements = new ArrayList<>();
         for (Forecast.Element element : Forecast.Record.GetElements())
             if (element != Forecast.Record.ELEMENT_DATE &&
@@ -86,18 +91,12 @@ public class PreferencesActivity extends AppCompatActivity
                 mValidElements.add(element);
 
         ArrayList<String> elementNames = new ArrayList<>();
-        Forecast.Element topElement = Forecast.Record.GetElementForName(this, Forecast.Record.WidgetPart.Top);
-        Forecast.Element botElement = Forecast.Record.GetElementForName(this, Forecast.Record.WidgetPart.Bottom);
-
-        int topIndex = -1;
-        int botIndex = -1;
         int outIndex = 0;
         for (Forecast.Element element : mValidElements)
         {
-            if (element == topElement)
-                topIndex = outIndex;
-            else if (element == botElement)
-                botIndex = outIndex;
+            for (WidgetPartPreview preview : mWidgetPartPreviews)
+                if (preview.mElement == element)
+                    preview.mInitialSelection = outIndex;
 
             elementNames.add(element.mName);
             outIndex++;
@@ -118,37 +117,35 @@ public class PreferencesActivity extends AppCompatActivity
             }
         };
 
-        mTopSpinner = findViewById(R.id.widget_data_top);
-        mTopSpinner.setAdapter(spinnerAdapter);
-        if (topIndex != -1) mTopSpinner.setSelection(topIndex);
-        mTopSpinner.setOnItemSelectedListener(anySpinnerListener);
-        mTopText = findViewById(R.id.rep_top);
+        for(WidgetPartPreview preview : mWidgetPartPreviews)
+        {
+            preview.mSpinner = findViewById(preview.mIdResSpinner);
+            preview.mTextView = findViewById(preview.mIdResTextView);
 
-        mBotSpinner = findViewById(R.id.widget_data_bot);
-        mBotSpinner.setAdapter(spinnerAdapter);
-        if (botIndex != -1) mBotSpinner.setSelection(botIndex);
-        mBotSpinner.setOnItemSelectedListener(anySpinnerListener);
-        mBotText = findViewById(R.id.rep_bot);
+            preview.mSpinner.setAdapter(spinnerAdapter);
+            if (preview.mInitialSelection != -1)
+                preview.mSpinner.setSelection(preview.mInitialSelection);
+            preview.mSpinner.setOnItemSelectedListener(anySpinnerListener);
+        }
 
         UpdateWeatherSpinners();
     }
 
     void UpdateWeatherSpinners()
     {
-        UpdateWeatherSpinner(mTopSpinner, mTopText);
-        UpdateWeatherSpinner(mBotSpinner, mBotText);
-    }
+        for(WidgetPartPreview preview : mWidgetPartPreviews)
+        {
+            int index = preview.mSpinner.getSelectedItemPosition();
+            Forecast.Element element = mValidElements.get(index);
 
-    void UpdateWeatherSpinner(Spinner spinner, TextView textView)
-    {
-        int index = spinner.getSelectedItemPosition();
-        Forecast.Element element = mValidElements.get(index);
+            Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
+            formattingData.mWidgetMode = true;
 
-        Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
-        formattingData.mWidgetMode = true;
-        Forecast.Record record = Forecast.GetSample();
-        String text = Forecast.FormatRecordText(this, record, element, formattingData);
-        textView.setText(text);
+            Forecast.Record record = Forecast.GetSample();
+
+            String text = Forecast.FormatRecordText(this, record, element, formattingData);
+            preview.mTextView.setText(text);
+        }
     }
 
     @Override
@@ -200,8 +197,8 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
         Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
-        needsFetch |= WriteWidgetPartElementNameToPreferences(mTopSpinner, Forecast.Record.WidgetPart.Top);
-        needsFetch |= WriteWidgetPartElementNameToPreferences(mBotSpinner, Forecast.Record.WidgetPart.Bottom);
+        for(WidgetPartPreview preview : mWidgetPartPreviews)
+            needsFetch |= WriteWidgetPartElementNameToPreferences(preview);
 
         // now we have completed, if there were no errors...
         if (needsFetch)
@@ -210,14 +207,14 @@ public class PreferencesActivity extends AppCompatActivity
         return true;
     }
 
-    boolean WriteWidgetPartElementNameToPreferences(Spinner spinner, Forecast.Record.WidgetPart part)
+    boolean WriteWidgetPartElementNameToPreferences(WidgetPartPreview preview)
     {
-        String key = Forecast.Record.GetKeyForWidgetPart(part);
+        String key = Forecast.Record.GetKeyForWidgetPart(preview.mPart);
         if (key != null)
         {
-            Forecast.Element oldElement = Forecast.Record.GetElementForName(this, part);
+            Forecast.Element oldElement = Forecast.Record.GetElementForName(this, preview.mPart);
 
-            int index = spinner.getSelectedItemPosition();
+            int index = preview.mSpinner.getSelectedItemPosition();
             if (index >= 0 && index < mValidElements.size())
             {
                 Forecast.Element newElement = mValidElements.get(index);
@@ -244,8 +241,23 @@ public class PreferencesActivity extends AppCompatActivity
     private CheckBox mShortActivityCheckBox;
     private Spinner mTemperatureUnitSpinner;
 
-    private Spinner mTopSpinner;
-    private Spinner mBotSpinner;
-    private TextView mTopText;
-    private TextView mBotText;
+    static class WidgetPartPreview
+    {
+        WidgetPartPreview(Context context, Forecast.Record.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResTextView)
+        {
+            mPart = part;
+            mIdResSpinner = idResSpinner;
+            mIdResTextView = idResTextView;
+            mElement = Forecast.Record.GetElementForName(context, part);
+        }
+
+        final Forecast.Record.WidgetPart mPart;
+        final int mIdResSpinner;
+        final int mIdResTextView;
+        Forecast.Element mElement;
+        int mInitialSelection = -1;
+        Spinner mSpinner;
+        TextView mTextView;
+    };
+    ArrayList<WidgetPartPreview> mWidgetPartPreviews = new ArrayList<>();
 }
