@@ -81,8 +81,8 @@ public class PreferencesActivity extends AppCompatActivity
         mTemperatureUnitSpinner.setSelection(temperatureUnit);
 
         // widget
-        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.Record.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
-        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.Record.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
+        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
+        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
 
         mValidElements = new ArrayList<>();
         for (Forecast.Element element : Forecast.Record.GetElements())
@@ -209,7 +209,7 @@ public class PreferencesActivity extends AppCompatActivity
 
     boolean WriteWidgetPartElementNameToPreferences(WidgetPartPreview preview)
     {
-        String key = Forecast.Record.GetKeyForWidgetPart(preview.mPart);
+        String key = Forecast.GetKeyForWidgetPart(preview.mPart);
         if (key != null)
         {
             Forecast.Element oldElement = Forecast.Record.GetElementForName(this, preview.mPart);
@@ -243,7 +243,7 @@ public class PreferencesActivity extends AppCompatActivity
 
     static class WidgetPartPreview
     {
-        WidgetPartPreview(Context context, Forecast.Record.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResTextView)
+        WidgetPartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResTextView)
         {
             mPart = part;
             mIdResSpinner = idResSpinner;
@@ -251,7 +251,7 @@ public class PreferencesActivity extends AppCompatActivity
             mElement = Forecast.Record.GetElementForName(context, part);
         }
 
-        final Forecast.Record.WidgetPart mPart;
+        final Forecast.WidgetPart mPart;
         final int mIdResSpinner;
         final int mIdResTextView;
         Forecast.Element mElement;

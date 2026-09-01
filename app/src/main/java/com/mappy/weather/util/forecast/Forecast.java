@@ -57,6 +57,25 @@ public class Forecast implements Serializable
     }
 
     //
+    // for binding elements to parts of a widget
+    //
+
+    public enum WidgetPart
+    {
+        Top,
+        Bottom,
+    };
+
+    static public String GetKeyForWidgetPart(WidgetPart part)
+    {
+        if (part == WidgetPart.Top)
+            return Preferences.KEY_WIDGET_ELEMENT_TOP;
+        else
+            return Preferences.KEY_WIDGET_ELEMENT_BOT;
+    }
+
+
+    //
     // bulk of data will be Record[] type
     // - it's not really helpful to group these by Day
     //
@@ -114,20 +133,6 @@ public class Forecast implements Serializable
         static public Element[] GetElements()
         {
             return mElements;
-        }
-
-        public enum WidgetPart
-        {
-            Top,
-            Bottom,
-        };
-
-        static public String GetKeyForWidgetPart(WidgetPart part)
-        {
-            if (part == WidgetPart.Top)
-                return Preferences.KEY_WIDGET_ELEMENT_TOP;
-            else
-                return Preferences.KEY_WIDGET_ELEMENT_BOT;
         }
 
         static public Element GetElementForName(Context context, WidgetPart part)

@@ -94,8 +94,8 @@ public class WeatherWidget
             FLogger.Log(TAG, "Error: mRecords:" + (forecast != null) + " conditions:" + (conditions != null));
         }
 
-        Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.Record.WidgetPart.Top);
-        Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.Record.WidgetPart.Bottom);
+        Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Top);
+        Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Bottom);
 
         SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
