@@ -146,7 +146,7 @@ public class PreferencesActivity extends AppCompatActivity
 
         Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
         formattingData.mWidgetMode = true;
-        Forecast.Record record = Forecast.GetDefault();
+        Forecast.Record record = Forecast.GetSample();
         String text = Forecast.FormatRecordText(this, record, element, formattingData);
         textView.setText(text);
     }

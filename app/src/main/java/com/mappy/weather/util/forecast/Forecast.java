@@ -204,7 +204,7 @@ public class Forecast implements Serializable
         }
     }
 
-    static public Record GetDefault()
+    static public Record GetSample()
     {
         Record dummy = new Record();
         dummy.mDate = new Date();
