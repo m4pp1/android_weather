@@ -120,9 +120,11 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
 
         if (mRecord == null)
         {
+            // column headers
             String text = element.mText;
-            if (element.mType == Forecast.Element.Type.DoubleTemp) // hangs head
+            if (element.mType == Forecast.Element.Type.DoubleTemp)
             {
+                // fudge in the appropriate localized temperature units
                 text = text.substring(0, text.length() - 1);
                 text += mFormattingData.GetTemperatureSuffix();
             }
@@ -133,7 +135,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             ViewGroup.LayoutParams params = holder.mTextView.getLayoutParams();
             params.height = (int)holder.mTextView.getResources().getDimension(R.dimen.heading_text_h);
         }
-        else
+        else // real data
             isText = SetHolderFromRecord(holder, element);
 
         holder.mTextWrapper.setVisibility(isText ? View.VISIBLE : View.GONE);
