@@ -111,28 +111,26 @@ public class WeatherWidget
             view.setTextViewText(R.id.rep_time, shortTime);
 
             Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : new Forecast.Record();
+
+            String text;
+
+            text = formattingData.FormatRecordText(context, record, topElement);
+            view.setTextViewText(R.id.rep_top, text);
+
+            text = formattingData.FormatRecordText(context, record, botElement);
+            view.setTextViewText(R.id.rep_bot, text);
+
             int icon = android.R.drawable.ic_delete;
+            if (gotData)
             {
-                String text;
+                boolean day = record.mIsDay;
+                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
+                WeatherIcons.Condition condition = conditions.get(key);
+                if (condition != null)
+                    icon = condition.mResource;
 
-                text = formattingData.FormatRecordText(context, record, topElement);
-                view.setTextViewText(R.id.rep_top, text);
-
-                text = formattingData.FormatRecordText(context, record, botElement);
-                view.setTextViewText(R.id.rep_bot, text);
-
-                if (gotData)
-                {
-                    boolean day = record.mIsDay;
-                    WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
-                    WeatherIcons.Condition condition = conditions.get(key);
-                    if (condition != null)
-                        icon = condition.mResource;
-
-                    numValidRecords++;
-                }
+                numValidRecords++;
             }
-
             view.setImageViewResource(R.id.rep_icon_svg, icon);
 
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);
