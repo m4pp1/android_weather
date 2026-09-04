@@ -83,10 +83,7 @@ public class WeatherWidget
         FLogger.Log(TAG, "Got icons");
 
         // update ui
-        Calendar calendarNow = Calendar.getInstance();
-        calendarNow.set(Calendar.MINUTE, 0);
-        calendarNow.set(Calendar.SECOND, 0);
-        calendarNow.set(Calendar.MILLISECOND, 0);
+        Calendar calendarNow = Forecast.GetStartOfHour();
 
         boolean gotData = (forecast != null && conditions != null);
         if (!gotData)
@@ -97,22 +94,25 @@ public class WeatherWidget
         Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Top);
         Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Bottom);
 
-        SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
         formattingData.mWidgetMode = true;
         int numValidRecords = 0;
         for(int hourIndex = 0; hourIndex < MaxHours; ++hourIndex)
         {
             RemoteViews view = hourViews[hourIndex];
+            Date dateNow = new Date(calendarNow.getTimeInMillis());
 
-            Date dateNow = new Date();
-            dateNow.setTime(calendarNow.getTimeInMillis());
-            String shortTime = shortDateFormat.format(dateNow);
-            view.setTextViewText(R.id.rep_time, shortTime);
-
-            Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : new Forecast.Record();
+            Forecast.Record record = gotData ? GetRecordForDate(dateNow, forecast.mRecords) : null;
+            if (record == null)
+            {
+                record = new Forecast.Record();
+                record.mDate = dateNow;
+            }
 
             String text;
+
+            text = formattingData.FormatRecordText(context, record, Forecast.Record.ELEMENT_DATE);
+            view.setTextViewText(R.id.rep_time, text);
 
             text = formattingData.FormatRecordText(context, record, topElement);
             view.setTextViewText(R.id.rep_top, text);

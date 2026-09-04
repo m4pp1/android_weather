@@ -133,19 +133,21 @@ public class PreferencesActivity extends AppCompatActivity
 
     void UpdateWeatherSpinners()
     {
+        Forecast.Record record = Forecast.GetSample();
+
+        Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
+        formattingData.mWidgetMode = true;
+
         for(WidgetPartPreview preview : mWidgetPartPreviews)
         {
             int index = preview.mSpinner.getSelectedItemPosition();
             Forecast.Element element = mValidElements.get(index);
-
-            Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
-            formattingData.mWidgetMode = true;
-
-            Forecast.Record record = Forecast.GetSample();
-
             String text = formattingData.FormatRecordText(this, record, element);
             preview.mTextView.setText(text);
         }
+
+        TextView timeText = findViewById(R.id.rep_time);
+        timeText.setText(formattingData.FormatRecordText(this, record, Forecast.Record.ELEMENT_DATE));
     }
 
     @Override

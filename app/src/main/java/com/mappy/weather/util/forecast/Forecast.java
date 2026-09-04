@@ -18,6 +18,7 @@ import org.json.JSONException;
 import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
 @Keep
@@ -209,10 +210,22 @@ public class Forecast implements Serializable
         }
     }
 
+    static public Calendar GetStartOfHour()
+    {
+        Calendar calendarNow = Calendar.getInstance();
+        calendarNow.set(Calendar.MINUTE, 0);
+        calendarNow.set(Calendar.SECOND, 0);
+        calendarNow.set(Calendar.MILLISECOND, 0);
+        return calendarNow;
+    }
+
     static public Record GetSample()
     {
+        Calendar dummyCalendar = GetStartOfHour();
+        dummyCalendar.set(Calendar.HOUR, 14); // avoid using actual time, hopefully clarifies this isn't live data
+
         Record dummy = new Record();
-        dummy.mDate = new Date();
+        dummy.mDate = new Date(dummyCalendar.getTimeInMillis());
         dummy.mRainChance = 42;
         dummy.mRainMM = 0.3;
         dummy.mTempActual = 18;
@@ -279,7 +292,7 @@ public class Forecast implements Serializable
                 case Date:
                 {
                     Date value = record.GetDate(element);
-                    if (mShortActivityData)
+                    if (mShortActivityData && !mWidgetMode)
                     {
                         String hourSuffixText = context.getString(R.string.weather_short_data_hour_suffix);
                         return (mShortDateFormat.format(value) + hourSuffixText);
