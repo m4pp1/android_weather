@@ -56,6 +56,17 @@ public class Preferences
         editor.apply();
     }
 
+    static public float GetFloat(Context context, String key, float defaultValue)
+    {
+        return Get(context).getFloat(key, defaultValue);
+    }
+    static public void SetFloat(Context context, String key, float newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putFloat(key, newValue);
+        editor.apply();
+    }
+
     // i always try to avoid putting these here and they sneak back in because
     // you need to store the default somewhere,
     // so just lean into it and add them all here
@@ -110,6 +121,10 @@ public class Preferences
     public final static int Temperature_Celsius = 0;
     public final static int Temperature_Fahrenheit = 1;
     public final static int DefaultTemperatureUnit = Temperature_Celsius;
+
+    public final static String KEY_ELEMENT_PREFIX = "ElementRange";
+    public final static String KEY_ELEMENT_SUFFIX_MIN = "Min";
+    public final static String KEY_ELEMENT_SUFFIX_MAX = "Max";
 
     public final static String KEY_WIDGET_ELEMENT_TOP = "WidgetElementTop";
     public final static String KEY_WIDGET_ELEMENT_BOT = "WidgetElementBot";

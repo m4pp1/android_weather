@@ -3,17 +3,23 @@ package com.mappy.weather.activity;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.text.InputType;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
+import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -129,6 +135,16 @@ public class PreferencesActivity extends AppCompatActivity
         }
 
         UpdateWeatherSpinners();
+
+        // ranges
+        ListView rangesListView = findViewById(R.id.listview_element_ranges);
+        rangesListView.setAdapter(new ElementRangeAdapter(this, R.layout.preferences_element_range_row, mValidElements));
+
+        View listItem = rangesListView.getAdapter().getView(0, null, rangesListView);
+        listItem.measure(0,0);
+        ViewGroup.LayoutParams layoutParams = rangesListView.getLayoutParams();
+        layoutParams.height = listItem.getMeasuredHeight() * mValidElements.size();
+        rangesListView.setLayoutParams(layoutParams);
     }
 
     void UpdateWeatherSpinners()
@@ -262,4 +278,48 @@ public class PreferencesActivity extends AppCompatActivity
         TextView mTextView;
     };
     ArrayList<WidgetPartPreview> mWidgetPartPreviews = new ArrayList<>();
+
+    static class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
+    {
+        ElementRangeAdapter(Context applicationContext, @LayoutRes int resource, ArrayList<Forecast.Element> elements)
+        {
+            super(applicationContext, resource, elements);
+            mResource = resource;
+            mElements = elements;
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, View view, ViewGroup parent)
+        {
+            LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+            Forecast.Element element = mElements.get(position);
+
+            if (view == null)
+                view = layoutInflater.inflate(mResource, null);
+
+            TextView textView = view.findViewById(R.id.range_text);
+            textView.setText(element.mName);
+
+            boolean isDecimal =
+                element.mType == Forecast.Element.Type.IntPercent ||
+                element.mType == Forecast.Element.Type.IntUVIndex;
+
+            SetEditValue(view.findViewById(R.id.range_min), element.mMin, isDecimal);
+            SetEditValue(view.findViewById(R.id.range_max), element.mMax, isDecimal);
+
+            return view;
+        }
+
+        void SetEditValue(EditText editText, float value, boolean isDecimal)
+        {
+            editText.setText(isDecimal ? Integer.toString((int)value) : Float.toString(value));
+
+            int inputType = InputType.TYPE_CLASS_NUMBER | (isDecimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0);
+            editText.setInputType(inputType);
+        }
+
+        final @LayoutRes int mResource;
+        final ArrayList<Forecast.Element> mElements;
+    }
 }
