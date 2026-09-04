@@ -248,8 +248,10 @@ class Query
             outputStream.write(out);
             outputStream.close();
 
+            InputStream errorStream = connection.getErrorStream();
+            InputStream inputStream = (errorStream != null) ? errorStream : connection.getInputStream();
+
             if (mDebugDownload) FLogger.Log(TAG, "-- create readers");
-            InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
 
             StringBuilder builder = new StringBuilder();
@@ -260,12 +262,20 @@ class Query
             if (mDebugDownload) FLogger.Log(TAG, "-- close");
             inputStream.close();
 
-            if (mDebugDownload) FLogger.Log(TAG, "-- toString");
-            result = builder.toString();
+            String output = builder.toString();
+            if (errorStream != null)
+            {
+                FLogger.Log(TAG, "-- DownloadForecastToString error: " + output);
+            }
+            else
+            {
+                if (mDebugDownload) FLogger.Log(TAG, "-- toString");
+                result = output;
+            }
         }
         catch(Exception e)
         {
-            FLogger.Log(TAG, "-- DownloadForecastToString: " + e);
+            FLogger.Log(TAG, "-- DownloadForecastToString exception: " + e);
         }
 
         if (mNeedsWakeLock)
