@@ -145,7 +145,7 @@ public class Forecast implements Serializable
         public double mMaxPollen = -1;
         public int mUVIndex = -1;
 
-        static public final float TempMin = 0.0f;
+        static public final float TempMin = 9.0f;
         static public final float TempMax = 20.0f;
 
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");

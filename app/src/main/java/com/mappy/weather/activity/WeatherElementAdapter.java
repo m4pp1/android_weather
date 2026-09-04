@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,6 +32,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             super(view);
 
             mTextWrapper = view.findViewById(R.id.text_wrapper);
+            mProgressBar = view.findViewById(R.id.weather_element_progress);
             mTextView = view.findViewById(R.id.weather_element_text);
             mImageView = view.findViewById(R.id.weather_element_icon);
 
@@ -76,6 +78,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
         }
 
         ViewGroup mTextWrapper;
+        ProgressBar mProgressBar;
         TextView mTextView;
         ImageView mImageView;
     }
@@ -168,6 +171,17 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 TextView textView = holder.mTextView;
                 String text = mFormattingData.FormatRecordText(textView.getContext(), mRecord, element);
                 holder.mTextView.setText(text);
+
+                ProgressBar progressBar = holder.mProgressBar;
+                if (element.mRange != null)
+                {
+                    float fFullness = mFormattingData.GetFullness(mRecord, element);
+                    int iFullness = (int) (fFullness * progressBar.getMax());
+                    progressBar.setProgress(iFullness);
+                }
+                else
+                    progressBar.setProgress(0);
+
                 isText = true;
             }
             break;
