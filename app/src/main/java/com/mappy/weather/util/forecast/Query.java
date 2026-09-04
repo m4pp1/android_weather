@@ -428,7 +428,8 @@ class Query
 
     static void MergeHourlyAirQualityForecastRecords(Context context, float lat, float lon, int numDays, Forecast.Record[] records)
     {
-        String params = BuildHourlyAirQualityQueryParams(lat, lon, numDays);
+        final int MaxAirQualityQueryDays = 7; // api calls will error if you exceed this, and then you get NO DATA
+        String params = BuildHourlyAirQualityQueryParams(lat, lon, Math.min(numDays, MaxAirQualityQueryDays));
         String json = DownloadForecastToString(context, AirQualityUrlPath, params);
 
         if (json != null)
