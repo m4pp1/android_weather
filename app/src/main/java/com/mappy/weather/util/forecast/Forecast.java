@@ -26,6 +26,28 @@ public class Forecast implements Serializable
     private static final String TAG = "Weather.Forecast";
 
     //
+    //
+    //
+
+    static public class ElementRange
+    {
+        public ElementRange(float min, float max)
+        {
+            mDefMin = mMin = min;
+            mDefMax = mMax = max;
+        }
+
+        public void ResetToDefaults()
+        {
+            mMin = mDefMin;
+            mMax = mDefMax;
+        }
+
+        public float mMin, mMax;
+        float mDefMin, mDefMax;
+    };
+
+    //
     // element interface, until we deal with reflection and pairing { mWMOCode, mIsDay }
     //
 
@@ -36,13 +58,12 @@ public class Forecast implements Serializable
             mType = type;
             mName = name;
             mText = text;
-            mMin = mMax = -1;
+            mRange = null;
         }
-        public Element(Type type, String name, String text, float min, float max)
+        public Element(Type type, String name, String text, ElementRange range)
         {
             this(type, name, text);
-            mMin = min;
-            mMax = max;
+            mRange = range;
         }
 
         public enum Type
@@ -60,21 +81,20 @@ public class Forecast implements Serializable
         public String mName;
         public String mText; // TODO: localise
 
-        public float mMin;
-        public float mMax;
+        public ElementRange mRange;
 
         String GetKeyMin() { return Preferences.KEY_ELEMENT_PREFIX + mName + Preferences.KEY_ELEMENT_SUFFIX_MIN; }
         String GetKeyMax() { return Preferences.KEY_ELEMENT_PREFIX + mName + Preferences.KEY_ELEMENT_SUFFIX_MAX; }
 
         public void PreferencesLoad(Context context)
         {
-            mMin = Preferences.GetFloat(context, GetKeyMin(), mMin);
-            mMax = Preferences.GetFloat(context, GetKeyMax(), mMax);
+            mRange.mMin = Preferences.GetFloat(context, GetKeyMin(), mRange.mMin);
+            mRange.mMax = Preferences.GetFloat(context, GetKeyMax(), mRange.mMax);
         }
         public void PreferencesSave(Context context)
         {
-            Preferences.SetFloat(context, GetKeyMin(), mMin);
-            Preferences.SetFloat(context, GetKeyMax(), mMax);
+            Preferences.SetFloat(context, GetKeyMin(), mRange.mMin);
+            Preferences.SetFloat(context, GetKeyMax(), mRange.mMax);
         }
     }
 
@@ -129,16 +149,16 @@ public class Forecast implements Serializable
         static public final float TempMax = 20.0f;
 
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
-        static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%", 0, 100);
-        static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm", 0.0f, 0.5f);
-        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C", TempMin, TempMax); // C/F localise elsewhere
-        static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C", TempMin, TempMax);
-        static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h", 0, 20);
+        static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%", new ElementRange(0, 100));
+        static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm", new ElementRange(0.0f, 0.5f));
+        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C", new ElementRange(TempMin, TempMax)); // C/F localise elsewhere
+        static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C", new ElementRange(TempMin, TempMax));
+        static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h", new ElementRange(0, 20));
         static public final Element ELEMENT_CODE_AND_NIGHT = new Element(Element.Type.CodeAndNight, "CodeAndNight", "Code");
-        static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%", 0, 100);
+        static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%", new ElementRange(0, 100));
 
-        static public final Element ELEMENT_MAX_POLLEN = new Element(Element.Type.DoublePollen, "MaxPollen", "Max\npollen", 0, 50);
-        static public final Element ELEMENT_UV_INDEX = new Element(Element.Type.IntUVIndex, "UVIndex", "UV\nindex", 0, 11);
+        static public final Element ELEMENT_MAX_POLLEN = new Element(Element.Type.DoublePollen, "MaxPollen", "Max\npollen", new ElementRange(0, 50));
+        static public final Element ELEMENT_UV_INDEX = new Element(Element.Type.IntUVIndex, "UVIndex", "UV\nindex", new ElementRange(0, 11));
 
         // order here is as we will see columns in ui
         static final Element[] mElements = new Element[]
@@ -394,7 +414,9 @@ public class Forecast implements Serializable
                     return 0;
             }
 
-            return (value - element.mMin) / (element.mMax - element.mMin);
+            float min = element.mRange.mMin;
+            float max = element.mRange.mMax;
+            return (value - min) / (max - min);
         }
 
         double LocaliseTemperature(double tempC)

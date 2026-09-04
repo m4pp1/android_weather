@@ -138,13 +138,22 @@ public class PreferencesActivity extends AppCompatActivity
 
         // ranges
         ListView rangesListView = findViewById(R.id.listview_element_ranges);
-        rangesListView.setAdapter(new ElementRangeAdapter(this, R.layout.preferences_element_range_row, mValidElements));
+        ElementRangeAdapter adapter = new ElementRangeAdapter(this, R.layout.preferences_element_range_row, mValidElements);
+        rangesListView.setAdapter(adapter);
 
-        View listItem = rangesListView.getAdapter().getView(0, null, rangesListView);
+        View listItem = adapter.getView(0, null, rangesListView);
         listItem.measure(0,0);
         ViewGroup.LayoutParams layoutParams = rangesListView.getLayoutParams();
         layoutParams.height = listItem.getMeasuredHeight() * mValidElements.size();
         rangesListView.setLayoutParams(layoutParams);
+
+        Button resetButton = findViewById(R.id.button_reset_element_ranges);
+        resetButton.setOnClickListener(v ->
+            {
+                for(Forecast.Element element : mValidElements)
+                    element.mRange.ResetToDefaults();
+                adapter.notifyDataSetChanged();
+            });
     }
 
     void UpdateWeatherSpinners()
@@ -305,8 +314,10 @@ public class PreferencesActivity extends AppCompatActivity
                 element.mType == Forecast.Element.Type.IntPercent ||
                 element.mType == Forecast.Element.Type.IntUVIndex;
 
-            SetEditValue(view.findViewById(R.id.range_min), element.mMin, isDecimal);
-            SetEditValue(view.findViewById(R.id.range_max), element.mMax, isDecimal);
+            // we also somehow have to deal with range conversion for fahrenheit values,
+            // probably we display in local units, but always store in celsius
+            SetEditValue(view.findViewById(R.id.range_min), element.mRange.mMin, isDecimal);
+            SetEditValue(view.findViewById(R.id.range_max), element.mRange.mMax, isDecimal);
 
             return view;
         }

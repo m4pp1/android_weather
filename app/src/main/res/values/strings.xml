@@ -93,6 +93,7 @@
         <item>Fahrenheit</item>
     </string-array>
     <string name="prefs_element_range_heading">Element ranges (min, max):</string>
+    <string name="prefs_reset_element_ranges">Reset ranges</string>
 
     <string name="prefs_heading_widget">Widget appearance</string>
     <string name="prefs_widget_top">Top text</string>

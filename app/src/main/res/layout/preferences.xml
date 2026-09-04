@@ -157,6 +157,12 @@
                     android:divider="@null"
                     tools:itemCount="7"
                     tools:listitem="@layout/preferences_element_range_row" />
+                <Button
+                    android:id="@+id/button_reset_element_ranges"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_reset_element_ranges"
+                    />
 
             </LinearLayout>
         </ScrollView>
