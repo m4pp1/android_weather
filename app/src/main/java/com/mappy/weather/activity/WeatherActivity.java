@@ -6,6 +6,7 @@ package com.mappy.weather.activity;
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -23,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkInfo;
@@ -709,10 +711,7 @@ public class WeatherActivity
         RecyclerView recyclerView = linearLayout.findViewById(R.id.weatherrow_elements);
 
         ColumnLinearLayoutManager linearLayoutManager = new ColumnLinearLayoutManager(recyclerView.getContext(), recyclerView);
-        linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-        linearLayoutManager.SetNumColumns(mEnabledColumns.length);
-        recyclerView.setLayoutManager(linearLayoutManager);
-        //recyclerView.setHasFixedSize(true);
+        WeatherRecordAdapter.ConfigureElementsView(recyclerView, linearLayoutManager, mEnabledColumns);
 
         WeatherElementAdapter weatherElementAdapter = new WeatherElementAdapter(mEnabledColumns, formattingData, true);
         recyclerView.setAdapter(weatherElementAdapter);

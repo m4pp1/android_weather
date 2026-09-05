@@ -1,12 +1,14 @@
 package com.mappy.weather.activity;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -70,6 +72,32 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
         }
     }
 
+    static public final boolean UseDividers = true;
+    static public void ConfigureElementsView(RecyclerView recyclerView, ColumnLinearLayoutManager linearLayoutManager, Forecast.Element[] columns)
+    {
+        if (UseDividers)
+        {
+            Context context = recyclerView.getContext();
+
+            DividerItemDecoration divider = new DividerItemDecoration(context, DividerItemDecoration.HORIZONTAL);
+            Rect dividerRect = new Rect();
+            divider.getItemOffsets(dividerRect, null, null, null); // most params unused, see DividerItemDecoration source
+            linearLayoutManager.SetDividerWidth(dividerRect.width());
+        }
+
+        linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
+        linearLayoutManager.SetNumColumns(columns.length);
+        recyclerView.setLayoutManager(linearLayoutManager);
+        //recyclerView.setHasFixedSize(true);
+
+        if (UseDividers)
+        {
+            while (recyclerView.getItemDecorationCount() > 0)
+                recyclerView.removeItemDecorationAt(0);
+            recyclerView.addItemDecoration(new DividerItemDecoration(recyclerView.getContext(), DividerItemDecoration.HORIZONTAL));
+        }
+    }
+
     static class ViewHolder_Mid extends ViewHolder_Base
     {
         CheckableLinearLayout mCheckable;
@@ -87,9 +115,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
             mElementsView = itemView.findViewById(R.id.weatherrow_elements);
 
             mElementLinearLayoutManager = new ColumnLinearLayoutManager(itemView.getContext(), itemView);
-            mElementLinearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
-            //mElementsView.setHasFixedSize(true);
-            mElementsView.setLayoutManager(mElementLinearLayoutManager);
+            ConfigureElementsView(mElementsView, mElementLinearLayoutManager, columns);
 
             mElementAdapter = new WeatherElementAdapter(columns, localisationData, false);
             mElementsView.setAdapter(mElementAdapter);

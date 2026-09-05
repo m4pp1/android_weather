@@ -35,12 +35,19 @@ public class ColumnLinearLayoutManager extends LinearLayoutManager
         mNumColumns = numColumns;
     }
 
+    public void SetDividerWidth(int width)
+    {
+        mDividerWidth = width;
+    }
+
     @Override
     public boolean checkLayoutParams(RecyclerView.LayoutParams lp)
     {
-        lp.width = getWidth() / mNumColumns;
+        int totalDividerWidth = (mNumColumns - 1) * mDividerWidth;
+        lp.width = (getWidth() - totalDividerWidth) / mNumColumns;
         return true;
     }
 
     int mNumColumns = 1;
+    int mDividerWidth = 0;
 }

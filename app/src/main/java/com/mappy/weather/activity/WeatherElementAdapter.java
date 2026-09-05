@@ -18,9 +18,6 @@ import com.mappy.weather.R;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
 class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.ViewHolder>
 {
     private static final String TAG = "Weather.Activity";
@@ -67,6 +64,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             layoutParams.width = widest;
             layoutParams.height = height;
             mTextView.setLayoutParams(layoutParams);
+            mProgressBar.setLayoutParams(layoutParams); // don't think this helps
 
             // finally, header elements...
             // - these should retain the box sizing of the previous calculations
@@ -75,6 +73,17 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             //   truncated in weird ways, so force the text size
             if (isHeader)
                 mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+
+            if (WeatherRecordAdapter.UseDividers)
+            {
+                // add padding to element (can't get it to work in the divider)
+                int elementHPadding = 8;
+                view.setPadding(elementHPadding, 0, elementHPadding, 0);
+
+                // remove padding from progress bar
+                // (which tbh was just fudged in as it's hard to judge without dividers)
+                mProgressBar.setPadding(0, 0, 0, 0);
+            }
         }
 
         ViewGroup mTextWrapper;
