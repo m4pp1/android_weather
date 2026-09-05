@@ -1,7 +1,9 @@
 package com.mappy.weather.activity;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -73,13 +75,61 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
     }
 
     static public final boolean UseDividers = true;
+    // essentially the solution from https://stackoverflow.com/a/46216274
+    // ie. block-copy the stock implementation and shim in a -1
+    // - they copied drawVertical(), i need drawHorizontal()
+    // - they implemented onDrawOver(), i need onDraw() - unclear why tbh
+    static class CustomDividerItemDecoration extends DividerItemDecoration
+    {
+        public CustomDividerItemDecoration(Context context, int orientation)
+        {
+            super(context, orientation);
+        }
+
+        @Override
+        public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state)
+        {
+            Rect mBounds = new Rect();
+            Drawable mDivider = getDrawable();
+
+            canvas.save();
+            final int top;
+            final int bottom;
+            //noinspection AndroidLintNewApi - NewApi lint fails to handle overrides.
+            if (parent.getClipToPadding())
+            {
+                top = parent.getPaddingTop();
+                bottom = parent.getHeight() - parent.getPaddingBottom();
+                canvas.clipRect(parent.getPaddingLeft(), top,
+                        parent.getWidth() - parent.getPaddingRight(), bottom);
+            }
+            else
+            {
+                top = 0;
+                bottom = parent.getHeight();
+            }
+
+            final int childCount = parent.getChildCount();
+            for (int i = 0; i < childCount - 1; i++) // -1 is the magic
+            {
+                final View child = parent.getChildAt(i);
+                parent.getLayoutManager().getDecoratedBoundsWithMargins(child, mBounds);
+                final int right = mBounds.right + Math.round(child.getTranslationX());
+                final int left = right - mDivider.getIntrinsicWidth();
+                mDivider.setBounds(left, top, right, bottom);
+                mDivider.draw(canvas);
+            }
+            canvas.restore();
+        }
+    }
     static public void ConfigureElementsView(RecyclerView recyclerView, ColumnLinearLayoutManager linearLayoutManager, Forecast.Element[] columns)
     {
+        DividerItemDecoration divider;
         if (UseDividers)
         {
             Context context = recyclerView.getContext();
 
-            DividerItemDecoration divider = new DividerItemDecoration(context, DividerItemDecoration.HORIZONTAL);
+            divider = new CustomDividerItemDecoration(context, DividerItemDecoration.HORIZONTAL);
             Rect dividerRect = new Rect();
             divider.getItemOffsets(dividerRect, null, null, null); // most params unused, see DividerItemDecoration source
             linearLayoutManager.SetDividerWidth(dividerRect.width());
@@ -94,7 +144,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
         {
             while (recyclerView.getItemDecorationCount() > 0)
                 recyclerView.removeItemDecorationAt(0);
-            recyclerView.addItemDecoration(new DividerItemDecoration(recyclerView.getContext(), DividerItemDecoration.HORIZONTAL));
+            recyclerView.addItemDecoration(divider);
         }
     }
 
