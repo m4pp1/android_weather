@@ -104,6 +104,13 @@ public class WeatherActivity
         FLogger.Init(this); // i have managed to get here with no logger
         FLogger.Log(TAG, "onResume");
 
+        // always reload from preferences on resume
+        // - ensures ranges are loaded before we draw (widget will need this too)
+        // - since PreferencesActivity.TrySave() writes to preferences,
+        //   rather than Elements themselves (which would have its own problems tbh)
+        //   this ensures we pick up any modified values
+        Forecast.Record.LoadElementRangesFromPreferences(this);
+
         RefreshCache(RefreshCacheAction.None);
         CompletedOnMainThread();
 

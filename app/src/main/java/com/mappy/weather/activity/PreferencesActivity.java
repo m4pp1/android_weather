@@ -138,9 +138,11 @@ public class PreferencesActivity extends AppCompatActivity
 
         // ranges
         ListView rangesListView = findViewById(R.id.listview_element_ranges);
-        ElementRangeAdapter adapter = new ElementRangeAdapter(this, R.layout.preferences_element_range_row, mValidElements);
+        ElementRangeAdapter adapter = new ElementRangeAdapter(this, rangesListView, R.layout.preferences_element_range_row, mValidElements);
         rangesListView.setAdapter(adapter);
+        mElementRangeAdapter = adapter;
 
+        // resize listview so all items are visible
         View listItem = adapter.getView(0, null, rangesListView);
         listItem.measure(0,0);
         ViewGroup.LayoutParams layoutParams = rangesListView.getLayoutParams();
@@ -211,6 +213,8 @@ public class PreferencesActivity extends AppCompatActivity
         if (numHoursOnWidget < 0)
             return false;
 
+        mElementRangeAdapter.WriteToElements();
+
         // imo only a subset of changes require us to explicitly fetch the forecast again.
         // we do have a refresh button, so the user is completely capable of manually refreshing
         boolean needsFetch = false;
@@ -226,6 +230,7 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
         for(WidgetPartPreview preview : mWidgetPartPreviews)
             needsFetch |= WriteWidgetPartElementNameToPreferences(preview);
+        Forecast.Record.SaveElementRangesToPreferences(this);
 
         // now we have completed, if there were no errors...
         if (needsFetch)
@@ -267,6 +272,7 @@ public class PreferencesActivity extends AppCompatActivity
     private EditText mNumHoursOnWidgetEdit;
     private CheckBox mShortActivityCheckBox;
     private Spinner mTemperatureUnitSpinner;
+    private ElementRangeAdapter mElementRangeAdapter;
 
     static class WidgetPartPreview
     {
@@ -290,9 +296,10 @@ public class PreferencesActivity extends AppCompatActivity
 
     static class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
     {
-        ElementRangeAdapter(Context applicationContext, @LayoutRes int resource, ArrayList<Forecast.Element> elements)
+        ElementRangeAdapter(Context applicationContext, ListView listView, @LayoutRes int resource, ArrayList<Forecast.Element> elements)
         {
             super(applicationContext, resource, elements);
+            mListView = listView;
             mResource = resource;
             mElements = elements;
         }
@@ -322,6 +329,18 @@ public class PreferencesActivity extends AppCompatActivity
             return view;
         }
 
+        public void WriteToElements()
+        {
+            for(int i = 0; i < mElements.size(); ++i)
+            {
+                Forecast.Element element = mElements.get(i);
+                View childView = mListView.getChildAt(i);
+
+                element.mRange.mMin = GetEditValue(childView, R.id.range_min);
+                element.mRange.mMax = GetEditValue(childView, R.id.range_max);
+            }
+        }
+
         void SetEditValue(EditText editText, float value, boolean isDecimal)
         {
             editText.setText(isDecimal ? Integer.toString((int)value) : Float.toString(value));
@@ -330,6 +349,14 @@ public class PreferencesActivity extends AppCompatActivity
             editText.setInputType(inputType);
         }
 
+        float GetEditValue(View childView, @IdRes int editIdRes)
+        {
+            EditText editText = childView.findViewById(editIdRes);
+            String text = String.valueOf(editText.getText());
+            return Float.parseFloat(text);
+        }
+
+        final ListView mListView;
         final @LayoutRes int mResource;
         final ArrayList<Forecast.Element> mElements;
     }

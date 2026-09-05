@@ -88,13 +88,19 @@ public class Forecast implements Serializable
 
         public void PreferencesLoad(Context context)
         {
-            mRange.mMin = Preferences.GetFloat(context, GetKeyMin(), mRange.mMin);
-            mRange.mMax = Preferences.GetFloat(context, GetKeyMax(), mRange.mMax);
+            if (mRange != null)
+            {
+                mRange.mMin = Preferences.GetFloat(context, GetKeyMin(), mRange.mMin);
+                mRange.mMax = Preferences.GetFloat(context, GetKeyMax(), mRange.mMax);
+            }
         }
         public void PreferencesSave(Context context)
         {
-            Preferences.SetFloat(context, GetKeyMin(), mRange.mMin);
-            Preferences.SetFloat(context, GetKeyMax(), mRange.mMax);
+            if (mRange != null)
+            {
+                Preferences.SetFloat(context, GetKeyMin(), mRange.mMin);
+                Preferences.SetFloat(context, GetKeyMax(), mRange.mMax);
+            }
         }
     }
 
@@ -174,6 +180,18 @@ public class Forecast implements Serializable
                         ELEMENT_MAX_POLLEN,
                         ELEMENT_UV_INDEX,
                 };
+
+        static public void LoadElementRangesFromPreferences(Context context)
+        {
+            for(Element element : mElements)
+                element.PreferencesLoad(context);
+        }
+
+        static public void SaveElementRangesToPreferences(Context context)
+        {
+            for(Element element : mElements)
+                element.PreferencesSave(context);
+        }
 
         static public Element[] GetElements()
         {
