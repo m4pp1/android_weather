@@ -15,17 +15,11 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/blob_outer_padding"
-        android:layout_marginTop="@dimen/blob_outer_padding"
+        android:layout_marginHorizontal="4dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
         android:background="@drawable/weather_card_border"
         android:orientation="vertical">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/heading_text_h"
-            android:autoSizeTextType="uniform"
-            android:text="Settings" />
 
         <ScrollView
             android:layout_width="match_parent"
@@ -38,6 +32,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
+
+                <!-- -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/heading_text_h"
+                    android:autoSizeTextType="uniform"
+                    android:text="@string/prefs_heading_general" />
 
                 <TableLayout
                     android:layout_width="match_parent"
@@ -147,16 +149,18 @@
 
                 </TableLayout>
 
+                <!-- -->
+
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prefs_element_range_heading" />
+                    android:layout_height="@dimen/heading_text_h"
+                    android:autoSizeTextType="uniform"
+                    android:text="@string/prefs_heading_ranges" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingLeft="8dp">
+                    android:orientation="vertical">
 
                     <ListView
                         android:id="@+id/listview_element_ranges"
@@ -174,79 +178,70 @@
 
                 </LinearLayout>
 
+                <!-- -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/heading_text_h"
+                    android:autoSizeTextType="uniform"
+                    android:text="@string/prefs_heading_widget" />
+
+
+                <include
+                    layout="@layout/widget_hour"
+                    android:layout_width="70dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center" />
+
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
+                            android:paddingRight="@dimen/label_vs_edit_padding"
+                            android:text="@string/prefs_widget_top" />
+
+                        <Spinner
+                            android:id="@+id/widget_data_top"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:entries="@array/prefs_widget_data" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:ems="10"
+                            android:gravity="center_vertical"
+                            android:paddingRight="@dimen/label_vs_edit_padding"
+                            android:text="@string/prefs_widget_bot" />
+
+                        <Spinner
+                            android:id="@+id/widget_data_bot"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:ems="10"
+                            android:entries="@array/prefs_widget_data" />
+                    </TableRow>
+
+                </TableLayout>
+
+
             </LinearLayout>
         </ScrollView>
-
-    </LinearLayout>
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/blob_outer_padding"
-        android:layout_marginTop="@dimen/blob_outer_padding"
-        android:layout_marginBottom="0dp"
-        android:background="@drawable/weather_card_border"
-        android:orientation="vertical">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/heading_text_h"
-            android:autoSizeTextType="uniform"
-            android:text="@string/prefs_heading_widget" />
-
-
-        <include
-            layout="@layout/widget_hour"
-            android:layout_width="70dp"
-            android:layout_height="96dp"
-            android:layout_gravity="center" />
-
-        <TableLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:paddingRight="@dimen/label_vs_edit_padding"
-                    android:text="@string/prefs_widget_top" />
-
-                <Spinner
-                    android:id="@+id/widget_data_top"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:entries="@array/prefs_widget_data" />
-            </TableRow>
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:ems="10"
-                    android:gravity="center_vertical"
-                    android:paddingRight="@dimen/label_vs_edit_padding"
-                    android:text="@string/prefs_widget_bot" />
-
-                <Spinner
-                    android:id="@+id/widget_data_bot"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:ems="10"
-                    android:entries="@array/prefs_widget_data" />
-            </TableRow>
-
-        </TableLayout>
 
     </LinearLayout>
 

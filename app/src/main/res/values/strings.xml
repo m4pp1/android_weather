@@ -82,7 +82,7 @@
 
     <string name="prefs_header">Global preferences</string>
 
-    <string name="prefs_heading_options">Options</string>
+    <string name="prefs_heading_general">General</string>
     <string name="prefs_fetch_frequency_label">Fetch frequency (hours):</string>
     <string name="prefs_numdays_label">Days to fetch:</string>
     <string name="prefs_widget_display_hours_label">Num hours on widget:</string>
@@ -92,7 +92,8 @@
         <item>Celsius</item>
         <item>Fahrenheit</item>
     </string-array>
-    <string name="prefs_element_range_heading">Element ranges (min, max):</string>
+
+    <string name="prefs_heading_ranges">Ranges (min, max)</string>
     <string name="prefs_reset_element_ranges">Reset ranges</string>
 
     <string name="prefs_heading_widget">Widget appearance</string>
