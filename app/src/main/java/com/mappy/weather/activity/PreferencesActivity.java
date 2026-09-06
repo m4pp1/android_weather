@@ -228,7 +228,8 @@ public class PreferencesActivity extends AppCompatActivity
         if (numHoursOnWidget < 0)
             return false;
 
-        mElementRangeAdapter.WriteToElements();
+        if (mEnableRangesCheckBox.isChecked())
+            mElementRangeAdapter.WriteToElements();
 
         // imo only a subset of changes require us to explicitly fetch the forecast again.
         // we do have a refresh button, so the user is completely capable of manually refreshing
