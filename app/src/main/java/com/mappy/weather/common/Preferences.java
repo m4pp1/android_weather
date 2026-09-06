@@ -122,6 +122,9 @@ public class Preferences
     public final static int Temperature_Fahrenheit = 1;
     public final static int DefaultTemperatureUnit = Temperature_Celsius;
 
+    public final static String KEY_ENABLE_RANGES = "EnableRanges";
+    public final static boolean DefaultEnableRanges = false; // experimental
+
     public final static String KEY_ELEMENT_PREFIX = "ElementRange";
     public final static String KEY_ELEMENT_SUFFIX_MIN = "Min";
     public final static String KEY_ELEMENT_SUFFIX_MAX = "Max";

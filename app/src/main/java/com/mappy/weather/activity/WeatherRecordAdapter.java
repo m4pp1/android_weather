@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.mappy.weather.R;
 import com.mappy.weather.common.CheckableLinearLayout;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.ColumnLinearLayoutManager;
 import com.mappy.weather.util.forecast.Forecast;
 
@@ -74,7 +75,8 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
         }
     }
 
-    static public final boolean UseDividers = true;
+    static public boolean RangesEnabled(Context context) { return Preferences.GetBool(context, Preferences.KEY_ENABLE_RANGES, Preferences.DefaultEnableRanges); }
+    static public boolean UseDividers(Context context) { return RangesEnabled(context) && true; }
     // essentially the solution from https://stackoverflow.com/a/46216274
     // ie. block-copy the stock implementation and shim in a -1
     // - they copied drawVertical(), i need drawHorizontal()
@@ -125,7 +127,12 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
     static public void ConfigureElementsView(RecyclerView recyclerView, ColumnLinearLayoutManager linearLayoutManager, Forecast.Element[] columns)
     {
         DividerItemDecoration divider;
-        if (UseDividers)
+        boolean useDividers = UseDividers(recyclerView.getContext());
+
+        while (recyclerView.getItemDecorationCount() > 0)
+            recyclerView.removeItemDecorationAt(0);
+
+        if (useDividers)
         {
             Context context = recyclerView.getContext();
 
@@ -133,19 +140,14 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
             Rect dividerRect = new Rect();
             divider.getItemOffsets(dividerRect, null, null, null); // most params unused, see DividerItemDecoration source
             linearLayoutManager.SetDividerWidth(dividerRect.width());
+
+            recyclerView.addItemDecoration(divider);
         }
 
         linearLayoutManager.setOrientation(LinearLayoutManager.HORIZONTAL);
         linearLayoutManager.SetNumColumns(columns.length);
         recyclerView.setLayoutManager(linearLayoutManager);
         //recyclerView.setHasFixedSize(true);
-
-        if (UseDividers)
-        {
-            while (recyclerView.getItemDecorationCount() > 0)
-                recyclerView.removeItemDecorationAt(0);
-            recyclerView.addItemDecoration(divider);
-        }
     }
 
     static class ViewHolder_Mid extends ViewHolder_Base

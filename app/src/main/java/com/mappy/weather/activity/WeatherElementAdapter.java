@@ -74,7 +74,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             if (isHeader)
                 mTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
 
-            if (WeatherRecordAdapter.UseDividers)
+            if (WeatherRecordAdapter.UseDividers(mProgressBar.getContext()))
             {
                 // add padding to element (can't get it to work in the divider)
                 int elementHPadding = 8;
@@ -182,7 +182,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 holder.mTextView.setText(text);
 
                 ProgressBar progressBar = holder.mProgressBar;
-                if (element.mRange != null)
+                if (WeatherRecordAdapter.RangesEnabled(progressBar.getContext()) && element.mRange != null)
                 {
                     float fFullness = mFormattingData.GetFullness(mRecord, element);
                     int iFullness = (int) (fFullness * progressBar.getMax());

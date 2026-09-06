@@ -1,4 +1,4 @@
-// adjust global preferences
+// adjust global preferences (TODO: arguably quite a lot of this should be per widget, not global)
 package com.mappy.weather.activity;
 
 import android.content.Context;
@@ -86,6 +86,14 @@ public class PreferencesActivity extends AppCompatActivity
         mTemperatureUnitSpinner = findViewById(R.id.spinner_temperature_unit);
         mTemperatureUnitSpinner.setSelection(temperatureUnit);
 
+        boolean enableRanges = WeatherRecordAdapter.RangesEnabled(this);
+        mEnableRangesCheckBox = findViewById(R.id.checkbox_enable_ranges);
+        mEnableRangesCheckBox.setChecked(enableRanges);
+        mEnableRangesCheckBox.setOnCheckedChangeListener(
+            (buttonView, isChecked) -> SetRangesVisible()
+        );
+        SetRangesVisible();
+
         // widget
         mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
         mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
@@ -158,6 +166,13 @@ public class PreferencesActivity extends AppCompatActivity
             });
     }
 
+    void SetRangesVisible()
+    {
+        boolean rangesEnabled = mEnableRangesCheckBox.isChecked();
+        View section = findViewById(R.id.section_ranges);
+        section.setVisibility(rangesEnabled ? View.VISIBLE : View.GONE);
+    }
+
     void UpdateWeatherSpinners()
     {
         Forecast.Record record = Forecast.GetSample();
@@ -228,6 +243,8 @@ public class PreferencesActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, numHoursOnWidget);
         Preferences.SetBool(this, Preferences.KEY_SHORT_ACTIVITY_DATA, mShortActivityCheckBox.isChecked());
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
+        Preferences.SetBool(this, Preferences.KEY_ENABLE_RANGES, mEnableRangesCheckBox.isChecked());
+
         for(WidgetPartPreview preview : mWidgetPartPreviews)
             needsFetch |= WriteWidgetPartElementNameToPreferences(preview);
         Forecast.Record.SaveElementRangesToPreferences(this);
@@ -272,6 +289,7 @@ public class PreferencesActivity extends AppCompatActivity
     private EditText mNumHoursOnWidgetEdit;
     private CheckBox mShortActivityCheckBox;
     private Spinner mTemperatureUnitSpinner;
+    private CheckBox mEnableRangesCheckBox;
     private ElementRangeAdapter mElementRangeAdapter;
 
     static class WidgetPartPreview

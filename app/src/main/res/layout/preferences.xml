@@ -33,212 +33,237 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- -->
-
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/heading_text_h"
-                    android:autoSizeTextType="uniform"
-                    android:text="@string/prefs_heading_general" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-                <TableLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TableRow
+                    <TextView
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent">
+                        android:layout_height="@dimen/heading_text_h"
+                        android:autoSizeTextType="uniform"
+                        android:text="@string/prefs_heading_general" />
 
-                        <TextView
-                            android:id="@+id/label_frequency"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_fetch_frequency_label" />
-
-                        <EditText
-                            android:id="@+id/weather_cfg_frequency"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ems="10"
-                            android:inputType="numberDecimal" />
-                    </TableRow>
-
-                    <TableRow
+                    <TableLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/label_days"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_numdays_label" />
-
-                        <EditText
-                            android:id="@+id/weather_cfg_days"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ems="10"
-                            android:inputType="numberDecimal" />
-                    </TableRow>
-
-                    <TableRow
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:id="@+id/label_widget_display_hours"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_widget_display_hours_label" />
-
-                        <EditText
-                            android:id="@+id/edit_widget_display_hours"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ems="10"
-                            android:inputType="numberDecimal" />
-                    </TableRow>
-
-                    <TableRow
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:id="@+id/label_short_activity_data"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_short_activity_data" />
-
-                        <CheckBox
-                            android:id="@+id/checkbox_short_activity_data"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
-                    </TableRow>
-
-                    <TableRow
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:id="@+id/label_temperature_unit"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_temperature_unit" />
-
-                        <Spinner
-                            android:id="@+id/spinner_temperature_unit"
+                        <TableRow
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:entries="@array/prefs_temperature_units" />
-                    </TableRow>
+                            android:layout_height="match_parent">
 
-                </TableLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_fetch_frequency_label" />
 
-                <!-- -->
+                            <EditText
+                                android:id="@+id/weather_cfg_frequency"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ems="10"
+                                android:inputType="numberDecimal" />
+                        </TableRow>
 
-                <TextView
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_numdays_label" />
+
+                            <EditText
+                                android:id="@+id/weather_cfg_days"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ems="10"
+                                android:inputType="numberDecimal" />
+                        </TableRow>
+
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_widget_display_hours_label" />
+
+                            <EditText
+                                android:id="@+id/edit_widget_display_hours"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ems="10"
+                                android:inputType="numberDecimal" />
+                        </TableRow>
+
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_short_activity_data" />
+
+                            <CheckBox
+                                android:id="@+id/checkbox_short_activity_data"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+                        </TableRow>
+
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_temperature_unit" />
+
+                            <Spinner
+                                android:id="@+id/spinner_temperature_unit"
+                                android:layout_width="match_parent"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:entries="@array/prefs_temperature_units" />
+                        </TableRow>
+
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_enable_element_ranges" />
+
+                            <CheckBox
+                                android:id="@+id/checkbox_enable_ranges"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1" />
+                        </TableRow>
+
+                    </TableLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/section_ranges"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/heading_text_h"
-                    android:autoSizeTextType="uniform"
-                    android:text="@string/prefs_heading_ranges" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/heading_text_h"
+                            android:autoSizeTextType="uniform"
+                            android:text="@string/prefs_heading_ranges" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <ListView
+                            android:id="@+id/listview_element_ranges"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@null"
+                            tools:itemCount="7"
+                            tools:listitem="@layout/preferences_element_range_row" />
+
+                        <Button
+                            android:id="@+id/button_reset_element_ranges"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/prefs_reset_element_ranges" />
+
+                    </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <ListView
-                        android:id="@+id/listview_element_ranges"
+                    <TextView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:divider="@null"
-                        tools:itemCount="7"
-                        tools:listitem="@layout/preferences_element_range_row" />
+                        android:layout_height="@dimen/heading_text_h"
+                        android:autoSizeTextType="uniform"
+                        android:text="@string/prefs_heading_widget" />
 
-                    <Button
-                        android:id="@+id/button_reset_element_ranges"
+
+                    <include
+                        layout="@layout/widget_hour"
+                        android:layout_width="70dp"
+                        android:layout_height="96dp"
+                        android:layout_gravity="center" />
+
+                    <TableLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/prefs_reset_element_ranges" />
+                        android:layout_height="wrap_content">
 
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_widget_top" />
+
+                            <Spinner
+                                android:id="@+id/widget_data_top"
+                                android:layout_width="match_parent"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:entries="@array/prefs_widget_data" />
+                        </TableRow>
+
+                        <TableRow
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:ems="10"
+                                android:gravity="center_vertical"
+                                android:paddingRight="@dimen/label_vs_edit_padding"
+                                android:text="@string/prefs_widget_bot" />
+
+                            <Spinner
+                                android:id="@+id/widget_data_bot"
+                                android:layout_width="match_parent"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:ems="10"
+                                android:entries="@array/prefs_widget_data" />
+                        </TableRow>
+
+                    </TableLayout>
                 </LinearLayout>
-
-                <!-- -->
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/heading_text_h"
-                    android:autoSizeTextType="uniform"
-                    android:text="@string/prefs_heading_widget" />
-
-
-                <include
-                    layout="@layout/widget_hour"
-                    android:layout_width="70dp"
-                    android:layout_height="96dp"
-                    android:layout_gravity="center" />
-
-                <TableLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TableRow
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_widget_top" />
-
-                        <Spinner
-                            android:id="@+id/widget_data_top"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:entries="@array/prefs_widget_data" />
-                    </TableRow>
-
-                    <TableRow
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:ems="10"
-                            android:gravity="center_vertical"
-                            android:paddingRight="@dimen/label_vs_edit_padding"
-                            android:text="@string/prefs_widget_bot" />
-
-                        <Spinner
-                            android:id="@+id/widget_data_bot"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:ems="10"
-                            android:entries="@array/prefs_widget_data" />
-                    </TableRow>
-
-                </TableLayout>
-
 
             </LinearLayout>
         </ScrollView>
