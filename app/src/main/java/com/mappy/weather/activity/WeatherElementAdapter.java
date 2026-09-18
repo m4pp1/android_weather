@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.mappy.loglib.FLogger;
 import com.mappy.weather.R;
+import com.mappy.weather.common.LerpProgressBar;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
@@ -64,7 +64,11 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
             layoutParams.width = widest;
             layoutParams.height = height;
             mTextView.setLayoutParams(layoutParams);
-            mProgressBar.setLayoutParams(layoutParams); // don't think this helps
+
+            layoutParams = mProgressBar.getLayoutParams();
+            layoutParams.width = widest;
+            layoutParams.height = (int)view.getResources().getDimension(R.dimen.weather_row_height);
+            mProgressBar.setLayoutParams(layoutParams);
 
             // finally, header elements...
             // - these should retain the box sizing of the previous calculations
@@ -84,10 +88,15 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 // (which tbh was just fudged in as it's hard to judge without dividers)
                 mProgressBar.setPadding(0, 0, 0, 0);
             }
+
+            // overwrite the preview values
+            // we only really need this for the isHeader row as others will onBindViewHolder()
+            mProgressBar.setProgress(0);
+            mProgressBar.setSecondaryProgress(0);
         }
 
         ViewGroup mTextWrapper;
-        ProgressBar mProgressBar;
+        LerpProgressBar mProgressBar;
         TextView mTextView;
         ImageView mImageView;
     }
@@ -119,9 +128,11 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
         mColumns = columns;
     }
 
-    public void SetRecord(Forecast.Record record)
+    public void SetRecord(Forecast.Record record, Forecast.Record prevRecord, Forecast.Record nextRecord)
     {
         mRecord = record;
+        mPrevRecord = prevRecord;
+        mNextRecord = nextRecord;
     }
 
     @Override
@@ -181,15 +192,25 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 String text = mFormattingData.FormatRecordText(textView.getContext(), mRecord, element);
                 holder.mTextView.setText(text);
 
-                ProgressBar progressBar = holder.mProgressBar;
+                LerpProgressBar progressBar = holder.mProgressBar;
                 if (WeatherRecordAdapter.RangesEnabled(progressBar.getContext()) && element.mRange != null)
                 {
-                    float fFullness = mFormattingData.GetFullness(mRecord, element);
-                    int iFullness = (int) (fFullness * progressBar.getMax());
-                    progressBar.setProgress(iFullness);
+                    int max = progressBar.getMax();
+
+                    int top = GetIntProgress(mPrevRecord, element, max);
+                    int med = GetIntProgress(mRecord, element, max);
+                    int bot = GetIntProgress(mNextRecord, element, max);
+
+                    progressBar.setProgress(top);
+                    progressBar.setMedianProgress(med);
+                    progressBar.setSecondaryProgress(bot);
                 }
                 else
+                {
                     progressBar.setProgress(0);
+                    progressBar.setMedianProgress(0);
+                    progressBar.setSecondaryProgress(0);
+                }
 
                 isText = true;
             }
@@ -198,8 +219,14 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
         return isText;
     }
 
+    int GetIntProgress(Forecast.Record record, Forecast.Element element, int max)
+    {
+        float fFullness = (record != null) ? mFormattingData.GetFullness(record, element) : 0.0f;
+        return (int) (fFullness * max);
+    }
+
     final Forecast.FormattingData mFormattingData;
     Forecast.Element[] mColumns;
-    Forecast.Record mRecord;
+    Forecast.Record mPrevRecord, mRecord, mNextRecord;
     final boolean mIsHeader;
 }

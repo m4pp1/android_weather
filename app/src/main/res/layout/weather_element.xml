@@ -14,11 +14,11 @@
 
         <!-- we want progress bar behind the text (z-order).
              rotation forces right to left, weird but aligns better with text -->
-        <ProgressBar
+        <com.mappy.weather.common.LerpProgressBar
             android:id="@+id/weather_element_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="@dimen/text_w"
-            android:layout_height="@dimen/text_h"
+            android:layout_height="match_parent"
             android:layout_centerInParent="true"
             android:paddingEnd="2dp"
             android:max="100"
@@ -29,8 +29,8 @@
         <!-- and the textview entirely overlapping it -->
         <TextView
             android:id="@+id/weather_element_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/text_w"
+            android:layout_height="@dimen/text_h"
             android:layout_centerInParent="true"
             android:text="@string/weather_dummy_time"
             android:textAlignment="viewEnd"

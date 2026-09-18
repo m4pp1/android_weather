@@ -35,7 +35,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
             super(itemView);
         }
 
-        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Element[] columns)
+        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record prevRecord, Forecast.Record nextRecord, Forecast.Element[] columns)
         {
         }
     }
@@ -56,7 +56,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
         }
 
         @Override
-        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Element[] columns)
+        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record prevRecord, Forecast.Record nextRecord, Forecast.Element[] columns)
         {
             SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
             mHeaderTextView.setText(shortDateFormat.format(record.mDate));
@@ -174,13 +174,13 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
         }
 
         @Override
-        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Element[] columns)
+        public void Bind(Forecast.Day[] days, Forecast.Record record, Forecast.Record prevRecord, Forecast.Record nextRecord, Forecast.Element[] columns)
         {
             mElementAdapter.SetColumns(columns);
             mElementLinearLayoutManager.SetNumColumns(columns.length);
 
             // since we now create an empty adapter in the ViewHolder ctor, we can just set Record on it
-            mElementAdapter.SetRecord(record);
+            mElementAdapter.SetRecord(record, prevRecord, nextRecord);
             mElementAdapter.notifyDataSetChanged();
 
             // row highlight
@@ -265,7 +265,28 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
     {
         WeatherActivity.Row row = mRecords.get(position);
         Forecast.Record record = row.mRecord;
-        holder.Bind(mDays, row.mRecord, mColumns);
+
+        Forecast.Record prevRecord;
+        if (position > 0)
+        {
+            prevRecord = mRecords.get(position - 1).mRecord;
+            if (prevRecord == null && position > 1) // Row.Type.Top has a null record
+                prevRecord = mRecords.get(position - 2).mRecord;
+        }
+        else
+            prevRecord = null;
+
+        Forecast.Record nextRecord;
+        if (position < mRecords.size() - 1)
+        {
+            nextRecord = mRecords.get(position + 1).mRecord;
+            if (nextRecord == null && position < mRecords.size() - 2) // Row.Type.Bot has a null record
+                nextRecord = mRecords.get(position + 2).mRecord;
+        }
+        else
+            nextRecord = null;
+
+        holder.Bind(mDays, record, prevRecord, nextRecord, mColumns);
     }
 
     public void RefreshColumns(Forecast.Element[] columns)
