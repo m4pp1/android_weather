@@ -2,11 +2,14 @@ package com.mappy.weather.common;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Point;
 import android.util.AttributeSet;
 import android.widget.ProgressBar;
+
+import androidx.annotation.ColorInt;
 
 // similar to progress bar, we can control the x position at the top and bottom.
 // we also have a mid x value, which is the value in the centre.
@@ -36,8 +39,14 @@ public class LerpProgressBar extends ProgressBar
     {
         // TODO: gradient
         mPaint = new Paint();
-        mPaint.setARGB(128, 0, 0,255);
         mPaint.setStyle(Paint.Style.FILL);
+        setColor(Color.BLUE);
+    }
+
+    public void setColor(@ColorInt int color)
+    {
+        mPaint.setColor(color);
+        mPaint.setAlpha(128);
     }
 
     public void setMedianProgress(int progress)

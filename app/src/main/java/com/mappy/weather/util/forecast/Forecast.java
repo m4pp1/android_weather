@@ -2,7 +2,9 @@
 package com.mappy.weather.util.forecast;
 
 import android.content.Context;
+import android.graphics.Color;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.Keep;
 
 import com.google.gson.Gson;
@@ -32,11 +34,17 @@ public class Forecast implements Serializable
 
     static public class ElementRange
     {
-        public ElementRange(float min, float max)
+        public ElementRange(float min, float max, @ColorInt int colour)
         {
             mDefMin = mMin = min;
             mDefMax = mMax = max;
+            mColour = colour;
             mVisible = true;
+        }
+
+        public ElementRange(float min, float max)
+        {
+            this(min, max, Color.BLUE);
         }
 
         public void ResetToDefaults()
@@ -67,6 +75,7 @@ public class Forecast implements Serializable
         String GetKeyEnabled(String name) { return Preferences.KEY_ELEMENT_PREFIX + name + Preferences.KEY_ELEMENT_SUFFIX_ENABLED; }
 
         public float mMin, mMax;
+        public @ColorInt int mColour;
         public boolean mVisible;
         float mDefMin, mDefMax;
     };
@@ -169,14 +178,17 @@ public class Forecast implements Serializable
         static public final float TempMin = 9.0f;
         static public final float TempMax = 20.0f;
 
+        static final @ColorInt int COLOR_RAIN = Color.BLUE;
+        static final @ColorInt int COLOR_TEMP = Color.CYAN;
+
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
-        static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%", new ElementRange(0, 100));
-        static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm", new ElementRange(0.0f, 0.5f));
-        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C", new ElementRange(TempMin, TempMax)); // C/F localise elsewhere
-        static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C", new ElementRange(TempMin, TempMax));
-        static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h", new ElementRange(0, 20));
+        static public final Element ELEMENT_RAIN_CHANCE = new Element(Element.Type.IntPercent, "RainChance", "Rain\n%", new ElementRange(0, 100, COLOR_RAIN));
+        static public final Element ELEMENT_RAIN_MM = new Element(Element.Type.DoubleMM, "RainMM", "Rain\nmm", new ElementRange(0.0f, 0.5f, COLOR_RAIN));
+        static public final Element ELEMENT_TEMP_ACTUAL = new Element(Element.Type.DoubleTemp, "TempActual", "Temp\n°C", new ElementRange(TempMin, TempMax, COLOR_TEMP)); // C/F localise elsewhere
+        static public final Element ELEMENT_TEMP_FEELS_LIKE = new Element(Element.Type.DoubleTemp, "TempFeelsLike", "Feels\n°C", new ElementRange(TempMin, TempMax, COLOR_TEMP)); // low alpha YELLOW looks muddy, red is a bit much
+        static public final Element ELEMENT_WIND_SPEED = new Element(Element.Type.DoubleSpeed, "WindSpeed", "Wind\nkm/h", new ElementRange(0, 20, Color.GRAY));
         static public final Element ELEMENT_CODE_AND_NIGHT = new Element(Element.Type.CodeAndNight, "CodeAndNight", "Code");
-        static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%", new ElementRange(0, 100));
+        static public final Element ELEMENT_CLOUD_COVER = new Element(Element.Type.IntPercent, "CloudCover", "Cloud\n%", new ElementRange(0, 100, Color.GRAY));
 
         static public final Element ELEMENT_MAX_POLLEN = new Element(Element.Type.DoublePollen, "MaxPollen", "Max\npollen", new ElementRange(0, 50));
         static public final Element ELEMENT_UV_INDEX = new Element(Element.Type.IntUVIndex, "UVIndex", "UV\nindex", new ElementRange(0, 11));

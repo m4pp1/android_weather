@@ -204,6 +204,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                     progressBar.setProgress(top);
                     progressBar.setMedianProgress(med);
                     progressBar.setSecondaryProgress(bot);
+                    progressBar.setColor(element.mRange.mColour);
                 }
                 else
                 {
