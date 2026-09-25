@@ -76,7 +76,7 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
     }
 
     static public boolean RangesEnabled(Context context) { return Preferences.GetBool(context, Preferences.KEY_ENABLE_RANGES, Preferences.DefaultEnableRanges); }
-    static public boolean UseDividers(Context context) { return RangesEnabled(context) && true; }
+    static public boolean UseDividers(Context context) { return RangesEnabled(context) && false; }
     // essentially the solution from https://stackoverflow.com/a/46216274
     // ie. block-copy the stock implementation and shim in a -1
     // - they copied drawVertical(), i need drawHorizontal()
