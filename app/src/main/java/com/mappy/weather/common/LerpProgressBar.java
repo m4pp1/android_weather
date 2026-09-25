@@ -46,7 +46,7 @@ public class LerpProgressBar extends ProgressBar
     public void setColor(@ColorInt int color)
     {
         mPaint.setColor(color);
-        mPaint.setAlpha(128);
+        mPaint.setAlpha(64);
     }
 
     public void setMedianProgress(int progress)
