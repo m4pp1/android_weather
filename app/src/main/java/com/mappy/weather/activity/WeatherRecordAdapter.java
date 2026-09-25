@@ -76,7 +76,8 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
     }
 
     static public boolean RangesEnabled(Context context) { return Preferences.GetBool(context, Preferences.KEY_ENABLE_RANGES, Preferences.DefaultEnableRanges); }
-    static public boolean UseDividers(Context context) { return RangesEnabled(context) && false; }
+    static public boolean UseDividers(Context context) { return RangesEnabled(context) && true; }
+    static boolean TransparentDividers = true; // (if present). the gap still helps, even if the line itself looked clunky
     // essentially the solution from https://stackoverflow.com/a/46216274
     // ie. block-copy the stock implementation and shim in a -1
     // - they copied drawVertical(), i need drawHorizontal()
@@ -119,7 +120,9 @@ class WeatherRecordAdapter extends RecyclerView.Adapter<WeatherRecordAdapter.Vie
                 final int right = mBounds.right + Math.round(child.getTranslationX());
                 final int left = right - mDivider.getIntrinsicWidth();
                 mDivider.setBounds(left, top, right, bottom);
-                mDivider.draw(canvas);
+
+                if (!TransparentDividers)
+                    mDivider.draw(canvas);
             }
             canvas.restore();
         }

@@ -17,7 +17,7 @@ public class LerpProgressBar extends ProgressBar
 {
     // tried line mode, but i'm not convinced it's better.
     // don't really want it on a dynamic switch as the code already feels over-complicated post-change
-    static final boolean Fill = false;
+    static final boolean Fill = true;
 
     public LerpProgressBar(Context context)
     {
