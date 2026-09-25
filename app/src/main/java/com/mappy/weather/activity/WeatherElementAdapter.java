@@ -193,7 +193,7 @@ class WeatherElementAdapter extends RecyclerView.Adapter<WeatherElementAdapter.V
                 holder.mTextView.setText(text);
 
                 LerpProgressBar progressBar = holder.mProgressBar;
-                if (WeatherRecordAdapter.RangesEnabled(progressBar.getContext()) && element.mRange != null)
+                if (WeatherRecordAdapter.RangesEnabled(progressBar.getContext()) && element.mRange != null && element.mRange.mVisible)
                 {
                     int max = progressBar.getMax();
 

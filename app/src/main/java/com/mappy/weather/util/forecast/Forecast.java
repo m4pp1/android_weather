@@ -26,7 +26,8 @@ public class Forecast implements Serializable
     private static final String TAG = "Weather.Forecast";
 
     //
-    //
+    // might ultimately want to group all the settings into a single key
+    // and change this to implement Serializable, per Record
     //
 
     static public class ElementRange
@@ -35,15 +36,38 @@ public class Forecast implements Serializable
         {
             mDefMin = mMin = min;
             mDefMax = mMax = max;
+            mVisible = true;
         }
 
         public void ResetToDefaults()
         {
             mMin = mDefMin;
             mMax = mDefMax;
+            // debatable, but we'll leave mVisible alone
         }
 
+        public void PreferencesLoad(Context context, String name)
+        {
+            // if this Element was initialized with a range, allow Preferences to override it.
+            // we have a 'reset ranges' option to
+            mMin = Preferences.GetFloat(context, GetKeyMin(name), mMin);
+            mMax = Preferences.GetFloat(context, GetKeyMax(name), mMax);
+            mVisible = Preferences.GetBool(context, GetKeyEnabled(name), true);
+        }
+        public void PreferencesSave(Context context, String name)
+        {
+            // save whatever we have
+            Preferences.SetFloat(context, GetKeyMin(name), mMin);
+            Preferences.SetFloat(context, GetKeyMax(name), mMax);
+            Preferences.SetBool(context, GetKeyEnabled(name), mVisible);
+        }
+
+        String GetKeyMin(String name) { return Preferences.KEY_ELEMENT_PREFIX + name + Preferences.KEY_ELEMENT_SUFFIX_MIN; }
+        String GetKeyMax(String name) { return Preferences.KEY_ELEMENT_PREFIX + name + Preferences.KEY_ELEMENT_SUFFIX_MAX; }
+        String GetKeyEnabled(String name) { return Preferences.KEY_ELEMENT_PREFIX + name + Preferences.KEY_ELEMENT_SUFFIX_ENABLED; }
+
         public float mMin, mMax;
+        public boolean mVisible;
         float mDefMin, mDefMax;
     };
 
@@ -83,24 +107,15 @@ public class Forecast implements Serializable
 
         public ElementRange mRange;
 
-        String GetKeyMin() { return Preferences.KEY_ELEMENT_PREFIX + mName + Preferences.KEY_ELEMENT_SUFFIX_MIN; }
-        String GetKeyMax() { return Preferences.KEY_ELEMENT_PREFIX + mName + Preferences.KEY_ELEMENT_SUFFIX_MAX; }
-
         public void PreferencesLoad(Context context)
         {
             if (mRange != null)
-            {
-                mRange.mMin = Preferences.GetFloat(context, GetKeyMin(), mRange.mMin);
-                mRange.mMax = Preferences.GetFloat(context, GetKeyMax(), mRange.mMax);
-            }
+                mRange.PreferencesLoad(context, mName);
         }
         public void PreferencesSave(Context context)
         {
             if (mRange != null)
-            {
-                Preferences.SetFloat(context, GetKeyMin(), mRange.mMin);
-                Preferences.SetFloat(context, GetKeyMax(), mRange.mMax);
-            }
+                mRange.PreferencesSave(context, mName);
         }
     }
 

@@ -344,6 +344,8 @@ public class PreferencesActivity extends AppCompatActivity
             // probably we display in local units, but always store in celsius
             SetEditValue(view.findViewById(R.id.range_min), element.mRange.mMin, isDecimal);
             SetEditValue(view.findViewById(R.id.range_max), element.mRange.mMax, isDecimal);
+            CheckBox visibleCheck = view.findViewById(R.id.range_visible);
+            visibleCheck.setChecked(element.mRange.mVisible);
 
             return view;
         }
@@ -357,6 +359,8 @@ public class PreferencesActivity extends AppCompatActivity
 
                 element.mRange.mMin = GetEditValue(childView, R.id.range_min);
                 element.mRange.mMax = GetEditValue(childView, R.id.range_max);
+                CheckBox visibleCheck = childView.findViewById(R.id.range_visible);
+                element.mRange.mVisible = visibleCheck.isChecked();
             }
         }
 
