@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Point;
 import android.util.AttributeSet;
 import android.widget.ProgressBar;
 
@@ -11,6 +12,10 @@ import android.widget.ProgressBar;
 // we also have a mid x value, which is the value in the centre.
 public class LerpProgressBar extends ProgressBar
 {
+    // tried line mode, but i'm not convinced it's better.
+    // don't really want it on a dynamic switch as the code already feels over-complicated post-change
+    static final boolean Fill = true;
+
     public LerpProgressBar(Context context)
     {
         super(context);
@@ -48,17 +53,54 @@ public class LerpProgressBar extends ProgressBar
         int progressMid = mMedianProgress;
         int progressBot = getSecondaryProgress();
 
+        progressTop = Math.min(progressTop, getMax());
+        progressMid = Math.min(progressMid, getMax());
+        progressBot = Math.min(progressBot, getMax());
+
+        final int thicknessPercent = 10;
+        int thickness = (getMax() * thicknessPercent) / 100;
         int wTop = (int)((float)(getWidth() * progressTop) / getMax());
         int wMid = (int)((float)(getWidth() * progressMid) / getMax());
         int wBot = (int)((float)(getWidth() * progressBot) / getMax());
         int h = getHeight();
 
         mPath.reset();
-        mPath.moveTo(0,0);
+
+        if (Fill)
+            mPath.moveTo(0,0);
+
+        int edges = Fill ? 1 : 2;
+        for(int e = 0; e < edges; ++e)
+        {
+            AddEdge(e, wTop, wMid, wBot, h);
+
+            if (!Fill)
+            {
+                // we have a second edge, so prepare for it
+                wTop = Math.max(wTop - thickness, 0);
+                wMid = Math.max(wMid - thickness, 0);
+                wBot = Math.max(wBot - thickness, 0);
+            }
+        }
+
+        if (Fill)
+            mPath.lineTo(0,h);
+
+        mPath.close();
+
+        canvas.drawPath(mPath, mPaint);
+    }
+
+    void AddEdge(int edge, int wTop, int wMid, int wBot, int h)
+    {
+        // calculate points we need for the edge
+        final int numPoints = (mMedianProgress == -1) ? 2 : 3;
+        Point[] points = new Point[numPoints];
+
         if (mMedianProgress == -1)
         {
-            mPath.lineTo(wBot,0);
-            mPath.lineTo(wTop, h);
+            points[0] = new Point(wBot, 0);
+            points[1] = new Point(wTop, h);
         }
         else
         {
@@ -71,14 +113,28 @@ public class LerpProgressBar extends ProgressBar
             int i2 = wMid;
             int i3 = ((wBot - wMid) / 2) + wMid;
 
-            mPath.lineTo(i3, 0);
-            mPath.lineTo(i2, h / 2.0f);
-            mPath.lineTo(i1, h);
+            points[0] = new Point(i3, 0);
+            points[1] = new Point(i2, h / 2);
+            points[2] = new Point(i1, h);
         }
-        mPath.lineTo(0,h);
-        mPath.close();
 
-        canvas.drawPath(mPath, mPaint);
+        // second edge needs points reversed
+        if (edge > 0)
+        {
+            Point temp = points[0];
+            points[0] = points[numPoints - 1];
+            points[numPoints - 1] = temp;
+        }
+
+        // line mode on first edge: starts with a move
+        if (!Fill && edge == 0)
+            mPath.moveTo(points[0].x, points[0].y);
+        else
+            mPath.lineTo(points[0].x, points[0].y);
+
+        // then draw lines
+        for(int i = 1; i < numPoints; ++i)
+            mPath.lineTo(points[i].x, points[i].y);
     }
 
     Path mPath = new Path();
