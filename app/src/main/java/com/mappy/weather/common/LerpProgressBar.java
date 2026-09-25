@@ -31,7 +31,7 @@ public class LerpProgressBar extends ProgressBar
     {
         // TODO: gradient
         mPaint = new Paint();
-        mPaint.setARGB(255, 0, 0,192);
+        mPaint.setARGB(128, 0, 0,255);
         mPaint.setStyle(Paint.Style.FILL);
     }
 
