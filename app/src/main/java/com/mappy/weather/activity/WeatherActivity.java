@@ -238,9 +238,6 @@ public class WeatherActivity
         setColumnHeaders(linearLayout, localisationData);
         int color = getResources().getColor(R.color.colorPrimary, getTheme());
         linearLayout.setBackgroundColor(color);
-
-        //
-        InitDebugUI();
     }
 
     //
@@ -311,7 +308,7 @@ public class WeatherActivity
     {
         @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            TextView textView = findViewById(R.id.widget_cfg_download_status);
+            TextView textView = mDebugView.findViewById(R.id.widget_cfg_download_status);
             textView.setText((state != null) ? state.toString() : GetInvalidStatusString());
         }
     };
@@ -344,6 +341,10 @@ public class WeatherActivity
         //   invalidating it in the hash map, and in this case we will actually new a Cache,
         //   but we won't (and previously didn't) create a worker or trigger a refresh
         mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
+
+        if (mDebugView == null)
+            InitDebugUI();
+
         mCache.AddCompletedCallback(mCacheCompleted);
         mCache.AddStatusChangedCallback(mCacheStatusChanged);
     }
@@ -403,7 +404,7 @@ public class WeatherActivity
     {
         @Override public void Main_StatusChanged(WorkInfo.State state)
         {
-            TextView textView = findViewById(R.id.widget_cfg_widget_status);
+            TextView textView = mDebugView.findViewById(R.id.widget_cfg_widget_status);
             textView.setText( (state != null) ? state.toString() : GetInvalidStatusString());
         }
     };
@@ -429,6 +430,8 @@ public class WeatherActivity
     // debug ui
     //
 
+    View mDebugView;
+
     void InitDebugUI()
     {
         // debug window toggle
@@ -443,8 +446,11 @@ public class WeatherActivity
                     });
         ShowDebugs(debugsCheckBox.isChecked());
 
+        //
+        mDebugView = findViewById(R.id.weather_cfg_bot_debug);
+
         // cache status text
-        TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
+        TextView lastFetchTectView = mDebugView.findViewById(R.id.weather_cfg_last_fetch_text);
         Date lastFetchTime = mCache.GetLastFetchTime();
         if (lastFetchTime != null)
         {
@@ -455,21 +461,21 @@ public class WeatherActivity
             lastFetchTectView.setText("-");
 
         // cache status
-        Button downloadCancelButton = findViewById(R.id.weather_cfg_download_cancel_button);
+        Button downloadCancelButton = mDebugView.findViewById(R.id.weather_cfg_download_cancel_button);
         downloadCancelButton.setOnClickListener(v -> { CancelWorker(); });
-        Button downloadForceButton = findViewById(R.id.weather_cfg_download_force_button);
+        Button downloadForceButton = mDebugView.findViewById(R.id.weather_cfg_download_force_button);
         downloadForceButton.setOnClickListener(v -> { ForceFetch(); });
-        Button requeueButton = findViewById(R.id.weather_cfg_download_requeue_button);
+        Button requeueButton = mDebugView.findViewById(R.id.weather_cfg_download_requeue_button);
         requeueButton.setOnClickListener(v -> { ForceRequeue(); });
 
         // widget status
-        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
+        TextView widgetIdTextView = mDebugView.findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
         Button widgetForceButton = findViewById(R.id.weather_cfg_widget_force_button);
         widgetForceButton.setOnClickListener(v -> { WidgetForce(); });
 
         // show logs
-        Button showLogsButton = findViewById(R.id.weather_cfg_logs);
+        Button showLogsButton = mDebugView.findViewById(R.id.weather_cfg_logs);
         showLogsButton.setOnClickListener(v ->
             {
                 Intent intent = new Intent(this, LogViewActivity.class);
@@ -479,7 +485,7 @@ public class WeatherActivity
 
     void ShowDebugs(boolean showDebugs)
     {
-        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
+        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group); // TODO: bot
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
     }
 
