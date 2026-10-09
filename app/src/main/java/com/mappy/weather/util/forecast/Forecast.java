@@ -19,6 +19,7 @@ import org.json.JSONException;
 import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -126,6 +127,16 @@ public class Forecast implements Serializable
             if (mRange != null)
                 mRange.PreferencesSave(context, mName);
         }
+    }
+
+    static public ArrayList<Element> GetConfigElements()
+    {
+        ArrayList<Element> outElements = new ArrayList<>();
+        for (Forecast.Element element : Forecast.Record.GetElements())
+            if (element != Forecast.Record.ELEMENT_DATE &&
+                    element != Forecast.Record.ELEMENT_CODE_AND_NIGHT)
+                outElements.add(element);
+        return outElements;
     }
 
     //

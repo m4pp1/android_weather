@@ -25,17 +25,11 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".activity.WeatherActivity">
-        </activity>
-
-        <activity android:name=".activity.LocationManageActivity">
-        </activity>
-
-        <activity android:name=".activity.LocationEditActivity">
-        </activity>
-
-        <activity android:name=".activity.PreferencesActivity">
-        </activity>
+        <activity android:name=".activity.WeatherActivity" />
+        <activity android:name=".activity.LocationManageActivity" />
+        <activity android:name=".activity.LocationEditActivity" />
+        <activity android:name=".activity.PrefsMainActivity" />
+        <activity android:name=".activity.PrefsWidgetActivity" />
 
         <receiver android:name=".widget.WeatherWidget" android:label="Weather widget" android:exported="true">
             <intent-filter>

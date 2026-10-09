@@ -200,70 +200,11 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout
+                <Button
+                    android:id="@+id/widget_appearance"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/heading_text_h"
-                        android:autoSizeTextType="uniform"
-                        android:text="@string/prefs_heading_widget" />
-
-
-                    <include
-                        layout="@layout/widget_hour"
-                        android:layout_width="70dp"
-                        android:layout_height="96dp"
-                        android:layout_gravity="center" />
-
-                    <TableLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <TableRow
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:gravity="center_vertical"
-                                android:paddingRight="@dimen/label_vs_edit_padding"
-                                android:text="@string/prefs_widget_top" />
-
-                            <Spinner
-                                android:id="@+id/widget_data_top"
-                                android:layout_width="match_parent"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:entries="@array/prefs_widget_data" />
-                        </TableRow>
-
-                        <TableRow
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:ems="10"
-                                android:gravity="center_vertical"
-                                android:paddingRight="@dimen/label_vs_edit_padding"
-                                android:text="@string/prefs_widget_bot" />
-
-                            <Spinner
-                                android:id="@+id/widget_data_bot"
-                                android:layout_width="match_parent"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:ems="10"
-                                android:entries="@array/prefs_widget_data" />
-                        </TableRow>
-
-                    </TableLayout>
-                </LinearLayout>
+                    android:text="@string/prefs_heading_widget" />
 
             </LinearLayout>
         </ScrollView>

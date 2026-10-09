@@ -2,12 +2,12 @@
 package com.mappy.weather.activity;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -94,55 +94,16 @@ public class PrefsMainActivity extends AppCompatActivity
         );
         SetRangesVisible();
 
-        // widget
-        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
-        mWidgetPartPreviews.add(new WidgetPartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
+        mValidElements = Forecast.GetConfigElements();
 
-        mValidElements = new ArrayList<>();
-        for (Forecast.Element element : Forecast.Record.GetElements())
-            if (element != Forecast.Record.ELEMENT_DATE &&
-                element != Forecast.Record.ELEMENT_CODE_AND_NIGHT)
-                mValidElements.add(element);
-
-        ArrayList<String> elementNames = new ArrayList<>();
-        int outIndex = 0;
-        for (Forecast.Element element : mValidElements)
-        {
-            for (WidgetPartPreview preview : mWidgetPartPreviews)
-                if (preview.mElement == element)
-                    preview.mInitialSelection = outIndex;
-
-            elementNames.add(element.mName);
-            outIndex++;
-        }
-
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, elementNames);
-        AdapterView.OnItemSelectedListener anySpinnerListener = new AdapterView.OnItemSelectedListener()
-        {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id)
+        // widget appearance
+        Button button = findViewById(R.id.widget_appearance);
+        button.setOnClickListener(v ->
             {
-                UpdateWeatherSpinners();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent)
-            {
-            }
-        };
-
-        for(WidgetPartPreview preview : mWidgetPartPreviews)
-        {
-            preview.mSpinner = findViewById(preview.mIdResSpinner);
-            preview.mTextView = findViewById(preview.mIdResTextView);
-
-            preview.mSpinner.setAdapter(spinnerAdapter);
-            if (preview.mInitialSelection != -1)
-                preview.mSpinner.setSelection(preview.mInitialSelection);
-            preview.mSpinner.setOnItemSelectedListener(anySpinnerListener);
-        }
-
-        UpdateWeatherSpinners();
+                Intent intent = new Intent(this, PrefsWidgetActivity.class);
+                intent.putExtra(PrefsWidgetActivity.EXTRA_WIDGET_ID, mWidgetId);
+                startActivity(intent);
+            });
 
         // ranges
         ListView rangesListView = findViewById(R.id.listview_element_ranges);
@@ -171,25 +132,6 @@ public class PrefsMainActivity extends AppCompatActivity
         boolean rangesEnabled = mEnableRangesCheckBox.isChecked();
         View section = findViewById(R.id.section_ranges);
         section.setVisibility(rangesEnabled ? View.VISIBLE : View.GONE);
-    }
-
-    void UpdateWeatherSpinners()
-    {
-        Forecast.Record record = Forecast.GetSample();
-
-        Forecast.FormattingData formattingData = new Forecast.FormattingData(this);
-        formattingData.mWidgetMode = true;
-
-        for(WidgetPartPreview preview : mWidgetPartPreviews)
-        {
-            int index = preview.mSpinner.getSelectedItemPosition();
-            Forecast.Element element = mValidElements.get(index);
-            String text = formattingData.FormatRecordText(this, record, element);
-            preview.mTextView.setText(text);
-        }
-
-        TextView timeText = findViewById(R.id.rep_time);
-        timeText.setText(formattingData.FormatRecordText(this, record, Forecast.Record.ELEMENT_DATE));
     }
 
     @Override
@@ -246,8 +188,6 @@ public class PrefsMainActivity extends AppCompatActivity
         Preferences.SetInt(this, Preferences.KEY_TEMPERATURE_UNIT, mTemperatureUnitSpinner.getSelectedItemPosition());
         Preferences.SetBool(this, Preferences.KEY_ENABLE_RANGES, mEnableRangesCheckBox.isChecked());
 
-        for(WidgetPartPreview preview : mWidgetPartPreviews)
-            needsFetch |= WriteWidgetPartElementNameToPreferences(preview);
         Forecast.Record.SaveElementRangesToPreferences(this);
 
         // now we have completed, if there were no errors...
@@ -255,24 +195,6 @@ public class PrefsMainActivity extends AppCompatActivity
             ForceFetch();
 
         return true;
-    }
-
-    boolean WriteWidgetPartElementNameToPreferences(WidgetPartPreview preview)
-    {
-        String key = Forecast.GetKeyForWidgetPart(preview.mPart);
-        if (key != null)
-        {
-            Forecast.Element oldElement = Forecast.Record.GetElementForName(this, preview.mPart);
-
-            int index = preview.mSpinner.getSelectedItemPosition();
-            if (index >= 0 && index < mValidElements.size())
-            {
-                Forecast.Element newElement = mValidElements.get(index);
-                Preferences.SetString(this, key, newElement.mName);
-                return newElement != oldElement; // convenient way of forcing widget update
-            }
-        }
-        return false;
     }
 
     void ForceFetch()
@@ -292,26 +214,6 @@ public class PrefsMainActivity extends AppCompatActivity
     private Spinner mTemperatureUnitSpinner;
     private CheckBox mEnableRangesCheckBox;
     private ElementRangeAdapter mElementRangeAdapter;
-
-    static class WidgetPartPreview
-    {
-        WidgetPartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResTextView)
-        {
-            mPart = part;
-            mIdResSpinner = idResSpinner;
-            mIdResTextView = idResTextView;
-            mElement = Forecast.Record.GetElementForName(context, part);
-        }
-
-        final Forecast.WidgetPart mPart;
-        final int mIdResSpinner;
-        final int mIdResTextView;
-        Forecast.Element mElement;
-        int mInitialSelection = -1;
-        Spinner mSpinner;
-        TextView mTextView;
-    };
-    ArrayList<WidgetPartPreview> mWidgetPartPreviews = new ArrayList<>();
 
     static class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
     {
