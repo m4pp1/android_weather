@@ -166,39 +166,6 @@
                     </TableLayout>
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/section_ranges"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="@dimen/heading_text_h"
-                            android:autoSizeTextType="uniform"
-                            android:text="@string/prefs_heading_ranges" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <ListView
-                            android:id="@+id/listview_element_ranges"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:divider="@null"
-                            tools:itemCount="7"
-                            tools:listitem="@layout/preferences_element_range_row" />
-
-                        <Button
-                            android:id="@+id/button_reset_element_ranges"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/prefs_reset_element_ranges" />
-
-                    </LinearLayout>
-                </LinearLayout>
 
                 <Button
                     android:id="@+id/widget_appearance"

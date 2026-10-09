@@ -12,9 +12,11 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -49,6 +51,7 @@ import java.util.Date;
 
 public class WeatherActivity
     extends AppCompatActivity
+    implements ElementRangeAdapter.Callback
 {
     private static final String TAG = "Weather.Activity";
 
@@ -238,6 +241,9 @@ public class WeatherActivity
         setColumnHeaders(linearLayout, localisationData);
         int color = getResources().getColor(R.color.colorPrimary, getTheme());
         linearLayout.setBackgroundColor(color);
+
+        //
+        InitElementUI();
     }
 
     //
@@ -485,8 +491,58 @@ public class WeatherActivity
 
     void ShowDebugs(boolean showDebugs)
     {
+        // this is actually inside weather_activity_bot_debug.xml, but it still works
         LinearLayout layout = findViewById(R.id.weather_cfg_debug_group); // TODO: bot
+        //layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
+        layout.setVisibility(View.GONE);
+
+        layout = findViewById(R.id.weather_cfg_bot_elements);
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
+        //layout.setVisibility(View.GONE);
+    }
+
+    //
+    // Element bottom UI
+    //
+
+    private ElementRangeAdapter mElementRangeAdapter;
+
+    void InitElementUI()
+    {
+        ArrayList<Forecast.Element> validElements = Forecast.GetConfigElements();
+        final int numVisibleElements = Math.min(validElements.size(), 4);
+
+        // ranges
+        ListView rangesListView = findViewById(R.id.listview_element_ranges);
+        ElementRangeAdapter adapter = new ElementRangeAdapter(this, rangesListView, R.layout.preferences_element_range_row, validElements, this);
+        rangesListView.setAdapter(adapter);
+        mElementRangeAdapter = adapter;
+
+        // resize listview so all items are visible
+        View listItem = adapter.getView(0, null, rangesListView);
+        listItem.measure(0,0);
+        ViewGroup.LayoutParams layoutParams = rangesListView.getLayoutParams();
+        layoutParams.height = listItem.getMeasuredHeight() * numVisibleElements;
+        rangesListView.setLayoutParams(layoutParams);
+
+        Button resetButton = findViewById(R.id.button_reset_element_ranges);
+        resetButton.setOnClickListener(v ->
+            {
+            for(Forecast.Element element : validElements)
+                element.mRange.ResetToDefaults();
+            adapter.notifyDataSetChanged();
+            });
+    }
+
+    @Override
+    public void OnChangedElementVisible(Forecast.Element element, boolean visible)
+    {
+        SetColumnEnabled(element, visible);
+
+        mWeatherAdapter.RefreshColumns(mEnabledColumns);
+
+        Forecast.FormattingData localisationData = new Forecast.FormattingData(this);
+        setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
     }
 
     //

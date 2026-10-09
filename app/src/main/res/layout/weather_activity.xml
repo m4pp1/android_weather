@@ -92,6 +92,10 @@
                 android:id="@+id/weather_cfg_bot_debug"
                 layout="@layout/weather_activity_bot_debug"/>
 
+            <include
+                android:id="@+id/weather_cfg_bot_elements"
+                layout="@layout/weather_activity_bot_elements"/>
+
         </LinearLayout>
     </LinearLayout>
 
