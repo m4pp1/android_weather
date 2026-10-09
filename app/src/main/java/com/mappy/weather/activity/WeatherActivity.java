@@ -587,8 +587,8 @@ public class WeatherActivity
 
         if (id == R.id.actions_nav_app_preferences)
         {
-            Intent intent = new Intent(this, PreferencesActivity.class);
-            intent.putExtra(PreferencesActivity.EXTRA_WIDGET_ID, mWidgetId);
+            Intent intent = new Intent(this, PrefsMainActivity.class);
+            intent.putExtra(PrefsMainActivity.EXTRA_WIDGET_ID, mWidgetId);
             startActivity(intent);
         }
         else if (id == MENU_ID_MANAGE_LOCATIONS)

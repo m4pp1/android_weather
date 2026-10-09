@@ -31,7 +31,7 @@ import com.mappy.weather.util.forecast.Forecast;
 
 import java.util.ArrayList;
 
-public class PreferencesActivity extends AppCompatActivity
+public class PrefsMainActivity extends AppCompatActivity
 {
     private static final String TAG = "Weather.Preferences";
 
