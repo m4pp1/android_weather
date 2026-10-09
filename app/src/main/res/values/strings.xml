@@ -94,8 +94,10 @@
     </string-array>
     <string name="prefs_enable_element_ranges">Enable ranges:</string>
 
-    <string name="prefs_heading_ranges">Ranges (min, max, enabled)</string>
+    <string name="prefs_heading_ranges">Ranges</string>
     <string name="prefs_reset_element_ranges">Reset ranges</string>
+    <string name="prefs_range_check_text">Range</string>
+    <string name="prefs_range_to_text">...</string>
 
     <string name="prefs_heading_widget">Widget appearance</string>
     <string name="prefs_widget_top">Top text</string>

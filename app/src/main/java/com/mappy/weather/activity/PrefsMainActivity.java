@@ -12,10 +12,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ToggleButton;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
@@ -235,8 +236,20 @@ public class PrefsMainActivity extends AppCompatActivity
             if (view == null)
                 view = layoutInflater.inflate(mResource, null);
 
-            TextView textView = view.findViewById(R.id.range_text);
-            textView.setText(element.mName);
+            CheckBox elementVisibleCheck = view.findViewById(R.id.element_visible);
+            elementVisibleCheck.setText(element.mName);
+            elementVisibleCheck.setChecked(true); // TODO: use WeatherActivity.IsColumnEnabled()
+
+            LinearLayout expandedArea = view.findViewById(R.id.element_expanded_area);
+            expandedArea.setVisibility(View.GONE);
+
+            ToggleButton expandCollapseCheck = view.findViewById(R.id.expand_collapse_button);
+            expandCollapseCheck.setChecked(false);
+            expandCollapseCheck.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> {
+                    expandedArea.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                }
+            );
 
             boolean isDecimal =
                 element.mType == Forecast.Element.Type.IntPercent ||
@@ -246,8 +259,8 @@ public class PrefsMainActivity extends AppCompatActivity
             // probably we display in local units, but always store in celsius
             SetEditValue(view.findViewById(R.id.range_min), element.mRange.mMin, isDecimal);
             SetEditValue(view.findViewById(R.id.range_max), element.mRange.mMax, isDecimal);
-            CheckBox visibleCheck = view.findViewById(R.id.range_visible);
-            visibleCheck.setChecked(element.mRange.mVisible);
+            CheckBox rangeVisibleCheck = view.findViewById(R.id.range_visible);
+            rangeVisibleCheck.setChecked(element.mRange.mVisible);
 
             return view;
         }
