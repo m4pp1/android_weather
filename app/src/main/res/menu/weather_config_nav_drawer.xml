@@ -12,8 +12,8 @@
     </item>
 
     <item
-        android:id="@+id/action_nav_elements_submenu"
-        android:title="Elements">
+        android:id="@+id/action_nav_bottom_submenu"
+        android:title="Bottom">
 
         <menu>
             <item

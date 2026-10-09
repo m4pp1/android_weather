@@ -83,18 +83,30 @@
 
             <!-- needs a more generic name -->
             <CheckBox
-                android:id="@+id/weather_cfg_debugs"
+                android:id="@+id/weather_cfg_bot_visible"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/weather_cfg_bot_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/weather_act_debug_show" />
+                android:orientation="vertical">
 
-            <include
-                android:id="@+id/weather_cfg_bot_debug"
-                layout="@layout/weather_activity_bot_debug"/>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?android:attr/listDivider" />
 
-            <include
-                android:id="@+id/weather_cfg_bot_elements"
-                layout="@layout/weather_activity_bot_elements"/>
+                <include
+                    android:id="@+id/weather_cfg_bot_debug"
+                    layout="@layout/weather_activity_bot_debug"/>
+
+                <include
+                    android:id="@+id/weather_cfg_bot_elements"
+                    layout="@layout/weather_activity_bot_elements"/>
+
+            </LinearLayout>
 
         </LinearLayout>
     </LinearLayout>

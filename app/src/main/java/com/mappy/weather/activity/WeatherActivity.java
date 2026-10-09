@@ -6,7 +6,6 @@ package com.mappy.weather.activity;
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -26,7 +25,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkInfo;
@@ -35,7 +33,6 @@ import com.google.android.material.navigation.NavigationView;
 import com.mappy.weather.R;
 import com.mappy.loglib.FLogger;
 import com.mappy.loglib.LogViewActivity;
-import com.mappy.weather.common.Crypt;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.ColumnLinearLayoutManager;
 import com.mappy.weather.util.WorkHelper;
@@ -349,7 +346,10 @@ public class WeatherActivity
         mCache = Cache.Get(this, mWidgetId, new WorkHelper.Params());
 
         if (mDebugView == null)
+        {
+            InitBottomUI();
             InitDebugUI();
+        }
 
         mCache.AddCompletedCallback(mCacheCompleted);
         mCache.AddStatusChangedCallback(mCacheStatusChanged);
@@ -433,6 +433,75 @@ public class WeatherActivity
     }
 
     //
+    //
+    //
+
+    enum BottomView
+    {
+        ConfigElements,
+        Debug,
+    };
+
+    BottomView GetPrefsBottomView()
+    {
+        String pref = Preferences.GetString(this, Preferences.KEY_BOTTOM_VIEW, "");
+        BottomView view;
+
+        try
+        {
+            view = BottomView.valueOf(pref);
+        }
+        catch (IllegalArgumentException e)
+        {
+            view = BottomView.values()[0];
+        };
+
+        return view;
+    }
+
+    void InitBottomUI()
+    {
+        CheckBox showCheckBox = findViewById(R.id.weather_cfg_bot_visible);
+        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
+        showCheckBox.setChecked(debugs);
+        showCheckBox.setOnCheckedChangeListener(
+                (buttonView, isChecked) ->
+                    {
+                    ShowBottom(isChecked);
+                    com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
+                    });
+        ShowBottom(showCheckBox.isChecked());
+
+        BottomView bottomView = GetPrefsBottomView();
+        SetBottomView(bottomView);
+    }
+
+    void ShowBottom(boolean showBottom)
+    {
+        LinearLayout layout = findViewById(R.id.weather_cfg_bot_container);
+        layout.setVisibility(showBottom ? View.VISIBLE : View.GONE);
+    }
+
+    void SetBottomView(BottomView bottomView)
+    {
+        LinearLayout layout = findViewById(R.id.weather_cfg_bot_debug);
+        layout.setVisibility((bottomView == BottomView.Debug) ? View.VISIBLE : View.GONE);
+
+        layout = findViewById(R.id.weather_cfg_bot_elements);
+        layout.setVisibility((bottomView == BottomView.ConfigElements) ? View.VISIBLE : View.GONE);
+
+        CheckBox showCheckBox = findViewById(R.id.weather_cfg_bot_visible);
+        String prefix = this.getString(R.string.weather_act_debug_show_prefix);
+        showCheckBox.setText(prefix + " " + bottomView.toString());
+    }
+
+    void PrefsWriteBottomView(BottomView bottomView)
+    {
+        String name = bottomView.toString();
+        Preferences.SetString(this, Preferences.KEY_BOTTOM_VIEW, name);
+    }
+
+    //
     // debug ui
     //
 
@@ -440,19 +509,6 @@ public class WeatherActivity
 
     void InitDebugUI()
     {
-        // debug window toggle
-        CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
-        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
-        debugsCheckBox.setChecked(debugs);
-        debugsCheckBox.setOnCheckedChangeListener(
-                (buttonView, isChecked) ->
-                    {
-                    ShowDebugs(isChecked);
-                    com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
-                    });
-        ShowDebugs(debugsCheckBox.isChecked());
-
-        //
         mDebugView = findViewById(R.id.weather_cfg_bot_debug);
 
         // cache status text
@@ -487,18 +543,6 @@ public class WeatherActivity
                 Intent intent = new Intent(this, LogViewActivity.class);
                 startActivity(intent);
             });
-    }
-
-    void ShowDebugs(boolean showDebugs)
-    {
-        // this is actually inside weather_activity_bot_debug.xml, but it still works
-        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group); // TODO: bot
-        //layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
-        layout.setVisibility(View.GONE);
-
-        layout = findViewById(R.id.weather_cfg_bot_elements);
-        layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
-        //layout.setVisibility(View.GONE);
     }
 
     //
@@ -621,28 +665,43 @@ public class WeatherActivity
             }
         }
 
-        subMenuItem = menu.findItem(R.id.action_nav_elements_submenu);
+        subMenuItem = menu.findItem(R.id.action_nav_bottom_submenu);
         if (subMenuItem != null)
         {
             SubMenu subMenu = subMenuItem.getSubMenu();
             subMenu.clear();
 
-            int index = MENU_ID_ELEMENTS_BASE;
-            for(Forecast.Element element : Forecast.Record.GetElements())
-            {
-                MenuItem item = subMenu.add(0, index++, Menu.NONE, element.mName);
+            String prefsBottomView = Preferences.GetString(this, Preferences.KEY_BOTTOM_VIEW, "");
 
-                boolean checked = IsColumnEnabled(element);
-                SetMenuItemIcon(item, checked);
+            int foundIndex = 0;
+            int iterIndex = MENU_ID_ELEMENTS_BASE;
+            ArrayList<MenuItem> menuItems = new ArrayList<>();
+
+            for(BottomView bottom : BottomView.values())
+            {
+                String name = bottom.toString();
+
+                if (name.equals(prefsBottomView))
+                    foundIndex = bottom.ordinal();
+
+                MenuItem item = subMenu.add(0, iterIndex++, Menu.NONE, name);
+                menuItems.add(item);
+            }
+
+            for(iterIndex = 0; iterIndex < BottomView.values().length; ++iterIndex)
+            {
+                boolean checked = (foundIndex == iterIndex);
+                SetMenuItemIcon(menuItems.get(iterIndex), checked);
             }
         }
+
         navigationView.setNavigationItemSelectedListener( menuItem ->
             {
-            return OnNavigationMenuItemClicked(localisationData, menuItem);
+            return OnNavigationMenuItemClicked(localisationData, menu, menuItem);
             });
     }
 
-    boolean OnNavigationMenuItemClicked(Forecast.FormattingData localisationData, @NonNull MenuItem menuItem)
+    boolean OnNavigationMenuItemClicked(Forecast.FormattingData localisationData, @NonNull Menu mainMenu, @NonNull MenuItem menuItem)
     {
         int id = menuItem.getItemId();
         boolean close = true;
@@ -676,17 +735,22 @@ public class WeatherActivity
             RefreshCache(RefreshCacheAction.JustInvalidateHashMap);
             CompletedOnMainThread();
         }
-        else if (id - MENU_ID_ELEMENTS_BASE < Forecast.Record.GetElements().length)
+        else if (id - MENU_ID_ELEMENTS_BASE < BottomView.values().length)
         {
-            Forecast.Element element = Forecast.Record.GetElements()[id - MENU_ID_ELEMENTS_BASE];
-            boolean checked = IsColumnEnabled(element);
-            checked = !checked;
-            SetColumnEnabled(element, checked);
+            BottomView bottomView = BottomView.values()[id - MENU_ID_ELEMENTS_BASE];
 
-            mWeatherAdapter.RefreshColumns(mEnabledColumns);
-            setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
+            MenuItem bottomMenuItems = mainMenu.findItem(R.id.action_nav_bottom_submenu);
+            Menu subMenu = bottomMenuItems.getSubMenu();
+            for(int i = 0; i < subMenu.size(); ++i)
+            {
+                MenuItem subMenuItem = subMenu.getItem(i);
+                boolean checked = (i == bottomView.ordinal());
 
-            SetMenuItemIcon(menuItem, checked);
+                SetMenuItemIcon(subMenuItem, checked);
+            }
+
+            SetBottomView(bottomView);
+            PrefsWriteBottomView(bottomView);
 
             close = false;
         }

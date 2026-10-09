@@ -132,4 +132,7 @@ public class Preferences
 
     public final static String KEY_WIDGET_ELEMENT_TOP = "WidgetElementTop";
     public final static String KEY_WIDGET_ELEMENT_BOT = "WidgetElementBot";
+
+    //
+    public final static String KEY_BOTTOM_VIEW = "BottomView";
 }
