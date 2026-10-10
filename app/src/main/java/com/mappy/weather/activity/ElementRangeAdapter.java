@@ -36,6 +36,7 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
         mResource = resource;
         mElements = elements;
         mCallback = callback;
+        mCanExpand = WeatherRecordAdapter.RangesEnabled(applicationContext);
     }
 
     @NonNull
@@ -67,10 +68,11 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
                 expandedArea.setVisibility(isChecked ? View.VISIBLE : View.GONE);
                 }
         );
+        expandCollapseCheck.setVisibility(mCanExpand ? View.VISIBLE : View.GONE);
 
         boolean isDecimal =
-                element.mType == Forecast.Element.Type.IntPercent ||
-                        element.mType == Forecast.Element.Type.IntUVIndex;
+            element.mType == Forecast.Element.Type.IntPercent ||
+            element.mType == Forecast.Element.Type.IntUVIndex;
 
         // we also somehow have to deal with range conversion for fahrenheit values,
         // probably we display in local units, but always store in celsius
@@ -115,4 +117,5 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
     final @LayoutRes int mResource;
     final ArrayList<Forecast.Element> mElements;
     final Callback mCallback;
+    boolean mCanExpand;
 }
