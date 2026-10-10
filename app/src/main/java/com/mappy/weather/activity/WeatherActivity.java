@@ -597,6 +597,12 @@ public class WeatherActivity
         setColumnHeaders(findViewById(R.id.weather_cfg_header), localisationData);
     }
 
+    @Override
+    public void OnRangesChanged()
+    {
+        mWeatherAdapter.RefreshColumns(mEnabledColumns);
+    }
+
     //
     // internal helper
     //
