@@ -578,6 +578,14 @@ public class WeatherActivity
             });
     }
 
+    // ElementRangeAdapter.Callback
+    @Override
+    public boolean IsElementVisible(Forecast.Element element)
+    {
+        return IsColumnEnabled(element);
+    }
+
+    // ElementRangeAdapter.Callback
     @Override
     public void OnChangedElementVisible(Forecast.Element element, boolean visible)
     {

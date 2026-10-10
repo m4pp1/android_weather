@@ -26,6 +26,7 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
 {
     interface Callback
     {
+        boolean IsElementVisible(Forecast.Element element);
         void OnChangedElementVisible(Forecast.Element element, boolean visible);
     }
 
@@ -49,18 +50,23 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
         if (view == null)
             view = layoutInflater.inflate(mResource, null);
 
+        // element is checked, ie. will be visible in the main activity
         CheckBox elementVisibleCheck = view.findViewById(R.id.element_visible);
+        boolean isVisible = mCallback.IsElementVisible(element);
         elementVisibleCheck.setText(element.mName);
-        elementVisibleCheck.setChecked(true); // TODO: use WeatherActivity.IsColumnEnabled()
+        elementVisibleCheck.setOnCheckedChangeListener(null);
+        elementVisibleCheck.setChecked(isVisible);
         elementVisibleCheck.setOnCheckedChangeListener(
             (buttonView, isChecked) -> {
                 mCallback.OnChangedElementVisible(element, isChecked);
             }
         );
 
+        // expandable area containing range settings
         LinearLayout expandedArea = view.findViewById(R.id.element_expanded_area);
         expandedArea.setVisibility(View.GONE);
 
+        // button controlling if that expandable area is visible
         ToggleButton expandCollapseCheck = view.findViewById(R.id.expand_collapse_button);
         expandCollapseCheck.setChecked(false);
         expandCollapseCheck.setOnCheckedChangeListener(
