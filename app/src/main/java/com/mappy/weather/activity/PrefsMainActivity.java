@@ -16,6 +16,7 @@ import com.mappy.weather.R;
 import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.WorkHelper;
 import com.mappy.weather.util.forecast.Cache;
+import com.mappy.weather.widget.WeatherWidget;
 
 public class PrefsMainActivity extends AppCompatActivity
 {
@@ -118,6 +119,7 @@ public class PrefsMainActivity extends AppCompatActivity
         if (fetchFrequencyHours < 0)
             return false;
 
+        int oldNumHoursOnWidget = Preferences.GetInt(this, Preferences.KEY_NUM_HOURS_ON_WIDGET, Preferences.DefaultNumHoursOnWidget);
         int numHoursOnWidget = GetEditValue(mNumHoursOnWidgetEdit, "numHoursOnWidget");
         if (numHoursOnWidget < 0)
             return false;
@@ -140,6 +142,8 @@ public class PrefsMainActivity extends AppCompatActivity
         // now we have completed, if there were no errors...
         if (needsFetch)
             ForceFetch();
+        else if (numHoursOnWidget != oldNumHoursOnWidget)
+            WeatherWidget.HourlyWorker_Now(this); // just repaint
 
         return true;
     }
