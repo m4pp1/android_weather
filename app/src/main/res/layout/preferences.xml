@@ -38,11 +38,13 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <!-- while we only have one group again, this is redundant
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/heading_text_h"
                         android:autoSizeTextType="uniform"
                         android:text="@string/prefs_heading_general" />
+                    -->
 
                     <TableLayout
                         android:layout_width="match_parent"
