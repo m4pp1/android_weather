@@ -48,7 +48,7 @@ import java.util.Date;
 
 public class WeatherActivity
     extends AppCompatActivity
-    implements ElementRangeAdapter.Callback
+    implements WeatherElementConfigAdapter.Callback
 {
     private static final String TAG = "Weather.Activity";
 
@@ -549,7 +549,7 @@ public class WeatherActivity
     // Element bottom UI
     //
 
-    private ElementRangeAdapter mElementRangeAdapter;
+    private WeatherElementConfigAdapter mElementRangeAdapter;
 
     void InitElementUI()
     {
@@ -558,7 +558,7 @@ public class WeatherActivity
 
         // ranges
         ListView rangesListView = findViewById(R.id.listview_element_ranges);
-        ElementRangeAdapter adapter = new ElementRangeAdapter(this, rangesListView, R.layout.preferences_element_range_row, validElements, this);
+        WeatherElementConfigAdapter adapter = new WeatherElementConfigAdapter(this, rangesListView, R.layout.weather_activity_bot_element, validElements, this);
         rangesListView.setAdapter(adapter);
         mElementRangeAdapter = adapter;
 

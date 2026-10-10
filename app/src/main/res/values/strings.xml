@@ -94,7 +94,6 @@
     </string-array>
     <string name="prefs_enable_element_ranges">Enable ranges:</string>
 
-    <string name="prefs_heading_ranges">Ranges</string>
     <string name="prefs_reset_element_ranges">Reset all</string>
     <string name="prefs_range_check_text">Range</string>
     <string name="prefs_range_to_text">...</string>

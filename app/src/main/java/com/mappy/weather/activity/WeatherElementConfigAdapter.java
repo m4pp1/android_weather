@@ -23,7 +23,7 @@ import com.mappy.weather.util.forecast.Forecast;
 
 import java.util.ArrayList;
 
-class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
+class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
 {
     interface Callback
     {
@@ -32,7 +32,7 @@ class ElementRangeAdapter extends ArrayAdapter<Forecast.Element>
         void OnRangesChanged();
     }
 
-    ElementRangeAdapter(Context applicationContext, ListView listView, @LayoutRes int resource, ArrayList<Forecast.Element> elements, Callback callback)
+    WeatherElementConfigAdapter(Context applicationContext, ListView listView, @LayoutRes int resource, ArrayList<Forecast.Element> elements, Callback callback)
     {
         super(applicationContext, resource, elements);
         mListView = listView;
