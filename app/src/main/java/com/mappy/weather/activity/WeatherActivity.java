@@ -572,10 +572,13 @@ public class WeatherActivity
         Button resetButton = findViewById(R.id.button_reset_element_ranges);
         resetButton.setOnClickListener(v ->
             {
-            for(Forecast.Element element : validElements)
-                element.mRange.ResetToDefaults();
-            adapter.notifyDataSetChanged();
-            });
+                for(Forecast.Element element : validElements)
+                    element.mRange.ResetToDefaults();
+                adapter.notifyDataSetChanged();
+
+                mWeatherAdapter.RefreshColumns(mEnabledColumns);
+            }
+        );
     }
 
     // ElementRangeAdapter.Callback
