@@ -32,11 +32,12 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
 
     static class ViewHolder extends RecyclerView.ViewHolder
     {
-        ViewHolder(View view)
+        ViewHolder(View view, Callback callback)
         {
             super(view);
 
             mMain = view;
+            mCallback = callback;
 
             mElementVisibleCheck = view.findViewById(R.id.element_visible);
 
@@ -49,7 +50,109 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
             mMaxEdit = view.findViewById(R.id.range_max);
         }
 
+        void Bind(Forecast.Element element, boolean canExpand)
+        {
+            // element is checked, ie. will be visible in the main activity
+            boolean isVisible = mCallback.IsElementVisible(element);
+            mElementVisibleCheck.setText(element.mName);
+            mElementVisibleCheck.setOnCheckedChangeListener(null);
+            mElementVisibleCheck.setChecked(isVisible);
+            mElementVisibleCheck.setOnCheckedChangeListener(
+                (buttonView, isChecked) ->
+                {
+                    mCallback.OnChangedElementVisible(element, isChecked);
+                }
+            );
+
+            // expandable area containing range settings
+            mExpandedArea.setVisibility(View.GONE);
+
+            // button controlling if that expandable area is visible
+            mExpandToggle.setChecked(false);
+            mExpandToggle.setOnCheckedChangeListener(
+                (buttonView, isChecked) ->
+                {
+                    // TODO: ideally this would also check the expanded area is visible,
+                    //       happens when item is at the bottom of the screen
+                    mExpandedArea.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                }
+            );
+            mExpandToggle.setVisibility(canExpand ? View.VISIBLE : View.GONE);
+
+            boolean isDecimal =
+                element.mType == Forecast.Element.Type.IntPercent ||
+                element.mType == Forecast.Element.Type.IntUVIndex;
+
+            // TODO: we also somehow have to deal with range conversion for fahrenheit values,
+            //       probably we display in local units, but always store in celsius
+            // TODO: using a physical keyboard on the emulator causes the edit to close and the
+            //       list to reset, idk why - not a huge deal
+            mMinEdit.setOnEditorActionListener(null);
+            mMaxEdit.setOnEditorActionListener(null);
+
+            SetEditValue(mMinEdit, element.mRange.mMin, isDecimal);
+            SetEditValue(mMaxEdit, element.mRange.mMax, isDecimal);
+
+            TextView.OnEditorActionListener listener =
+                (v, actionId, event) ->
+                {
+                    if (actionId == EditorInfo.IME_ACTION_DONE)
+                    {
+                        OnElementRangeChanged(element);
+                        // if we 'return true' here, it stops the keyboard closing. imo that's bad
+                    }
+
+                    return false;
+                };
+
+            mMinEdit.setOnEditorActionListener(listener);
+            mMaxEdit.setOnEditorActionListener(listener);
+
+            mRangeVisibleCheck.setOnCheckedChangeListener(null);
+            mRangeVisibleCheck.setChecked(element.mRange.mVisible);
+            mRangeVisibleCheck.setOnCheckedChangeListener(
+                (buttonView, isChecked) ->
+                {
+                    OnElementRangeChanged(element);
+                    UpdateRangeEditsVisibility();
+                }
+            );
+            UpdateRangeEditsVisibility();
+        }
+
+        void UpdateRangeEditsVisibility()
+        {
+            boolean rangeVisible = mRangeVisibleCheck.isChecked();
+
+            mMinEdit.setEnabled(rangeVisible);
+            mMaxEdit.setEnabled(rangeVisible);
+        }
+
+        void OnElementRangeChanged(Forecast.Element element)
+        {
+            element.mRange.mMin = GetEditValue(mMinEdit);
+            element.mRange.mMax = GetEditValue(mMaxEdit);
+            element.mRange.mVisible = mRangeVisibleCheck.isChecked();
+
+            mCallback.OnRangesChanged();
+        }
+
+        void SetEditValue(EditText editText, float value, boolean isDecimal)
+        {
+            editText.setText(isDecimal ? Integer.toString((int)value) : Float.toString(value));
+
+            int inputType = InputType.TYPE_CLASS_NUMBER | (isDecimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0);
+            editText.setInputType(inputType);
+        }
+
+        float GetEditValue(EditText editText)
+        {
+            String text = String.valueOf(editText.getText());
+            return Float.parseFloat(text);
+        }
+
         final View mMain;
+        final Callback mCallback;
 
         final CheckBox mElementVisibleCheck;
         final ToggleButton mExpandToggle;
@@ -74,7 +177,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
     {
         LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
         View view = layoutInflater.inflate(mResource, parent, false);
-        return new ViewHolder(view);
+        return new ViewHolder(view, mCallback);
     }
 
     @Override
@@ -87,80 +190,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
     public void onBindViewHolder(@NonNull ViewHolder holder, int position)
     {
         Forecast.Element element = mElements.get(position);
-
-        // element is checked, ie. will be visible in the main activity
-        CheckBox elementVisibleCheck = holder.mElementVisibleCheck;
-        boolean isVisible = mCallback.IsElementVisible(element);
-        elementVisibleCheck.setText(element.mName);
-        elementVisibleCheck.setOnCheckedChangeListener(null);
-        elementVisibleCheck.setChecked(isVisible);
-        elementVisibleCheck.setOnCheckedChangeListener(
-            (buttonView, isChecked) ->
-            {
-                mCallback.OnChangedElementVisible(element, isChecked);
-            }
-        );
-
-        // expandable area containing range settings
-        LinearLayout expandedArea = holder.mExpandedArea;
-        expandedArea.setVisibility(View.GONE);
-
-        // button controlling if that expandable area is visible
-        ToggleButton expandCollapseCheck = holder.mExpandToggle;
-        expandCollapseCheck.setChecked(false);
-        expandCollapseCheck.setOnCheckedChangeListener(
-            (buttonView, isChecked) ->
-            {
-                // TODO: ideally this would also check the expanded area is visible,
-                //       happens when item is at the bottom of the screen
-                expandedArea.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-            }
-        );
-        expandCollapseCheck.setVisibility(mCanExpand ? View.VISIBLE : View.GONE);
-
-        boolean isDecimal =
-            element.mType == Forecast.Element.Type.IntPercent ||
-            element.mType == Forecast.Element.Type.IntUVIndex;
-
-        // TODO: we also somehow have to deal with range conversion for fahrenheit values,
-        //       probably we display in local units, but always store in celsius
-        // TODO: using a physical keyboard on the emulator causes the edit to close and the
-        //       list to reset, idk why - not a huge deal
-        EditText editRangeMin = holder.mMinEdit;
-        EditText editRangeMax = holder.mMaxEdit;
-
-        editRangeMin.setOnEditorActionListener(null);
-        editRangeMax.setOnEditorActionListener(null);
-
-        SetEditValue(editRangeMin, element.mRange.mMin, isDecimal);
-        SetEditValue(editRangeMax, element.mRange.mMax, isDecimal);
-
-        TextView.OnEditorActionListener listener =
-            (v, actionId, event) ->
-            {
-                if (actionId == EditorInfo.IME_ACTION_DONE)
-                {
-                    OnElementRangeChanged(holder, element);
-                    // if we 'return true' here, it stops the keyboard closing. imo that's bad
-                }
-
-                return false;
-            };
-
-        editRangeMin.setOnEditorActionListener(listener);
-        editRangeMax.setOnEditorActionListener(listener);
-
-        CheckBox rangeVisibleCheck = holder.mRangeVisibleCheck;
-        rangeVisibleCheck.setOnCheckedChangeListener(null);
-        rangeVisibleCheck.setChecked(element.mRange.mVisible);
-        rangeVisibleCheck.setOnCheckedChangeListener(
-            (buttonView, isChecked) ->
-            {
-                OnElementRangeChanged(holder, element);
-                UpdateRangeEditsVisibility(holder);
-            }
-        );
-        UpdateRangeEditsVisibility(holder);
+        holder.Bind(element, mCanExpand);
     }
 
     public int GetRowHeight(ViewGroup parent)
@@ -169,37 +199,6 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
         View main = holder.mMain;
         main.measure(0,0);
         return main.getMeasuredHeight();
-    }
-
-    void UpdateRangeEditsVisibility(ViewHolder viewHolder)
-    {
-        boolean rangeVisible = viewHolder.mRangeVisibleCheck.isChecked();
-
-        viewHolder.mMinEdit.setEnabled(rangeVisible);
-        viewHolder.mMaxEdit.setEnabled(rangeVisible);
-    }
-
-    void OnElementRangeChanged(ViewHolder holder, Forecast.Element element)
-    {
-        element.mRange.mMin = GetEditValue(holder.mMinEdit);
-        element.mRange.mMax = GetEditValue(holder.mMaxEdit);
-        element.mRange.mVisible = holder.mRangeVisibleCheck.isChecked();
-
-        mCallback.OnRangesChanged();
-    }
-
-    void SetEditValue(EditText editText, float value, boolean isDecimal)
-    {
-        editText.setText(isDecimal ? Integer.toString((int)value) : Float.toString(value));
-
-        int inputType = InputType.TYPE_CLASS_NUMBER | (isDecimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0);
-        editText.setInputType(inputType);
-    }
-
-    float GetEditValue(EditText editText)
-    {
-        String text = String.valueOf(editText.getText());
-        return Float.parseFloat(text);
     }
 
     final RecyclerView mListView;
