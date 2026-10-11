@@ -122,10 +122,24 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
             (buttonView, isChecked) ->
             {
                 OnElementRangeChanged(finalView, element);
+                UpdateRangeEditsVisibility(finalView);
             }
         );
+        UpdateRangeEditsVisibility(finalView);
 
         return view;
+    }
+
+    void UpdateRangeEditsVisibility(View rowView)
+    {
+        CheckBox visibleCheck = rowView.findViewById(R.id.range_visible);
+        boolean rangeVisible = visibleCheck.isChecked();
+
+        EditText minEditText = rowView.findViewById(R.id.range_min);
+        EditText maxEditText = rowView.findViewById(R.id.range_max);
+
+        minEditText.setEnabled(rangeVisible);
+        maxEditText.setEnabled(rangeVisible);
     }
 
     void OnElementRangeChanged(View rowView, Forecast.Element element)
