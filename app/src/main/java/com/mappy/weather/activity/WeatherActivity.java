@@ -557,16 +557,21 @@ public class WeatherActivity
         final int numVisibleElements = Math.min(validElements.size(), 4);
 
         // ranges
-        ListView rangesListView = findViewById(R.id.listview_element_ranges);
+        RecyclerView rangesListView = findViewById(R.id.listview_element_ranges);
+
         WeatherElementConfigAdapter adapter = new WeatherElementConfigAdapter(this, rangesListView, R.layout.weather_activity_bot_element, validElements, this);
         rangesListView.setAdapter(adapter);
         mElementRangeAdapter = adapter;
 
-        // resize listview so all items are visible
-        View listItem = adapter.getView(0, null, rangesListView);
-        listItem.measure(0,0);
+        // resize listview so all items are visible.
+        // this is more of a faff with RecyclerView
+        // - we have to set a(ny) LayoutManager first
+        // - it looked like creating one with a custom onMeasure() might work,
+        //   but state.getItemCount() always comes out as 0
+        rangesListView.setLayoutManager(new LinearLayoutManager(this));
+        int rowHeight = adapter.GetRowHeight(rangesListView);
         ViewGroup.LayoutParams layoutParams = rangesListView.getLayoutParams();
-        layoutParams.height = listItem.getMeasuredHeight() * numVisibleElements;
+        layoutParams.height = rowHeight * numVisibleElements;
         rangesListView.setLayoutParams(layoutParams);
 
         Button resetButton = findViewById(R.id.button_reset_element_ranges);

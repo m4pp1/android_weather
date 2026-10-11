@@ -6,24 +6,22 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.ToggleButton;
 
-import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.mappy.weather.R;
 import com.mappy.weather.util.forecast.Forecast;
 
 import java.util.ArrayList;
 
-class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
+class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementConfigAdapter.ViewHolder>
 {
     interface Callback
     {
@@ -32,9 +30,37 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         void OnRangesChanged();
     }
 
-    WeatherElementConfigAdapter(Context applicationContext, ListView listView, @LayoutRes int resource, ArrayList<Forecast.Element> elements, Callback callback)
+    static class ViewHolder extends RecyclerView.ViewHolder
     {
-        super(applicationContext, resource, elements);
+        ViewHolder(View view)
+        {
+            super(view);
+
+            mMain = view;
+
+            mElementVisibleCheck = view.findViewById(R.id.element_visible);
+
+            mExpandToggle = view.findViewById(R.id.expand_collapse_button);
+            mExpandedArea = view.findViewById(R.id.element_expanded_area);
+            mExpandedArea.setVisibility(View.GONE); // we want our auto-sizing based on collapsed views
+
+            mRangeVisibleCheck = view.findViewById(R.id.range_visible);
+            mMinEdit = view.findViewById(R.id.range_min);
+            mMaxEdit = view.findViewById(R.id.range_max);
+        }
+
+        final View mMain;
+
+        final CheckBox mElementVisibleCheck;
+        final ToggleButton mExpandToggle;
+        final LinearLayout mExpandedArea;
+
+        final CheckBox mRangeVisibleCheck;
+        final EditText mMinEdit, mMaxEdit;
+    };
+
+    WeatherElementConfigAdapter(Context applicationContext, RecyclerView listView, @LayoutRes int resource, ArrayList<Forecast.Element> elements, Callback callback)
+    {
         mListView = listView;
         mResource = resource;
         mElements = elements;
@@ -42,19 +68,28 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         mCanExpand = WeatherRecordAdapter.RangesEnabled(applicationContext);
     }
 
-    // arguably this has reached the point where it warrants using a RecyclerView
     @NonNull
     @Override
-    public View getView(int position, View view, ViewGroup parent)
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
     {
         LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+        View view = layoutInflater.inflate(mResource, parent, false);
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public int getItemCount()
+    {
+        return mElements.size();
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position)
+    {
         Forecast.Element element = mElements.get(position);
-        if (view == null)
-            view = layoutInflater.inflate(mResource, null);
-        View finalView = view;
 
         // element is checked, ie. will be visible in the main activity
-        CheckBox elementVisibleCheck = view.findViewById(R.id.element_visible);
+        CheckBox elementVisibleCheck = holder.mElementVisibleCheck;
         boolean isVisible = mCallback.IsElementVisible(element);
         elementVisibleCheck.setText(element.mName);
         elementVisibleCheck.setOnCheckedChangeListener(null);
@@ -67,11 +102,11 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         );
 
         // expandable area containing range settings
-        LinearLayout expandedArea = view.findViewById(R.id.element_expanded_area);
+        LinearLayout expandedArea = holder.mExpandedArea;
         expandedArea.setVisibility(View.GONE);
 
         // button controlling if that expandable area is visible
-        ToggleButton expandCollapseCheck = view.findViewById(R.id.expand_collapse_button);
+        ToggleButton expandCollapseCheck = holder.mExpandToggle;
         expandCollapseCheck.setChecked(false);
         expandCollapseCheck.setOnCheckedChangeListener(
             (buttonView, isChecked) ->
@@ -91,8 +126,8 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         //       probably we display in local units, but always store in celsius
         // TODO: using a physical keyboard on the emulator causes the edit to close and the
         //       list to reset, idk why - not a huge deal
-        EditText editRangeMin = view.findViewById(R.id.range_min);
-        EditText editRangeMax = view.findViewById(R.id.range_max);
+        EditText editRangeMin = holder.mMinEdit;
+        EditText editRangeMax = holder.mMaxEdit;
 
         editRangeMin.setOnEditorActionListener(null);
         editRangeMax.setOnEditorActionListener(null);
@@ -105,7 +140,7 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
             {
                 if (actionId == EditorInfo.IME_ACTION_DONE)
                 {
-                    OnElementRangeChanged(finalView, element);
+                    OnElementRangeChanged(holder, element);
                     // if we 'return true' here, it stops the keyboard closing. imo that's bad
                 }
 
@@ -115,39 +150,40 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         editRangeMin.setOnEditorActionListener(listener);
         editRangeMax.setOnEditorActionListener(listener);
 
-        CheckBox rangeVisibleCheck = view.findViewById(R.id.range_visible);
+        CheckBox rangeVisibleCheck = holder.mRangeVisibleCheck;
         rangeVisibleCheck.setOnCheckedChangeListener(null);
         rangeVisibleCheck.setChecked(element.mRange.mVisible);
         rangeVisibleCheck.setOnCheckedChangeListener(
             (buttonView, isChecked) ->
             {
-                OnElementRangeChanged(finalView, element);
-                UpdateRangeEditsVisibility(finalView);
+                OnElementRangeChanged(holder, element);
+                UpdateRangeEditsVisibility(holder);
             }
         );
-        UpdateRangeEditsVisibility(finalView);
-
-        return view;
+        UpdateRangeEditsVisibility(holder);
     }
 
-    void UpdateRangeEditsVisibility(View rowView)
+    public int GetRowHeight(ViewGroup parent)
     {
-        CheckBox visibleCheck = rowView.findViewById(R.id.range_visible);
-        boolean rangeVisible = visibleCheck.isChecked();
-
-        EditText minEditText = rowView.findViewById(R.id.range_min);
-        EditText maxEditText = rowView.findViewById(R.id.range_max);
-
-        minEditText.setEnabled(rangeVisible);
-        maxEditText.setEnabled(rangeVisible);
+        ViewHolder holder = onCreateViewHolder(parent, 0);
+        View main = holder.mMain;
+        main.measure(0,0);
+        return main.getMeasuredHeight();
     }
 
-    void OnElementRangeChanged(View rowView, Forecast.Element element)
+    void UpdateRangeEditsVisibility(ViewHolder viewHolder)
     {
-        element.mRange.mMin = GetEditValue(rowView, R.id.range_min);
-        element.mRange.mMax = GetEditValue(rowView, R.id.range_max);
-        CheckBox visibleCheck = rowView.findViewById(R.id.range_visible);
-        element.mRange.mVisible = visibleCheck.isChecked();
+        boolean rangeVisible = viewHolder.mRangeVisibleCheck.isChecked();
+
+        viewHolder.mMinEdit.setEnabled(rangeVisible);
+        viewHolder.mMaxEdit.setEnabled(rangeVisible);
+    }
+
+    void OnElementRangeChanged(ViewHolder holder, Forecast.Element element)
+    {
+        element.mRange.mMin = GetEditValue(holder.mMinEdit);
+        element.mRange.mMax = GetEditValue(holder.mMaxEdit);
+        element.mRange.mVisible = holder.mRangeVisibleCheck.isChecked();
 
         mCallback.OnRangesChanged();
     }
@@ -160,14 +196,13 @@ class WeatherElementConfigAdapter extends ArrayAdapter<Forecast.Element>
         editText.setInputType(inputType);
     }
 
-    float GetEditValue(View childView, @IdRes int editIdRes)
+    float GetEditValue(EditText editText)
     {
-        EditText editText = childView.findViewById(editIdRes);
         String text = String.valueOf(editText.getText());
         return Float.parseFloat(text);
     }
 
-    final ListView mListView;
+    final RecyclerView mListView;
     final @LayoutRes int mResource;
     final ArrayList<Forecast.Element> mElements;
     final Callback mCallback;
