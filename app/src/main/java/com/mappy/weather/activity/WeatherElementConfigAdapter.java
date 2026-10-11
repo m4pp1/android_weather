@@ -50,7 +50,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
             mMaxEdit = view.findViewById(R.id.range_max);
         }
 
-        void Bind(Forecast.Element element, boolean canExpand)
+        void Bind(Forecast.Element element)
         {
             // element is checked, ie. will be visible in the main activity
             boolean isVisible = mCallback.IsElementVisible(element);
@@ -61,6 +61,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
                 (buttonView, isChecked) ->
                 {
                     mCallback.OnChangedElementVisible(element, isChecked);
+                    UpdateExpandToggleVisibility();
                 }
             );
 
@@ -77,7 +78,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
                     mExpandedArea.setVisibility(isChecked ? View.VISIBLE : View.GONE);
                 }
             );
-            mExpandToggle.setVisibility(canExpand ? View.VISIBLE : View.GONE);
+            UpdateExpandToggleVisibility();
 
             boolean isDecimal =
                 element.mType == Forecast.Element.Type.IntPercent ||
@@ -128,6 +129,26 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
             mMaxEdit.setEnabled(rangeVisible);
         }
 
+        void UpdateExpandToggleVisibility()
+        {
+            Context context = mMain.getContext();
+
+            boolean canExpand = WeatherRecordAdapter.RangesEnabled(context);
+            canExpand &= mElementVisibleCheck.isChecked();
+
+            // note: in this case we want View.INVISIBLE
+            // as we don't want it being hidden affecting the row height
+            mExpandToggle.setVisibility(canExpand ? View.VISIBLE : View.INVISIBLE);
+
+            // if, for either reason, we can't allow the expand icon
+            // reset expand state
+            if (!canExpand)
+            {
+                mExpandToggle.setChecked(false);
+                mExpandedArea.setVisibility(View.GONE);
+            }
+        }
+
         void OnElementRangeChanged(Forecast.Element element)
         {
             element.mRange.mMin = GetEditValue(mMinEdit);
@@ -168,7 +189,6 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
         mResource = resource;
         mElements = elements;
         mCallback = callback;
-        mCanExpand = WeatherRecordAdapter.RangesEnabled(applicationContext);
     }
 
     @NonNull
@@ -190,7 +210,7 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
     public void onBindViewHolder(@NonNull ViewHolder holder, int position)
     {
         Forecast.Element element = mElements.get(position);
-        holder.Bind(element, mCanExpand);
+        holder.Bind(element);
     }
 
     public int GetRowHeight(ViewGroup parent)
@@ -205,5 +225,4 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
     final @LayoutRes int mResource;
     final ArrayList<Forecast.Element> mElements;
     final Callback mCallback;
-    boolean mCanExpand;
 }
