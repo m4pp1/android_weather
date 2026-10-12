@@ -80,7 +80,7 @@ public class Preferences
     public final static String KEY_LOCATIONS = "Locations";
     public final static String KEY_WIDGET_ID_TO_LOCATION_MAP = "WidgetToLocation";
 
-    public final static String KEY_DEBUG = "debug";
+    public final static String KEY_BOTTOM_EXPANDED = "BottomExpanded";
 
     // annoyingly we can't use putStringSet() as it stores as a HashSet<>, ie. unordered set
     private static final String KEY_COLUMNS = "COLUMNS";

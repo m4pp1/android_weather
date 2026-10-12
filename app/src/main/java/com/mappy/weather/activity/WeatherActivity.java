@@ -15,7 +15,6 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -463,13 +462,13 @@ public class WeatherActivity
     void InitBottomUI()
     {
         CheckBox showCheckBox = findViewById(R.id.weather_cfg_bot_visible);
-        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_DEBUG, false);
+        boolean debugs = com.mappy.weather.common.Preferences.GetBool(this, Preferences.KEY_BOTTOM_EXPANDED, false);
         showCheckBox.setChecked(debugs);
         showCheckBox.setOnCheckedChangeListener(
                 (buttonView, isChecked) ->
                     {
                     ShowBottom(isChecked);
-                    com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_DEBUG, isChecked);
+                    com.mappy.weather.common.Preferences.SetBool(this, Preferences.KEY_BOTTOM_EXPANDED, isChecked);
                     });
         ShowBottom(showCheckBox.isChecked());
 
