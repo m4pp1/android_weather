@@ -438,6 +438,7 @@ public class WeatherActivity
 
     enum BottomView
     {
+        None,
         ConfigElements,
         Debug,
     };
@@ -484,7 +485,12 @@ public class WeatherActivity
 
     void SetBottomView(BottomView bottomView)
     {
-        LinearLayout layout = findViewById(R.id.weather_cfg_bot_debug);
+        LinearLayout layout;
+
+        layout = findViewById(R.id.weather_cfg_footer_group);
+        layout.setVisibility((bottomView != BottomView.None) ? View.VISIBLE : View.GONE);
+
+        layout = findViewById(R.id.weather_cfg_bot_debug);
         layout.setVisibility((bottomView == BottomView.Debug) ? View.VISIBLE : View.GONE);
 
         layout = findViewById(R.id.weather_cfg_bot_elements);
