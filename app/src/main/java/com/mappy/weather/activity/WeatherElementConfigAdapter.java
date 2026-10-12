@@ -84,8 +84,8 @@ class WeatherElementConfigAdapter extends RecyclerView.Adapter<WeatherElementCon
                 element.mType == Forecast.Element.Type.IntPercent ||
                 element.mType == Forecast.Element.Type.IntUVIndex;
 
-            // TODO: using a physical keyboard on the emulator causes the edit to close and the
-            //       list to reset, idk why - not a huge deal
+            // TODO: we also somehow have to deal with range conversion for fahrenheit values,
+            //       probably we display in local units, but always store in celsius
             mMinEdit.setOnEditorActionListener(null);
             mMaxEdit.setOnEditorActionListener(null);
 
