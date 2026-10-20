@@ -133,6 +133,13 @@ public class WeatherWidget
             }
             view.setImageViewResource(R.id.rep_icon_svg, icon);
 
+            // TODO: read Element per topElement/botElement, and add to Preferences
+            // TODO: hopefully have some control over color
+            final int max = 100;
+            float rainFullness = formattingData.GetFullness(record, Forecast.Record.ELEMENT_RAIN_MM);
+            int value = (int)(rainFullness * (float)max);//int value = (hourIndex * max) / MaxHours;
+            view.setProgressBar(R.id.rep_fill_centre, max, value, false);
+
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);
         }
 

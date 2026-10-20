@@ -54,17 +54,32 @@
             android:textAlignment="center"
             android:textColor="@android:color/white" />
 
-        <ImageView
-            android:id="@+id/rep_icon_svg"
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_gravity="center_vertical"
-            android:layout_weight="1.5"
-            android:scaleType="fitCenter"
-            android:scaleX="2"
-            android:scaleY="2"
-            android:visibility="visible"
-            app:srcCompat="@drawable/weather_d_01" />
+            android:layout_weight="1.5">
+
+            <ProgressBar
+                android:id="@+id/rep_fill_centre"
+                style="@style/Widget.ProgressBar.Vertical"
+                android:layout_width="match_parent"
+                android:layout_height="fill_parent"
+                android:progress="25"
+                android:progressBackgroundTint="@android:color/transparent"
+                android:progressTint="#3F51B5" />
+
+            <ImageView
+                android:id="@+id/rep_icon_svg"
+                android:layout_width="match_parent"
+                android:layout_height="fill_parent"
+                android:layout_gravity="center_vertical"
+                android:scaleType="fitCenter"
+                android:scaleX="2"
+                android:scaleY="2"
+                android:visibility="visible"
+                app:srcCompat="@drawable/weather_d_01" />
+
+        </RelativeLayout>
 
         <TextView
             android:id="@+id/rep_bot"
