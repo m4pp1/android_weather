@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.StrictMode;
 import android.widget.RemoteViews;
 
@@ -94,6 +95,7 @@ public class WeatherWidget
         Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Top);
         Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Bottom);
 
+        final boolean debugFullness = true;
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
         formattingData.mWidgetMode = true;
         int numValidRecords = 0;
@@ -134,11 +136,20 @@ public class WeatherWidget
             view.setImageViewResource(R.id.rep_icon_svg, icon);
 
             // TODO: read Element per topElement/botElement, and add to Preferences
-            // TODO: hopefully have some control over color
             final int max = 100;
-            float rainFullness = formattingData.GetFullness(record, Forecast.Record.ELEMENT_RAIN_MM);
-            int value = (int)(rainFullness * (float)max);//int value = (hourIndex * max) / MaxHours;
+            Forecast.Element element = Forecast.Record.ELEMENT_RAIN_MM;
+            float rainFullness = formattingData.GetFullness(record, element);
+            int value = debugFullness
+                ? ((hourIndex + 1) * max) / MaxHours
+                : (int)(rainFullness * (float)max);
             view.setProgressBar(R.id.rep_fill_centre, max, value, false);
+            if (element.mRange != null)
+            {
+                int colour = element.mRange.mColour;
+                //colour &= 0xffffff;
+                //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
+                view.setColorStateList(R.id.rep_fill_centre, "setProgressTintList", ColorStateList.valueOf(colour));
+            }
 
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);
         }

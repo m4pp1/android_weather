@@ -189,7 +189,7 @@ public class Forecast implements Serializable
         static public final float TempMin = 9.0f;
         static public final float TempMax = 20.0f;
 
-        static final @ColorInt int COLOR_RAIN = Color.BLUE;
+        static final @ColorInt int COLOR_RAIN = /*Color.BLUE*/Color.parseColor("#3F51B5");
         static final @ColorInt int COLOR_TEMP = Color.CYAN;
 
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
