@@ -65,8 +65,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="fill_parent"
                 android:progress="25"
-                android:progressBackgroundTint="@android:color/transparent"
-                android:progressTint="#3F51B5" />
+                android:progressTint="#3F51B5"
+                />
 
             <ImageView
                 android:id="@+id/rep_icon_svg"
