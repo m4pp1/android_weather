@@ -1,11 +1,13 @@
 package com.mappy.weather.activity;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -47,8 +49,9 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         // create the parts, associating each with resource ids we'll use later
         // mPartPreviews[].mElement will be fetched from Preferences as part of this initialization
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top, PartPreview.Type.Text));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot, PartPreview.Type.Text));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress, R.id.widget_data_mid_progress, R.id.rep_fill_centre, PartPreview.Type.Progress));
 
         // set mPartPreviews[].mInitialSelection from mPartPreviews[].mElement
         ArrayList<String> elementNames = new ArrayList<>();
@@ -82,8 +85,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         // setup each part
         for(PartPreview preview : mPartPreviews)
         {
-            preview.mSpinner = findViewById(preview.mIdResSpinner);
-            preview.mTextView = findViewById(preview.mIdResTextView);
+            preview.FindResources(this);
 
             preview.mSpinner.setAdapter(spinnerAdapter);
             if (preview.mInitialSelection != -1)
@@ -125,8 +127,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         {
             int index = preview.mSpinner.getSelectedItemPosition();
             Forecast.Element element = mValidElements.get(index);
-            String text = formattingData.FormatRecordText(this, record, element);
-            preview.mTextView.setText(text);
+            preview.SetFromRecord(this, record, element, formattingData);
         }
 
         TextView timeText = findViewById(R.id.rep_time);
@@ -153,12 +154,49 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
     static class PartPreview
     {
-        PartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResTextView)
+        enum Type
+        {
+            Text,
+            Progress,
+        };
+
+        PartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResOther, Type type)
         {
             mPart = part;
             mIdResSpinner = idResSpinner;
-            mIdResTextView = idResTextView;
+            mIdResOther = idResOther;
             mElement = Forecast.Record.GetElementForName(context, part);
+            mType = type;
+        }
+
+        void FindResources(AppCompatActivity activity)
+        {
+            mSpinner = activity.findViewById(mIdResSpinner);
+            switch(mType)
+            {
+                case Text:
+                    mTextView = activity.findViewById(mIdResOther);
+                    break;
+                case Progress:
+                    mProgressBar = activity.findViewById(mIdResOther);
+                    break;
+            }
+        }
+
+        void SetFromRecord(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData)
+        {
+            switch(mType)
+            {
+                case Text:
+                    String text = formattingData.FormatRecordText(context, record, element);
+                    mTextView.setText(text);
+                    break;
+                case Progress:
+                    float fullness = formattingData.GetFullness(record, element);
+                    mProgressBar.setProgress((int)(fullness * 100.0));
+                    mProgressBar.setProgressTintList(ColorStateList.valueOf(element.mRange.mColour));
+                    break;
+            }
         }
 
         boolean Save(Context context, ArrayList<Forecast.Element> validElements)
@@ -182,11 +220,14 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         final Forecast.WidgetPart mPart;
         final int mIdResSpinner;
-        final int mIdResTextView;
+        final int mIdResOther;
         final Forecast.Element mElement;
+        final Type mType;
         int mInitialSelection = -1;
         Spinner mSpinner;
+
         TextView mTextView;
+        ProgressBar mProgressBar;
     };
     ArrayList<PartPreview> mPartPreviews = new ArrayList<>();
 }

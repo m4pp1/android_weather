@@ -28,6 +28,8 @@ public class Forecast implements Serializable
 {
     private static final String TAG = "Weather.Forecast";
 
+    private static final @ColorInt int DefaultBlue = Color.parseColor("#3F51B5");
+
     //
     // might ultimately want to group all the settings into a single key
     // and change this to implement Serializable, per Record
@@ -45,7 +47,7 @@ public class Forecast implements Serializable
 
         public ElementRange(float min, float max)
         {
-            this(min, max, Color.BLUE);
+            this(min, max, DefaultBlue);
         }
 
         public void ResetToDefaults()
@@ -147,14 +149,17 @@ public class Forecast implements Serializable
     {
         Top,
         Bottom,
+        MidProgress,
     };
 
     static public String GetKeyForWidgetPart(WidgetPart part)
     {
         if (part == WidgetPart.Top)
             return Preferences.KEY_WIDGET_ELEMENT_TOP;
-        else
+        else if (part == WidgetPart.Bottom)
             return Preferences.KEY_WIDGET_ELEMENT_BOT;
+        else
+            return Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS;
     }
 
 
@@ -189,7 +194,7 @@ public class Forecast implements Serializable
         static public final float TempMin = 9.0f;
         static public final float TempMax = 20.0f;
 
-        static final @ColorInt int COLOR_RAIN = /*Color.BLUE*/Color.parseColor("#3F51B5");
+        static final @ColorInt int COLOR_RAIN = DefaultBlue;
         static final @ColorInt int COLOR_TEMP = Color.CYAN;
 
         static public final Element ELEMENT_DATE = new Element(Element.Type.Date, "Date", "Time");
@@ -242,8 +247,10 @@ public class Forecast implements Serializable
             Element def;
             if (part == WidgetPart.Top)
                 def = ELEMENT_RAIN_CHANCE;
-            else
+            else if (part == WidgetPart.Bottom)
                 def = ELEMENT_TEMP_ACTUAL;
+            else
+                def = ELEMENT_RAIN_MM;
 
             String value = Preferences.GetString(context, key, null);
             if (value != null)

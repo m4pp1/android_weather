@@ -94,8 +94,9 @@ public class WeatherWidget
 
         Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Top);
         Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Bottom);
+        Forecast.Element midElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.MidProgress);
 
-        final boolean debugFullness = true;
+        final boolean debugFullness = false;
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
         formattingData.mWidgetMode = true;
         int numValidRecords = 0;
@@ -135,20 +136,22 @@ public class WeatherWidget
             }
             view.setImageViewResource(R.id.rep_icon_svg, icon);
 
-            // TODO: read Element per topElement/botElement, and add to Preferences
-            final int max = 100;
-            Forecast.Element element = Forecast.Record.ELEMENT_RAIN_MM;
-            float rainFullness = formattingData.GetFullness(record, element);
-            int value = debugFullness
-                ? ((hourIndex + 1) * max) / MaxHours
-                : (int)(rainFullness * (float)max);
-            view.setProgressBar(R.id.rep_fill_centre, max, value, false);
-            if (element.mRange != null)
             {
-                int colour = element.mRange.mColour;
-                //colour &= 0xffffff;
-                //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
-                view.setColorStateList(R.id.rep_fill_centre, "setProgressTintList", ColorStateList.valueOf(colour));
+                final Forecast.Element element = midElement;
+
+                final int max = 100;
+                float rainFullness = formattingData.GetFullness(record, element);
+                int value = debugFullness
+                        ? ((hourIndex + 1) * max) / MaxHours
+                        : (int) (rainFullness * (float) max);
+                view.setProgressBar(R.id.rep_fill_centre, max, value, false);
+                if (element.mRange != null)
+                {
+                    int colour = element.mRange.mColour;
+                    //colour &= 0xffffff;
+                    //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
+                    view.setColorStateList(R.id.rep_fill_centre, "setProgressTintList", ColorStateList.valueOf(colour));
+                }
             }
 
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);

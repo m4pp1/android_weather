@@ -101,6 +101,7 @@
     <string name="prefs_heading_widget">Widget appearance</string>
     <string name="prefs_widget_top">Top text</string>
     <string name="prefs_widget_bot">Bottom text</string>
+    <string name="prefs_widget_mid_progress">Middle progress</string>
     <string-array name="prefs_widget_data">
         <item>Celsius</item>
         <item>Fahrenheit</item>

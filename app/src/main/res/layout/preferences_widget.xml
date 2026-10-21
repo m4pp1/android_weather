@@ -70,6 +70,27 @@
                     android:entries="@array/prefs_widget_data" />
             </TableRow>
 
+            <TableRow
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:ems="10"
+                    android:gravity="center_vertical"
+                    android:paddingRight="@dimen/label_vs_edit_padding"
+                    android:text="@string/prefs_widget_mid_progress" />
+
+                <Spinner
+                    android:id="@+id/widget_data_mid_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:ems="10"
+                    android:entries="@array/prefs_widget_data" />
+            </TableRow>
+
         </TableLayout>
 
     </LinearLayout>
