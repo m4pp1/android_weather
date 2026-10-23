@@ -49,9 +49,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
         super.onResume();
 
         // create the parts, associating each with resource ids we'll use later
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress));
+        for(Forecast.WidgetPart part : Forecast.WidgetPart.values())
+            mPartPreviews.add(new PartPreview(this, part));
 
         // when working with a Spinner, it seems simpler to use an array of strings, rather than Forecast.Elements,
         // otherwise the popup list is also of Forecast.Elements (possibly there is a way around it .toString()ing them)
@@ -185,6 +184,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
     {
         PartPreview(Context context, Forecast.WidgetPart part)
         {
+            // clearly context is unused, decide if we want to store it
             mPart = part;
             mPartData = Forecast.mWidgetPartData.get(mPart);
         }
