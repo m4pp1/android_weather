@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
+import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.widget.WeatherWidget;
 
@@ -225,7 +226,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
                     case Progress:
                         float fullness = formattingData.GetFullness(record, element);
                         mProgressBar.setProgress((int) (fullness * 100.0));
-                        mProgressBar.setProgressTintList(ColorStateList.valueOf(element.mRange.mColour));
+                        if (Preferences.CanWidgetUseColouredProgressBars()) // for consistency with actual widget
+                            mProgressBar.setProgressTintList(ColorStateList.valueOf(element.mRange.mColour));
                         break;
                 }
             }

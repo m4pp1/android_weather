@@ -2,6 +2,7 @@ package com.mappy.weather.common;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.util.Log;
 
 import com.mappy.weather.R;
@@ -143,4 +144,11 @@ public class Preferences
 
     //
     public final static String KEY_BOTTOM_VIEW = "BottomView";
+
+    // placement if this method is clumsy, but it's somewhere global
+    // we also absolutely can support coloured progress bars, but afaics we'd have to switch to bitmaps, per my Calendar widget
+    public static boolean CanWidgetUseColouredProgressBars()
+    {
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
+    }
 }

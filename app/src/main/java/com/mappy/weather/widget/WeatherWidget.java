@@ -136,7 +136,7 @@ public class WeatherWidget
                                     ? ((hourIndex + 1) * max) / MaxHours
                                     : (int) (rainFullness * (float) max);
                             view.setProgressBar(idRes, max, value, false);
-                            if (element.mRange != null)
+                            if (element.mRange != null && Preferences.CanWidgetUseColouredProgressBars())
                             {
                                 int colour = element.mRange.mColour;
                                 //colour &= 0xffffff;
