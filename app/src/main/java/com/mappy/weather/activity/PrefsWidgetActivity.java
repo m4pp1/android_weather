@@ -250,20 +250,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         boolean Save(Context context, ArrayList<Forecast.Element> validElements)
         {
-            String key = Forecast.GetKeyForWidgetPart(mPart);
-            if (key != null)
-            {
-                Forecast.Element oldElement = Forecast.Record.GetElementForName(context, mPart);
-                Forecast.Element newElement = GetSelectedElement(validElements);
-
-                if (newElement == null)
-                    Preferences.SetString(context, key, Forecast.Record.NO_ELEMENT);
-                else
-                    Preferences.SetString(context, key, newElement.mName);
-                return newElement != oldElement; // convenient way of forcing widget update
-            }
-
-            return false;
+            Forecast.Element newElement = GetSelectedElement(validElements);
+            return Forecast.Record.SetElementForName(context, mPart, newElement); // convenient way of forcing widget update
         }
 
         final Forecast.WidgetPart mPart;

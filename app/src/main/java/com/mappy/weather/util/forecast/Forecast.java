@@ -241,7 +241,8 @@ public class Forecast implements Serializable
             return mElements;
         }
 
-        static public final String NO_ELEMENT = "None";
+        static final String NO_ELEMENT = "None";
+
         static public Element GetElementForName(Context context, WidgetPart part)
         {
             String key = GetKeyForWidgetPart(part);
@@ -259,6 +260,19 @@ public class Forecast implements Serializable
                     if (element.mName.equals(value))
                         return element;
             return null;
+        }
+
+        static public boolean SetElementForName(Context context, WidgetPart part, Element newElement)
+        {
+            String key = GetKeyForWidgetPart(part);
+            Forecast.Element oldElement = Forecast.Record.GetElementForName(context, part);
+
+            if (newElement == null)
+                Preferences.SetString(context, key, Forecast.Record.NO_ELEMENT);
+            else
+                Preferences.SetString(context, key, newElement.mName);
+
+            return newElement != oldElement; // convenient way of forcing widget update
         }
 
         public Date GetDate(Element element)
