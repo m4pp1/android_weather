@@ -12,6 +12,8 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -55,20 +57,11 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         // set mPartPreviews[].mInitialSelection from mPartPreviews[].mElement
         ArrayList<String> elementNames = new ArrayList<>();
-        elementNames.add(Forecast.Record.NO_ELEMENT);
-        int outIndex = 1;
         for (Forecast.Element element : mValidElements)
-        {
-            for (PartPreview preview : mPartPreviews)
-                if (preview.mElement == element)
-                    preview.mInitialSelection = outIndex;
-
             elementNames.add(element.mName);
-            outIndex++;
-        }
 
         // generic adapter (which will therefore be unable to tell which was changed)
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, elementNames);
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapterWithNone(this, android.R.layout.simple_spinner_item, elementNames);
         AdapterView.OnItemSelectedListener anySpinnerListener = new AdapterView.OnItemSelectedListener()
         {
             @Override
@@ -89,8 +82,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
             preview.FindResources(this);
 
             preview.mSpinner.setAdapter(spinnerAdapter);
-            if (preview.mInitialSelection != -1)
-                preview.mSpinner.setSelection(preview.mInitialSelection);
+            preview.SetSpinnerFromSelection(mValidElements);
             preview.mSpinner.setOnItemSelectedListener(anySpinnerListener);
         }
 
@@ -153,6 +145,39 @@ public class PrefsWidgetActivity extends AppCompatActivity
     int mWidgetId;
     ArrayList<Forecast.Element> mValidElements;
 
+    // ArrayAdapter but first 'position' is "None" resolving to id -1
+    static class ArrayAdapterWithNone extends ArrayAdapter<String>
+    {
+        public ArrayAdapterWithNone(@NonNull Context context, int resource, @NonNull ArrayList<String> objects)
+        {
+            super(context, resource, objects);
+        }
+
+        @Override
+        public int getCount()
+        {
+            return 1 + super.getCount();
+        }
+
+        @Override
+        public @Nullable String getItem(int position)
+        {
+            if (position == 0)
+                return "None"; // hardcoded english string, but tbf all the element names have the same issue
+            else
+                return super.getItem(position - 1);
+        }
+
+        @Override
+        public long getItemId(int position)
+        {
+            if (position == 0)
+                return -1;
+
+            return (position - 1);
+        }
+    }
+
     static class PartPreview
     {
         enum Type
@@ -166,7 +191,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
             mPart = part;
             mIdResSpinner = idResSpinner;
             mIdResOther = idResOther;
-            mElement = Forecast.Record.GetElementForName(context, part);
+            mInitialElement = Forecast.Record.GetElementForName(context, part);
             mType = type;
         }
 
@@ -182,6 +207,12 @@ public class PrefsWidgetActivity extends AppCompatActivity
                     mView = mProgressBar = activity.findViewById(mIdResOther);
                     break;
             }
+        }
+
+        void SetSpinnerFromSelection(ArrayList<Forecast.Element> validElements)
+        {
+            int index = validElements.indexOf(mInitialElement); // -1 if not found
+            mSpinner.setSelection(index + 1);
         }
 
         void SetFromRecord(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData)
@@ -206,11 +237,11 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         Forecast.Element GetSelectedElement(ArrayList<Forecast.Element> validElements)
         {
-            int index = mSpinner.getSelectedItemPosition();
-            if (index == 0)
+            long id = mSpinner.getSelectedItemId();
+            if (id == -1)
                 return null;
             else
-                return validElements.get(index - 1);
+                return validElements.get((int)id);
         }
 
         boolean Save(Context context, ArrayList<Forecast.Element> validElements)
@@ -219,20 +250,12 @@ public class PrefsWidgetActivity extends AppCompatActivity
             if (key != null)
             {
                 Forecast.Element oldElement = Forecast.Record.GetElementForName(context, mPart);
-                Forecast.Element newElement = null;
+                Forecast.Element newElement = GetSelectedElement(validElements);
 
-                int index = mSpinner.getSelectedItemPosition();
-                if (index <= 0)
+                if (newElement == null)
                     Preferences.SetString(context, key, Forecast.Record.NO_ELEMENT);
                 else
-                {
-                    index--;
-                    if (index < validElements.size())
-                    {
-                        newElement = validElements.get(index);
-                        Preferences.SetString(context, key, newElement.mName);
-                    }
-                }
+                    Preferences.SetString(context, key, newElement.mName);
                 return newElement != oldElement; // convenient way of forcing widget update
             }
 
@@ -242,7 +265,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         final Forecast.WidgetPart mPart;
         final int mIdResSpinner;
         final int mIdResOther;
-        final Forecast.Element mElement;
+        final Forecast.Element mInitialElement;
         final Type mType;
         int mInitialSelection = -1;
         Spinner mSpinner;
