@@ -122,6 +122,9 @@ public class WeatherWidget
                 if (partData != null)
                 {
                     Forecast.Element element = partToElement.get(part);
+                    if (element == null)
+                        continue;
+
                     @IdRes int idRes = partData.mIdWidgetRes;
 
                     switch (partData.mType)
