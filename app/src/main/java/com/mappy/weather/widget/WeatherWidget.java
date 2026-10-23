@@ -28,7 +28,6 @@ import com.mappy.weather.util.forecast.Cache;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.util.icons.WeatherIcons;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -119,24 +118,16 @@ public class WeatherWidget
 
             for(Forecast.WidgetPart part : Forecast.WidgetPart.values())
             {
-                // tbh we can move this lookup to a helper, as we need it in PrefsWidgetActivity too
-                @IdRes int resId = 0;
-                switch(part)
+                Forecast.WidgetPartData partData = Forecast.mWidgetPartData.get(part);
+                if (partData != null)
                 {
-                    case Top: resId = R.id.rep_top; break;
-                    case Bottom: resId = R.id.rep_bot; break;
-                    case MidProgress: resId = R.id.rep_fill_centre; break;
-                    default: break;
-                }
-
-                if (resId != 0)
-                {
-                    Forecast.WidgetPartType type = Forecast.GetWidgetPartType(part);
                     Forecast.Element element = partToElement.get(part);
-                    switch (type)
+                    @IdRes int idRes = partData.mIdWidgetRes;
+
+                    switch (partData.mType)
                     {
                         case Text:
-                            SetWidgetPartElement(context, record, element, formattingData, view, resId);
+                            SetWidgetPartElement(context, record, element, formattingData, view, idRes);
                             break;
                         case Progress:
                             final int max = 100;
@@ -144,13 +135,13 @@ public class WeatherWidget
                             int value = debugFullness
                                     ? ((hourIndex + 1) * max) / MaxHours
                                     : (int) (rainFullness * (float) max);
-                            view.setProgressBar(resId, max, value, false);
+                            view.setProgressBar(idRes, max, value, false);
                             if (element.mRange != null)
                             {
                                 int colour = element.mRange.mColour;
                                 //colour &= 0xffffff;
                                 //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
-                                view.setColorStateList(resId, "setProgressTintList", ColorStateList.valueOf(colour));
+                                view.setColorStateList(idRes, "setProgressTintList", ColorStateList.valueOf(colour));
                             }
                             break;
                     }

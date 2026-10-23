@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Color;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.IdRes;
 import androidx.annotation.Keep;
 
 import com.google.gson.Gson;
@@ -22,6 +23,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Keep
 public class Forecast implements Serializable
@@ -158,28 +161,37 @@ public class Forecast implements Serializable
         Progress,
     };
 
+    static public class WidgetPartData
+    {
+        WidgetPartData(String key, WidgetPartType type, @IdRes int idWidgetRes, @IdRes int idPrefsRes)
+        {
+            mKey = key;
+            mIdWidgetRes = idWidgetRes;
+            mIdPrefsRes = idPrefsRes;
+            mType = type;
+        }
+
+        public final String mKey;
+        public final WidgetPartType mType;
+        public final @IdRes int mIdWidgetRes;
+        public final @IdRes int mIdPrefsRes;
+    };
+    static public Map<WidgetPart, WidgetPartData> mWidgetPartData = new HashMap<WidgetPart, WidgetPartData>()
+    {{
+        put(WidgetPart.Top, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_TOP, WidgetPartType.Text, R.id.rep_top, R.id.widget_data_top));
+        put(WidgetPart.Bottom, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_BOT, WidgetPartType.Text, R.id.rep_bot, R.id.widget_data_bot));
+        put(WidgetPart.MidProgress, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS, WidgetPartType.Progress, R.id.rep_fill_centre, R.id.widget_data_mid_progress));
+    }};
+
     static String GetKeyForWidgetPart(WidgetPart part)
     {
-        switch(part)
-        {
-            case Top: return Preferences.KEY_WIDGET_ELEMENT_TOP;
-            case Bottom: return Preferences.KEY_WIDGET_ELEMENT_BOT;
-            case MidProgress: return Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS;
-        }
-        return null;
+        return mWidgetPartData.get(part).mKey;
     }
 
     static public WidgetPartType GetWidgetPartType(WidgetPart part)
     {
-        switch (part)
-        {
-            case MidProgress:
-                return WidgetPartType.Progress;
-            default:
-                return WidgetPartType.Text;
-        }
+        return mWidgetPartData.get(part).mType;
     }
-
 
     //
     // bulk of data will be Record[] type

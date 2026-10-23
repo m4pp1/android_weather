@@ -49,10 +49,9 @@ public class PrefsWidgetActivity extends AppCompatActivity
         super.onResume();
 
         // create the parts, associating each with resource ids we'll use later
-        // mPartPreviews[].mElement will be fetched from Preferences as part of this initialization
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress, R.id.widget_data_mid_progress, R.id.rep_fill_centre));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress));
 
         // when working with a Spinner, it seems simpler to use an array of strings, rather than Forecast.Elements,
         // otherwise the popup list is also of Forecast.Elements (possibly there is a way around it .toString()ing them)
@@ -184,24 +183,25 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
     static class PartPreview
     {
-        PartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResOther)
+        PartPreview(Context context, Forecast.WidgetPart part)
         {
             mPart = part;
-            mIdResSpinner = idResSpinner;
-            mIdResOther = idResOther;
             mType = Forecast.GetWidgetPartType(part);
         }
 
         void FindResources(AppCompatActivity activity)
         {
-            mSpinner = activity.findViewById(mIdResSpinner);
+            Forecast.WidgetPartData partData = Forecast.mWidgetPartData.get(mPart);
+            mSpinner = activity.findViewById(partData.mIdPrefsRes);
+
+            @IdRes int idWidgetRes = partData.mIdWidgetRes;
             switch(mType)
             {
                 case Text:
-                    mView = mTextView = activity.findViewById(mIdResOther);
+                    mView = mTextView = activity.findViewById(idWidgetRes);
                     break;
                 case Progress:
-                    mView = mProgressBar = activity.findViewById(mIdResOther);
+                    mView = mProgressBar = activity.findViewById(idWidgetRes);
                     break;
             }
         }
@@ -249,8 +249,6 @@ public class PrefsWidgetActivity extends AppCompatActivity
         }
 
         final Forecast.WidgetPart mPart;
-        final int mIdResSpinner;
-        final int mIdResOther;
         final Forecast.WidgetPartType mType;
         Spinner mSpinner;
 
