@@ -241,6 +241,7 @@ public class Forecast implements Serializable
             return mElements;
         }
 
+        static public final String NO_ELEMENT = "None";
         static public Element GetElementForName(Context context, WidgetPart part)
         {
             String key = GetKeyForWidgetPart(part);
@@ -252,12 +253,12 @@ public class Forecast implements Serializable
             else
                 def = ELEMENT_RAIN_MM;
 
-            String value = Preferences.GetString(context, key, null);
-            if (value != null)
+            String value = Preferences.GetString(context, key, def.mName);
+            if (!value.equals(NO_ELEMENT))
                 for (Element element : mElements)
                     if (element.mName.equals(value))
                         return element;
-            return def;
+            return null;
         }
 
         public Date GetDate(Element element)

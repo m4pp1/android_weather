@@ -55,7 +55,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         // set mPartPreviews[].mInitialSelection from mPartPreviews[].mElement
         ArrayList<String> elementNames = new ArrayList<>();
-        int outIndex = 0;
+        elementNames.add(Forecast.Record.NO_ELEMENT);
+        int outIndex = 1;
         for (Forecast.Element element : mValidElements)
         {
             for (PartPreview preview : mPartPreviews)
@@ -125,8 +126,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         for(PartPreview preview : mPartPreviews)
         {
-            int index = preview.mSpinner.getSelectedItemPosition();
-            Forecast.Element element = mValidElements.get(index);
+            Forecast.Element element = preview.GetSelectedElement(mValidElements);
             preview.SetFromRecord(this, record, element, formattingData);
         }
 
@@ -148,6 +148,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
             WeatherWidget.HourlyWorker_Now(this);
         }
     }
+
 
     int mWidgetId;
     ArrayList<Forecast.Element> mValidElements;
@@ -175,28 +176,41 @@ public class PrefsWidgetActivity extends AppCompatActivity
             switch(mType)
             {
                 case Text:
-                    mTextView = activity.findViewById(mIdResOther);
+                    mView = mTextView = activity.findViewById(mIdResOther);
                     break;
                 case Progress:
-                    mProgressBar = activity.findViewById(mIdResOther);
+                    mView = mProgressBar = activity.findViewById(mIdResOther);
                     break;
             }
         }
 
         void SetFromRecord(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData)
         {
-            switch(mType)
+            if (element != null)
             {
-                case Text:
-                    String text = formattingData.FormatRecordText(context, record, element);
-                    mTextView.setText(text);
-                    break;
-                case Progress:
-                    float fullness = formattingData.GetFullness(record, element);
-                    mProgressBar.setProgress((int)(fullness * 100.0));
-                    mProgressBar.setProgressTintList(ColorStateList.valueOf(element.mRange.mColour));
-                    break;
+                switch (mType)
+                {
+                    case Text:
+                        String text = formattingData.FormatRecordText(context, record, element);
+                        mTextView.setText(text);
+                        break;
+                    case Progress:
+                        float fullness = formattingData.GetFullness(record, element);
+                        mProgressBar.setProgress((int) (fullness * 100.0));
+                        mProgressBar.setProgressTintList(ColorStateList.valueOf(element.mRange.mColour));
+                        break;
+                }
             }
+            mView.setVisibility(element != null ? View.VISIBLE : View.GONE);
+        }
+
+        Forecast.Element GetSelectedElement(ArrayList<Forecast.Element> validElements)
+        {
+            int index = mSpinner.getSelectedItemPosition();
+            if (index == 0)
+                return null;
+            else
+                return validElements.get(index - 1);
         }
 
         boolean Save(Context context, ArrayList<Forecast.Element> validElements)
@@ -205,14 +219,21 @@ public class PrefsWidgetActivity extends AppCompatActivity
             if (key != null)
             {
                 Forecast.Element oldElement = Forecast.Record.GetElementForName(context, mPart);
+                Forecast.Element newElement = null;
 
                 int index = mSpinner.getSelectedItemPosition();
-                if (index >= 0 && index < validElements.size())
+                if (index <= 0)
+                    Preferences.SetString(context, key, Forecast.Record.NO_ELEMENT);
+                else
                 {
-                    Forecast.Element newElement = validElements.get(index);
-                    Preferences.SetString(context, key, newElement.mName);
-                    return newElement != oldElement; // convenient way of forcing widget update
+                    index--;
+                    if (index < validElements.size())
+                    {
+                        newElement = validElements.get(index);
+                        Preferences.SetString(context, key, newElement.mName);
+                    }
                 }
+                return newElement != oldElement; // convenient way of forcing widget update
             }
 
             return false;
@@ -228,6 +249,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         TextView mTextView;
         ProgressBar mProgressBar;
+        View mView;
     };
     ArrayList<PartPreview> mPartPreviews = new ArrayList<>();
 }

@@ -10,8 +10,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.StrictMode;
+import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.work.Data;
 import androidx.work.WorkInfo;
@@ -114,14 +116,9 @@ public class WeatherWidget
 
             String text;
 
-            text = formattingData.FormatRecordText(context, record, Forecast.Record.ELEMENT_DATE);
-            view.setTextViewText(R.id.rep_time, text);
-
-            text = formattingData.FormatRecordText(context, record, topElement);
-            view.setTextViewText(R.id.rep_top, text);
-
-            text = formattingData.FormatRecordText(context, record, botElement);
-            view.setTextViewText(R.id.rep_bot, text);
+            SetWidgetPartElement(context, record, Forecast.Record.ELEMENT_DATE, formattingData, view, R.id.rep_time);
+            SetWidgetPartElement(context, record, topElement, formattingData, view, R.id.rep_top);
+            SetWidgetPartElement(context, record, botElement, formattingData, view, R.id.rep_bot);
 
             int icon = android.R.drawable.ic_delete;
             if (gotData)
@@ -136,6 +133,7 @@ public class WeatherWidget
             }
             view.setImageViewResource(R.id.rep_icon_svg, icon);
 
+            if (midElement != null)
             {
                 final Forecast.Element element = midElement;
 
@@ -174,6 +172,18 @@ public class WeatherWidget
         if (cache.NeedsForecast())
             cache.RefreshWorker();
          */
+    }
+
+    static void SetWidgetPartElement(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData, RemoteViews view, @IdRes int idRes)
+    {
+        if (element != null)
+        {
+            String text = formattingData.FormatRecordText(context, record, element);
+            view.setTextViewText(idRes, text);
+            view.setViewVisibility(idRes, View.VISIBLE);
+        }
+        else
+            view.setViewVisibility(idRes, View.GONE);
     }
 
     static Forecast.Record GetRecordForDate(Date date, Forecast.Record[] records)

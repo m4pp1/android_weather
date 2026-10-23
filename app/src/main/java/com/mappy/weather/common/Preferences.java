@@ -67,6 +67,13 @@ public class Preferences
         editor.apply();
     }
 
+    static public void Remove(Context context, String key)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.remove(key);
+        editor.apply();
+    }
+
     // i always try to avoid putting these here and they sneak back in because
     // you need to store the default somewhere,
     // so just lean into it and add them all here
