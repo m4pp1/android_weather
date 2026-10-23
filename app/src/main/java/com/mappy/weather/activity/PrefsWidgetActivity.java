@@ -186,16 +186,15 @@ public class PrefsWidgetActivity extends AppCompatActivity
         PartPreview(Context context, Forecast.WidgetPart part)
         {
             mPart = part;
-            mType = Forecast.GetWidgetPartType(part);
+            mPartData = Forecast.mWidgetPartData.get(mPart);
         }
 
         void FindResources(AppCompatActivity activity)
         {
-            Forecast.WidgetPartData partData = Forecast.mWidgetPartData.get(mPart);
-            mSpinner = activity.findViewById(partData.mIdPrefsRes);
+            mSpinner = activity.findViewById(mPartData.mIdPrefsRes);
 
-            @IdRes int idWidgetRes = partData.mIdWidgetRes;
-            switch(mType)
+            @IdRes int idWidgetRes = mPartData.mIdWidgetRes;
+            switch(mPartData.mType)
             {
                 case Text:
                     mView = mTextView = activity.findViewById(idWidgetRes);
@@ -217,7 +216,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         {
             if (element != null)
             {
-                switch (mType)
+                switch (mPartData.mType)
                 {
                     case Text:
                         String text = formattingData.FormatRecordText(context, record, element);
@@ -249,7 +248,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         }
 
         final Forecast.WidgetPart mPart;
-        final Forecast.WidgetPartType mType;
+        final Forecast.WidgetPartData mPartData;
         Spinner mSpinner;
 
         TextView mTextView;

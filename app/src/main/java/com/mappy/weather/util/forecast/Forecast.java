@@ -185,12 +185,10 @@ public class Forecast implements Serializable
 
     static String GetKeyForWidgetPart(WidgetPart part)
     {
-        return mWidgetPartData.get(part).mKey;
-    }
-
-    static public WidgetPartType GetWidgetPartType(WidgetPart part)
-    {
-        return mWidgetPartData.get(part).mType;
+        if (mWidgetPartData.containsKey(part))
+            return mWidgetPartData.get(part).mKey;
+        else
+            return null;
     }
 
     //
