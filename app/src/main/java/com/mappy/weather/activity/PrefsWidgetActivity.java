@@ -18,7 +18,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.mappy.weather.R;
-import com.mappy.weather.common.Preferences;
 import com.mappy.weather.util.forecast.Forecast;
 import com.mappy.weather.widget.WeatherWidget;
 
@@ -55,7 +54,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
         mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot, PartPreview.Type.Text));
         mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress, R.id.widget_data_mid_progress, R.id.rep_fill_centre, PartPreview.Type.Progress));
 
-        // set mPartPreviews[].mInitialSelection from mPartPreviews[].mElement
+        // when working with a Spinner, it seems simpler to use an array of strings, rather than Forecast.Elements,
+        // otherwise the popup list is also of Forecast.Elements (possibly there is a way around it .toString()ing them)
         ArrayList<String> elementNames = new ArrayList<>();
         for (Forecast.Element element : mValidElements)
             elementNames.add(element.mText);
@@ -83,7 +83,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
             preview.FindResources(this);
 
             preview.mSpinner.setAdapter(spinnerAdapter);
-            preview.SetSpinnerFromSelection(mValidElements);
+            preview.SetSpinnerFromPreferences(this, mValidElements);
             preview.mSpinner.setOnItemSelectedListener(anySpinnerListener);
         }
 
@@ -195,7 +195,6 @@ public class PrefsWidgetActivity extends AppCompatActivity
             mPart = part;
             mIdResSpinner = idResSpinner;
             mIdResOther = idResOther;
-            mInitialElement = Forecast.Record.GetElementForName(context, part);
             mType = type;
         }
 
@@ -213,9 +212,10 @@ public class PrefsWidgetActivity extends AppCompatActivity
             }
         }
 
-        void SetSpinnerFromSelection(ArrayList<Forecast.Element> validElements)
+        void SetSpinnerFromPreferences(Context context, ArrayList<Forecast.Element> validElements)
         {
-            int index = validElements.indexOf(mInitialElement); // -1 if not found
+            Forecast.Element initialElement = Forecast.Record.GetElementForName(context, mPart);
+            int index = validElements.indexOf(initialElement); // -1 if not found
             mSpinner.setSelection(index + 1);
         }
 
@@ -257,9 +257,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         final Forecast.WidgetPart mPart;
         final int mIdResSpinner;
         final int mIdResOther;
-        final Forecast.Element mInitialElement;
         final Type mType;
-        int mInitialSelection = -1;
         Spinner mSpinner;
 
         TextView mTextView;
