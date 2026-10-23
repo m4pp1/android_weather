@@ -155,15 +155,9 @@ public class Forecast implements Serializable
         MidProgress,
     };
 
-    public enum WidgetPartType
-    {
-        Text,
-        Progress,
-    };
-
     static public class WidgetPartData
     {
-        WidgetPartData(String key, WidgetPartType type, @IdRes int idWidgetRes, @IdRes int idPrefsRes)
+        WidgetPartData(String key, Type type, @IdRes int idWidgetRes, @IdRes int idPrefsRes)
         {
             mKey = key;
             mIdWidgetRes = idWidgetRes;
@@ -171,16 +165,22 @@ public class Forecast implements Serializable
             mType = type;
         }
 
+        public enum Type
+        {
+            Text,
+            Progress,
+        };
+
         public final String mKey;
-        public final WidgetPartType mType;
+        public final Type mType;
         public final @IdRes int mIdWidgetRes;
         public final @IdRes int mIdPrefsRes;
     };
     static public Map<WidgetPart, WidgetPartData> mWidgetPartData = new HashMap<WidgetPart, WidgetPartData>()
     {{
-        put(WidgetPart.Top, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_TOP, WidgetPartType.Text, R.id.rep_top, R.id.widget_data_top));
-        put(WidgetPart.Bottom, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_BOT, WidgetPartType.Text, R.id.rep_bot, R.id.widget_data_bot));
-        put(WidgetPart.MidProgress, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS, WidgetPartType.Progress, R.id.rep_fill_centre, R.id.widget_data_mid_progress));
+        put(WidgetPart.Top, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_TOP, WidgetPartData.Type.Text, R.id.rep_top, R.id.widget_data_top));
+        put(WidgetPart.Bottom, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_BOT, WidgetPartData.Type.Text, R.id.rep_bot, R.id.widget_data_bot));
+        put(WidgetPart.MidProgress, new WidgetPartData(Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS, WidgetPartData.Type.Progress, R.id.rep_fill_centre, R.id.widget_data_mid_progress));
     }};
 
     static String GetKeyForWidgetPart(WidgetPart part)
