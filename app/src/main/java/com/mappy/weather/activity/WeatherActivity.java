@@ -614,6 +614,7 @@ public class WeatherActivity
     public void OnRangesChanged()
     {
         mWeatherAdapter.RefreshColumns(mEnabledColumns);
+        Forecast.Record.SaveElementRangesToPreferences(this);
     }
 
     //
