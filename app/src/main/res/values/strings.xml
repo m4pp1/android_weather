@@ -99,6 +99,7 @@
     <string name="prefs_range_to_text">...</string>
 
     <string name="prefs_heading_widget">Widget appearance</string>
+    <string name="prefs_widget_no_element">None</string>
     <string name="prefs_widget_top">Top text</string>
     <string name="prefs_widget_bot">Bottom text</string>
     <string name="prefs_widget_mid_progress">Middle progress</string>

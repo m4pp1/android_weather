@@ -58,10 +58,11 @@ public class PrefsWidgetActivity extends AppCompatActivity
         // set mPartPreviews[].mInitialSelection from mPartPreviews[].mElement
         ArrayList<String> elementNames = new ArrayList<>();
         for (Forecast.Element element : mValidElements)
-            elementNames.add(element.mName);
+            elementNames.add(element.mText);
 
         // generic adapter (which will therefore be unable to tell which was changed)
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapterWithNone(this, android.R.layout.simple_spinner_item, elementNames);
+        String noneString = this.getString(R.string.prefs_widget_no_element);
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapterWithNone(this, android.R.layout.simple_spinner_item, elementNames, noneString);
         AdapterView.OnItemSelectedListener anySpinnerListener = new AdapterView.OnItemSelectedListener()
         {
             @Override
@@ -148,9 +149,10 @@ public class PrefsWidgetActivity extends AppCompatActivity
     // ArrayAdapter but first 'position' is "None" resolving to id -1
     static class ArrayAdapterWithNone extends ArrayAdapter<String>
     {
-        public ArrayAdapterWithNone(@NonNull Context context, int resource, @NonNull ArrayList<String> objects)
+        public ArrayAdapterWithNone(@NonNull Context context, int resource, @NonNull ArrayList<String> objects, String none)
         {
             super(context, resource, objects);
+            mNone = none;
         }
 
         @Override
@@ -163,7 +165,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         public @Nullable String getItem(int position)
         {
             if (position == 0)
-                return "None"; // hardcoded english string, but tbf all the element names have the same issue
+                return mNone;
             else
                 return super.getItem(position - 1);
         }
@@ -176,6 +178,8 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
             return (position - 1);
         }
+
+        final String mNone;
     }
 
     static class PartPreview
