@@ -32,6 +32,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 
 public class WeatherWidget
     extends AppWidgetProvider
@@ -94,9 +95,9 @@ public class WeatherWidget
             FLogger.Log(TAG, "Error: mRecords:" + (forecast != null) + " conditions:" + (conditions != null));
         }
 
-        Forecast.Element topElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Top);
-        Forecast.Element botElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.Bottom);
-        Forecast.Element midElement = Forecast.Record.GetElementForName(context, Forecast.WidgetPart.MidProgress);
+        Map<Forecast.WidgetPart, Forecast.Element> partToElement = new HashMap<>();
+        for(Forecast.WidgetPart part : Forecast.WidgetPart.values())
+            partToElement.put(part, Forecast.Record.GetElementForName(context, part));
 
         final boolean debugFullness = false;
         Forecast.FormattingData formattingData = new Forecast.FormattingData(context);
@@ -114,11 +115,47 @@ public class WeatherWidget
                 record.mDate = dateNow;
             }
 
-            String text;
-
             SetWidgetPartElement(context, record, Forecast.Record.ELEMENT_DATE, formattingData, view, R.id.rep_time);
-            SetWidgetPartElement(context, record, topElement, formattingData, view, R.id.rep_top);
-            SetWidgetPartElement(context, record, botElement, formattingData, view, R.id.rep_bot);
+
+            for(Forecast.WidgetPart part : Forecast.WidgetPart.values())
+            {
+                // tbh we can move this lookup to a helper, as we need it in PrefsWidgetActivity too
+                @IdRes int resId = 0;
+                switch(part)
+                {
+                    case Top: resId = R.id.rep_top; break;
+                    case Bottom: resId = R.id.rep_bot; break;
+                    case MidProgress: resId = R.id.rep_fill_centre; break;
+                    default: break;
+                }
+
+                if (resId != 0)
+                {
+                    Forecast.WidgetPartType type = Forecast.GetWidgetPartType(part);
+                    Forecast.Element element = partToElement.get(part);
+                    switch (type)
+                    {
+                        case Text:
+                            SetWidgetPartElement(context, record, element, formattingData, view, resId);
+                            break;
+                        case Progress:
+                            final int max = 100;
+                            float rainFullness = formattingData.GetFullness(record, element);
+                            int value = debugFullness
+                                    ? ((hourIndex + 1) * max) / MaxHours
+                                    : (int) (rainFullness * (float) max);
+                            view.setProgressBar(resId, max, value, false);
+                            if (element.mRange != null)
+                            {
+                                int colour = element.mRange.mColour;
+                                //colour &= 0xffffff;
+                                //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
+                                view.setColorStateList(resId, "setProgressTintList", ColorStateList.valueOf(colour));
+                            }
+                            break;
+                    }
+                }
+            }
 
             int icon = android.R.drawable.ic_delete;
             if (gotData)
@@ -132,25 +169,6 @@ public class WeatherWidget
                 numValidRecords++;
             }
             view.setImageViewResource(R.id.rep_icon_svg, icon);
-
-            if (midElement != null)
-            {
-                final Forecast.Element element = midElement;
-
-                final int max = 100;
-                float rainFullness = formattingData.GetFullness(record, element);
-                int value = debugFullness
-                        ? ((hourIndex + 1) * max) / MaxHours
-                        : (int) (rainFullness * (float) max);
-                view.setProgressBar(R.id.rep_fill_centre, max, value, false);
-                if (element.mRange != null)
-                {
-                    int colour = element.mRange.mColour;
-                    //colour &= 0xffffff;
-                    //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
-                    view.setColorStateList(R.id.rep_fill_centre, "setProgressTintList", ColorStateList.valueOf(colour));
-                }
-            }
 
             calendarNow.add(Calendar.HOUR_OF_DAY, 1);
         }

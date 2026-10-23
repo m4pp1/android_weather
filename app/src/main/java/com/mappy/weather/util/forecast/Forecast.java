@@ -152,14 +152,32 @@ public class Forecast implements Serializable
         MidProgress,
     };
 
-    static public String GetKeyForWidgetPart(WidgetPart part)
+    public enum WidgetPartType
     {
-        if (part == WidgetPart.Top)
-            return Preferences.KEY_WIDGET_ELEMENT_TOP;
-        else if (part == WidgetPart.Bottom)
-            return Preferences.KEY_WIDGET_ELEMENT_BOT;
-        else
-            return Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS;
+        Text,
+        Progress,
+    };
+
+    static String GetKeyForWidgetPart(WidgetPart part)
+    {
+        switch(part)
+        {
+            case Top: return Preferences.KEY_WIDGET_ELEMENT_TOP;
+            case Bottom: return Preferences.KEY_WIDGET_ELEMENT_BOT;
+            case MidProgress: return Preferences.KEY_WIDGET_ELEMENT_MID_PROGRESS;
+        }
+        return null;
+    }
+
+    static public WidgetPartType GetWidgetPartType(WidgetPart part)
+    {
+        switch (part)
+        {
+            case MidProgress:
+                return WidgetPartType.Progress;
+            default:
+                return WidgetPartType.Text;
+        }
     }
 
 
@@ -246,32 +264,39 @@ public class Forecast implements Serializable
         static public Element GetElementForName(Context context, WidgetPart part)
         {
             String key = GetKeyForWidgetPart(part);
-            Element def;
-            if (part == WidgetPart.Top)
-                def = ELEMENT_RAIN_CHANCE;
-            else if (part == WidgetPart.Bottom)
-                def = ELEMENT_TEMP_ACTUAL;
-            else
-                def = ELEMENT_RAIN_MM;
+            if (key != null)
+            {
+                Element def = null;
+                switch(part)
+                {
+                    case Top: def = ELEMENT_RAIN_CHANCE; break;
+                    case Bottom: def = ELEMENT_TEMP_ACTUAL; break;
+                    case MidProgress: def = ELEMENT_RAIN_MM; break;
+                }
 
-            String value = Preferences.GetString(context, key, def.mName);
-            if (!value.equals(NO_ELEMENT))
-                for (Element element : mElements)
-                    if (element.mName.equals(value))
-                        return element;
+                if (def != null)
+                {
+                    String value = Preferences.GetString(context, key, def.mName);
+                    if (!value.equals(NO_ELEMENT))
+                        for (Element element : mElements)
+                            if (element.mName.equals(value))
+                                return element;
+                }
+            }
             return null;
         }
 
         static public boolean SetElementForName(Context context, WidgetPart part, Element newElement)
         {
             String key = GetKeyForWidgetPart(part);
-            Forecast.Element oldElement = Forecast.Record.GetElementForName(context, part);
+            if (key == null)
+                return false;
 
+            Forecast.Element oldElement = Forecast.Record.GetElementForName(context, part);
             if (newElement == null)
                 Preferences.SetString(context, key, Forecast.Record.NO_ELEMENT);
             else
                 Preferences.SetString(context, key, newElement.mName);
-
             return newElement != oldElement; // convenient way of forcing widget update
         }
 

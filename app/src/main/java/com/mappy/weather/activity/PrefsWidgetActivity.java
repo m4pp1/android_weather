@@ -50,9 +50,9 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
         // create the parts, associating each with resource ids we'll use later
         // mPartPreviews[].mElement will be fetched from Preferences as part of this initialization
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top, PartPreview.Type.Text));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot, PartPreview.Type.Text));
-        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress, R.id.widget_data_mid_progress, R.id.rep_fill_centre, PartPreview.Type.Progress));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Top, R.id.widget_data_top, R.id.rep_top));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.Bottom, R.id.widget_data_bot, R.id.rep_bot));
+        mPartPreviews.add(new PartPreview(this, Forecast.WidgetPart.MidProgress, R.id.widget_data_mid_progress, R.id.rep_fill_centre));
 
         // when working with a Spinner, it seems simpler to use an array of strings, rather than Forecast.Elements,
         // otherwise the popup list is also of Forecast.Elements (possibly there is a way around it .toString()ing them)
@@ -184,18 +184,12 @@ public class PrefsWidgetActivity extends AppCompatActivity
 
     static class PartPreview
     {
-        enum Type
-        {
-            Text,
-            Progress,
-        };
-
-        PartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResOther, Type type)
+        PartPreview(Context context, Forecast.WidgetPart part, @IdRes int idResSpinner, @IdRes int idResOther)
         {
             mPart = part;
             mIdResSpinner = idResSpinner;
             mIdResOther = idResOther;
-            mType = type;
+            mType = Forecast.GetWidgetPartType(part);
         }
 
         void FindResources(AppCompatActivity activity)
@@ -257,7 +251,7 @@ public class PrefsWidgetActivity extends AppCompatActivity
         final Forecast.WidgetPart mPart;
         final int mIdResSpinner;
         final int mIdResOther;
-        final Type mType;
+        final Forecast.WidgetPartType mType;
         Spinner mSpinner;
 
         TextView mTextView;
