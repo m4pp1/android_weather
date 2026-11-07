@@ -114,7 +114,7 @@ public class WeatherWidget
                 record.mDate = dateNow;
             }
 
-            SetWidgetPartElement(context, record, Forecast.Record.ELEMENT_DATE, formattingData, view, R.id.rep_time);
+            SetWidgetPartTextElement(context, record, Forecast.Record.ELEMENT_DATE, formattingData, view, R.id.rep_time);
 
             for(Forecast.WidgetPart part : Forecast.WidgetPart.values())
             {
@@ -122,30 +122,31 @@ public class WeatherWidget
                 if (partData != null)
                 {
                     Forecast.Element element = partToElement.get(part);
-                    if (element == null)
-                        continue;
-
                     @IdRes int idRes = partData.mIdWidgetRes;
 
                     switch (partData.mType)
                     {
                         case Text:
-                            SetWidgetPartElement(context, record, element, formattingData, view, idRes);
+                            SetWidgetPartTextElement(context, record, element, formattingData, view, idRes);
                             break;
                         case Progress:
-                            final int max = 100;
-                            float rainFullness = formattingData.GetFullness(record, element);
-                            int value = debugFullness
-                                    ? ((hourIndex + 1) * max) / MaxHours
-                                    : (int) (rainFullness * (float) max);
-                            view.setProgressBar(idRes, max, value, false);
-                            if (element.mRange != null && Preferences.CanWidgetUseColouredProgressBars())
+                            if (element != null)
                             {
-                                int colour = element.mRange.mColour;
-                                //colour &= 0xffffff;
-                                //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
-                                view.setColorStateList(idRes, "setProgressTintList", ColorStateList.valueOf(colour));
+                                final int max = 100;
+                                float rainFullness = formattingData.GetFullness(record, element);
+                                int value = debugFullness
+                                        ? ((hourIndex + 1) * max) / MaxHours
+                                        : (int) (rainFullness * (float) max);
+                                view.setProgressBar(idRes, max, value, false);
+                                if (element.mRange != null && Preferences.CanWidgetUseColouredProgressBars())
+                                {
+                                    int colour = element.mRange.mColour;
+                                    //colour &= 0xffffff;
+                                    //colour |= 192 << 24; // activity opacity is 64, needs to be more opaque here
+                                    view.setColorStateList(idRes, "setProgressTintList", ColorStateList.valueOf(colour));
+                                }
                             }
+                            SetWidgetPartElementVisibility(element, view, idRes);
                             break;
                     }
                 }
@@ -186,17 +187,22 @@ public class WeatherWidget
          */
     }
 
-    static void SetWidgetPartElement(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData, RemoteViews view, @IdRes int idRes)
+    static void SetWidgetPartTextElement(Context context, Forecast.Record record, Forecast.Element element, Forecast.FormattingData formattingData, RemoteViews view, @IdRes int idRes)
     {
         if (element != null)
         {
             String text = formattingData.FormatRecordText(context, record, element);
             view.setTextViewText(idRes, text);
-            view.setViewVisibility(idRes, View.VISIBLE);
         }
-        else
-            view.setViewVisibility(idRes, View.GONE);
+
+        SetWidgetPartElementVisibility(element, view, idRes);
     }
+
+    static void SetWidgetPartElementVisibility(Forecast.Element element, RemoteViews view, @IdRes int idRes)
+    {
+        view.setViewVisibility(idRes, (element != null) ? View.VISIBLE : View.GONE);
+    }
+
 
     static Forecast.Record GetRecordForDate(Date date, Forecast.Record[] records)
     {
