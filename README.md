@@ -41,7 +41,16 @@ See https://github.com/m4pp1/public/blob/main/BEWARE.md
 # Data sources
 * Uses open-meteo: good usage policy, aggregated sources, clean data
 
-# Clone
+# Downloading APKs
+* GitHub actions is building me apks on demand
+* You can download these from 'Tags' (on mobile this is in the ... menu to the right of 'Code')
+* There is a list of releases, click the version number of the latest
+* Scroll past all the technobabble
+* Click the apk at the bottom
+* Android will warn it may be harmful, fair play
+* Before installing it will scan it for you. Yay!
+
+# Build your own
 Needs a recursive clone for loglib (which admittedly probably shouldn't be a release build dependency)
 ```
 git clone --recursive https://github.com/m4pp1/android_weather
