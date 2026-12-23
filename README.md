@@ -1,5 +1,5 @@
 # Purpose
-Minimal android widget to show weather for next 8 hours.
+Minimal android widget to show weather for next few hours.
 
 I use it to see when i can take the dog out ;)
 
@@ -82,6 +82,22 @@ Needs a recursive clone for loglib (which admittedly probably shouldn't be a rel
 ```
 git clone --recursive https://github.com/m4pp1/android_weather
 ```
+
+Beyond that, see app/build.gradle
+* I deliberately try to keep the Android Studio version and min_sdk_version / compile_build_sdk_version requirements low
+  to ease building (probably only min_sdk_version matters tbh)
+* Keeping min_sdk_version requirements low and minimizing dependencies hopefully means it can run on as many devices
+  as possible and keeps the apk size down
+* Version number is embedded from version.txt, I use invcer "summary" to bump versions and create version notes.
+  In the .py: I turn on debug, off checkLocalChanges and uncomment the sys.exit() to test this first
+* If you want to make signed builds, keystore.properties needs data configured here
+  ```
+  storePassword=
+  keyPassword=
+  keyAlias=
+  storeFile=<path to .jks>
+  ```
+  .github/workflows/android.yaml populates this from 'secrets'
 
 # Implementation notes
 * Since we want the widget to show data relative to the current (changing!) time, we use WorkManager to refresh the widget contents on the hour, but fetch forecasts at random offsets from a given number of hours (see WorkHelper use in Cache.java). WorkManager is preferable to Alarms as they don't wake the device from sleep, instead expired timers fire on wake. This can be a mixed blessing when you have an erratic data service - so prefetch in that case
